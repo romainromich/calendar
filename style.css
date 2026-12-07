@@ -958,3 +958,43 @@ input.dpick{cursor:pointer;caret-color:transparent;font-variant-numeric:tabular-
 /* «Весь день» и «Нужна подготовка» в одной строке */
 .checks{display:flex;flex-wrap:wrap;gap:8px 10px}
 .checks .check{margin-bottom:14px}
+/* ===== свой фон ===== */
+#bgLayer,#bgDim{position:fixed;inset:0;z-index:0;pointer-events:none;display:none}
+#bgLayer{background:center/cover no-repeat;transform:translateZ(0)}
+#bgDim{background:var(--bg)}
+html[data-bg] #bgLayer,html[data-bg] #bgDim{display:block}
+html[data-bg] body{background:var(--bg)}
+html[data-bg] body::before,html[data-bg] body::after{display:none}       /* цветные пятна не нужны поверх своей картинки */
+html[data-bg] #app{position:relative;z-index:1}
+html[data-bg] #app::before{display:none}                                   /* затемнение сверху на телефоне */
+.bg-sec{margin:14px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.bg-sec h4{margin:0 0 8px;font-size:14px}
+.bg-thumb{width:64px;height:40px;border-radius:10px;border:1px solid var(--line);background:center/cover no-repeat;flex:none}
+.bg-thumb[hidden]{display:none}
+.bg-dim{display:flex !important;align-items:center;gap:10px;margin:10px 0}
+.bg-dim[hidden]{display:none !important}
+.bg-dim input[type=range]{flex:1;max-width:240px;accent-color:var(--accent)}
+.bg-block .check{margin-top:6px}
+
+/* ===== стеклянная тема: панели полупрозрачные, сквозь них размытый фон ===== */
+html[data-glass]{--glass:color-mix(in srgb,var(--panel) 42%,transparent);--glass-edge:color-mix(in srgb,#fff 16%,transparent)}
+html[data-glass][data-day]{--glass:color-mix(in srgb,var(--panel) 52%,transparent);--glass-edge:color-mix(in srgb,#fff 60%,transparent)}
+html[data-glass] #side,html[data-glass] #center,html[data-glass] #right section,html[data-glass] .strip2,html[data-glass] #bottomNav,
+html[data-glass] .demo-bar,html[data-glass] #demoPill{
+  background:var(--glass) !important;border-color:var(--glass-edge) !important;
+  -webkit-backdrop-filter:blur(30px) saturate(180%) !important;backdrop-filter:blur(30px) saturate(180%) !important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent),0 10px 40px rgba(0,0,0,.22)}
+html[data-glass] dialog,html[data-glass] .csel-pop,html[data-glass] .tw-pop,html[data-glass] .dp-pop{
+  background:color-mix(in srgb,var(--panel) 70%,transparent);border-color:var(--glass-edge);
+  -webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%)}
+html[data-glass] .wk-head:not(.wk-allday){background:color-mix(in srgb,var(--panel) 35%,transparent) !important}
+html[data-glass] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),html[data-glass] select,html[data-glass] textarea{
+  background-color:color-mix(in srgb,var(--panel) 45%,transparent)}
+@media(min-width:761px){
+  html[data-glass] #right{background:transparent !important;border:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+}
+/* со своим фоном или стеклом сегодняшний столбец и шапка недели на телефоне тоже прозрачные */
+html[data-bg] .col.today,html[data-glass] .col.today{background-color:color-mix(in srgb,var(--accent) 8%,transparent)}
+@media(max-width:760px){
+  html[data-bg] .wk-head,html[data-glass] .wk-head{background:color-mix(in srgb,var(--bg) 55%,transparent) !important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+}

@@ -381,6 +381,9 @@
     var meta = document.querySelector('meta[name=theme-color]');
     if (meta) meta.setAttribute('content', c.bg);
     document.documentElement.style.colorScheme = lum(c.bg) < 0.25 ? 'dark' : 'light';
+    document.documentElement.toggleAttribute('data-glass', !!S.settings.glass);   // стеклянные панели
+    document.documentElement.toggleAttribute('data-day', lum(c.bg) >= 0.25);
+    if (window.CalBg) window.CalBg.apply();
   }
 
   /* ---------- отрисовка ---------- */
@@ -1577,7 +1580,8 @@
     setBody.replaceChildren(
       h('div', { style: 'display:flex;align-items:center;margin-bottom:6px' }, h('h2', { style: 'margin:0;flex:1' }, 'Настройки'),
         h('button', { type: 'button', class: 'btn primary', onclick: function () { setDlg.close(); } }, 'Готово')),
-      h('div', { class: 'set-sec' }, h('h3', null, 'Тема'), h('div', { class: 'theme-pick' }, accRow, modeSeg), demoBox,
+      h('div', { class: 'set-sec' }, h('h3', null, 'Тема'), h('div', { class: 'theme-pick' }, accRow, modeSeg),
+        window.CalBg ? h('div', { class: 'bg-sec' }, h('h4', null, 'Фон и стекло'), window.CalBg.block()) : null, demoBox,
         h('details', { class: 'more-themes' }, h('summary', null, 'Другие темы и свои цвета'), presetRow, colors)),
       h('div', { class: 'set-sec' }, h('h3', null, 'Вид'), view),
       h('div', { class: 'set-sec' }, h('h3', null, 'Календари и их цвета'), catBox,
