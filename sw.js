@@ -1,6 +1,6 @@
-const V = '80';
+const V = '81';
 const CACHE = 'calendar-v' + V;
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png']
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './badge-96.png']
   .concat(['style.css', 'parse.js', 'app.js', 'notify.js', 'sync.js', 'push.js', 'backup.js', 'prep.js', 'voice.js', 'review.js', 'offline.js', 'focus.js', 'cloudsync.js', 'boot.js', 'splash.js', 'schedimport.js', 'account.js', 'select.js', 'time.js', 'date.js'].map((f) => './' + f + '?v=' + V));
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
@@ -36,13 +36,58 @@ self.addEventListener('push', (e) => {
     items.forEach((i) => { if (i.k) shown[i.k] = now; });
     Object.keys(shown).forEach((k) => { if (now - shown[k] > 3 * 86400000) delete shown[k]; });
     await c.put(u('push-shown.json'), new Response(JSON.stringify(shown)));
-    await Promise.all(items.map((i) => self.registration.showNotification(i.title, { body: i.body, icon: 'icon-192.png', badge: 'icon-192.png', tag: i.k || (i.title + '|' + i.body) })));
+    await Promise.all(items.map(notify));
   })());
 });
+
+/* ---------- вид уведомления и кнопки «Отложить на 10 мин» / «Открыть» ---------- */
+const SNOOZE = 10;
+const pad = (n) => (n < 10 ? '0' : '') + n;
+function hhmm(ms) { const d = new Date(ms); return d.getHours() + ':' + pad(d.getMinutes()); }
+function dur(m) { return m < 60 ? m + ' мин' : Math.floor(m / 60) + ' ч' + (m % 60 ? ' ' + (m % 60) + ' мин' : ''); }
+// текст считаем в момент показа: после «Отложить» или задержки пуша «через 10 мин» уже неверно
+function bodyOf(i) {
+  if (!i.start) return i.body || '';
+  const left = Math.round((i.start - Date.now()) / 60000);
+  const when = left > 0 ? 'Через ' + dur(left) + ', в ' + hhmm(i.start) : left === 0 ? 'Начинается сейчас, в ' + hhmm(i.start) : 'Началось в ' + hhmm(i.start);
+  return when + (i.info ? ' · ' + i.info : '');
+}
+function notify(i) {
+  const real = !!(i.k || i.start);
+  return self.registration.showNotification(i.title, {
+    body: bodyOf(i), icon: 'icon-192.png', badge: 'badge-96.png', tag: i.k || (i.title + '|' + i.body),
+    data: { k: i.k, title: i.title, body: i.body, start: i.start, info: i.info },
+    actions: real ? [{ action: 'snooze', title: 'Отложить на ' + SNOOZE + ' мин' }, { action: 'open', title: 'Открыть' }] : []
+  });
+}
+async function focusApp() {
+  const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  for (const c of list) if ('focus' in c) return c.focus();
+  return self.clients.openWindow(self.registration.scope);
+}
+async function snooze(d) {
+  const at = Date.now() + SNOOZE * 60000, item = { k: d.k || d.title, at, title: d.title, body: d.body, start: d.start, info: d.info };
+  // 1) сервер пришлёт снова через 10 минут, даже если приложение закрыто
+  try {
+    const c = await caches.open('push-cfg');
+    const r = await c.match(new URL('push-cfg.json', self.registration.scope).href);
+    const cfg = r ? await r.json() : null;
+    if (cfg && cfg.id) {
+      const res = await fetch(cfg.url + '/snooze', { method: 'POST', headers: { 'Content-Type': 'text/plain', 'X-Cal-Token': cfg.token || '' }, body: JSON.stringify({ id: cfg.id, item }) });
+      if (res.ok) return;
+    }
+  } catch (err) { /* нет связи — попробуем через открытое приложение */ }
+  // 2) без сервера — таймер в открытом приложении
+  const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  if (list.length) { list.forEach((c) => c.postMessage({ type: 'snooze', item })); return; }
+  await self.registration.showNotification('Не получилось отложить', { body: 'Нет связи с сервером. ' + d.title + (d.start ? ' — в ' + hhmm(d.start) : ''), icon: 'icon-192.png', badge: 'badge-96.png', tag: 'snooze-fail' });
+}
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-    for (const c of list) if ('focus' in c) return c.focus();
-    return self.clients.openWindow(self.registration.scope);
-  }));
+  const d = e.notification.data || {};
+  e.waitUntil(e.action === 'snooze' ? snooze(d) : focusApp());
+});
+// открытое приложение показывает свои напоминания тоже через сервис-воркер — с теми же кнопками
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'notify' && e.data.item) e.waitUntil(notify(e.data.item));
 });

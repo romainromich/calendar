@@ -46,7 +46,8 @@
           if (lat >= now - 10 * 60000 && st > now) {
             var where = e.place ? C.remNote(e).body.split(' · ').pop() : '';
             items.push({ k: e._m.id + '|' + key + '|leave|' + e.travel, at: lat, title: 'Пора выходить: ' + e.title,
-              body: 'Начало в ' + C.hm(e.start) + (where ? ' · ' + where : '') + ' · дорога ' + e.travel + ' мин' });
+              body: 'Начало в ' + C.hm(e.start) + (where ? ' · ' + where : '') + ' · дорога ' + e.travel + ' мин',
+              start: st, info: (where ? where + ' · ' : '') + 'дорога ' + e.travel + ' мин' });
           }
         }
         var rem = C.remMinutes(e);
@@ -57,7 +58,7 @@
         var at = startTs - rem * 60000;
         if (at < now - 10 * 60000) return;
         var n = C.remNote(e, e.allDay ? null : rem);
-        items.push({ k: e._m.id + '|' + key + '|' + rem, at: at, title: n.title, body: n.body });
+        items.push({ k: e._m.id + '|' + key + '|' + rem, at: at, title: n.title, body: n.body, start: e.allDay ? undefined : startTs, info: n.body.split(' · ').slice(1).join(' · ') });
       });
     }
     items.sort(function (a, b) { return a.at - b.at; });
@@ -67,6 +68,11 @@
     if (!isOn() || !navigator.onLine) return Promise.resolve();
     var items = buildItems(), hash = JSON.stringify(items);
     // копия расписания для сервис-воркера: текст покажется, даже если сервер не ответит
+    // настройки для сервис-воркера: куда и с каким кодом просить сервер отложить напоминание
+    try {
+      var cid = localStorage.getItem(IDK);
+      if (cid) caches.open('push-cfg').then(function (c) { return c.put(new URL('push-cfg.json', location.href).href, new Response(JSON.stringify({ url: base(), id: cid, token: C.srvToken() || '' }))); });
+    } catch (e) { /* без настроек — отложить сможет только открытое приложение */ }
     try { caches.open('push-cfg').then(function (c) { return c.put(new URL('push-items.json', location.href).href, new Response(hash)); }); } catch (e) { /* без копии */ }
     if (!force && hash === lastHash) return Promise.resolve();
     return post('/schedule', { id: myId(), items: items }).then(function () { lastHash = hash; lastErr = ''; setStatus(describe()); }).catch(function (e) {
@@ -102,7 +108,7 @@
       step = 'сохранение настроек';
       try { localStorage.setItem(IDK, r.id); } catch (e) { /* не критично */ }
       return caches.open('push-cfg').then(function (c) {
-        return c.put(new URL('push-cfg.json', location.href).href, new Response(JSON.stringify({ url: base(), id: r.id })));
+        return c.put(new URL('push-cfg.json', location.href).href, new Response(JSON.stringify({ url: base(), id: r.id, token: C.srvToken() || '' })));
       });
     }).then(function () {
       S().settings.pushOn = true; C.save(); lastHash = '';

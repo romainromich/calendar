@@ -211,7 +211,7 @@ async function tick(env) {
     fire.forEach((i) => { fired[i.k] = now; });
     for (const k of Object.keys(fired)) if (fired[k] < now - 86400000) delete fired[k];
     await env.KV.put('f:' + id, JSON.stringify(fired), { expirationTtl: 172800 });
-    await addDue(env, id, fire.map((i) => ({ title: i.title, body: i.body, t: now })));   // сначала текст: приложение сразу запросит /due
+    await addDue(env, id, fire.map((i) => ({ k: i.k, title: i.title, body: i.body, start: i.start, info: i.info, t: now })));   // сначала текст: приложение сразу запросит /due
     v = v || await vapid(env);
     try { const st = await sendPush(u.sub, v); sent++; if (st === 404 || st === 410) gone.push(id); } catch (e) { /* повторится по следующему расписанию */ }
   }
@@ -330,10 +330,21 @@ async function handle(req, env) {
     const now = Date.now(), fired = (await env.KV.get('f:' + id, 'json')) || {};
     const items = raw
       .filter((i) => i && typeof i.at === 'number' && typeof i.k === 'string' && i.at > now - WINDOW && i.at < now + 4 * 86400000 && !fired[i.k])
-      .map((i) => ({ k: text(i.k, 120), at: Math.round(i.at), title: text(i.title, 120), body: text(i.body, 200) }))
+      .map(item)
       .sort((a, b) => a.at - b.at);
+    // отложенные кнопкой «Отложить» напоминания приложение не знает — сохраняем их сами
+    (u.sch || []).forEach((i) => { if (i.k.startsWith('snz|') && i.at > now - WINDOW && !fired[i.k]) items.push(i); });
+    items.sort((a, b) => a.at - b.at);
     if (JSON.stringify(items) !== JSON.stringify(u.sch || [])) { u.sch = items; await env.KV.put('sub:' + id, JSON.stringify(u)); }
     return json({ ok: true, n: items.length });
+  }
+  if (url.pathname === '/snooze') {
+    const i = body.item, now = Date.now();
+    if (!i || typeof i.at !== 'number' || i.at < now || i.at > now + 3 * 3600000) return json({ error: 'item' }, 400);
+    const it = item(Object.assign({}, i, { k: 'snz|' + String(i.k || '').slice(0, 100) + '|' + now }));
+    u.sch = (u.sch || []).filter((x) => !(x.k.startsWith('snz|') && x.at < now - WINDOW)).concat(it).sort((a, b) => a.at - b.at).slice(-MAX_ITEMS);
+    await env.KV.put('sub:' + id, JSON.stringify(u));
+    return json({ ok: true, at: it.at });
   }
   if (url.pathname === '/test') {
     await addDue(env, id, [{ title: 'Календарь', body: 'Push-уведомления работают', t: Date.now() }]);
@@ -347,6 +358,14 @@ async function handle(req, env) {
     return json({ ok: true });
   }
   return json({ error: 'not found' }, 404);
+}
+
+// одно напоминание: когда показать, текст, а для пересчёта «через сколько» — начало события и подробности
+function item(i) {
+  const o = { k: text(i.k, 120), at: Math.round(i.at), title: text(i.title, 120), body: text(i.body, 200) };
+  if (typeof i.start === 'number' && Math.abs(i.start - i.at) < 7 * 86400000) o.start = Math.round(i.start);
+  if (i.info) o.info = text(i.info, 160);
+  return o;
 }
 
 /* Вход по коду приглашения: код одноразовый (или на несколько человек), взамен выдаётся личный токен */

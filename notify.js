@@ -16,12 +16,22 @@
     return 'завтра';
   }
 
-  function show(title, body) {
+  // item: k — тот же ключ, что у push (одно уведомление вместо двух), start/info — для пересчёта текста после «Отложить»
+  function show(title, body, item) {
     C.toast(body, { title: title });
-    if (C.S.settings.notify && 'Notification' in window && Notification.permission === 'granted') {
-      try { new Notification(title, { body: body, icon: 'icon-192.png', tag: title + body }); } catch (e) { /* не поддерживается */ }
-    }
+    if (!(C.S.settings.notify && 'Notification' in window && Notification.permission === 'granted')) return;
+    var it = Object.assign({ title: title, body: body }, item || {});
+    var sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (sw) { sw.postMessage({ type: 'notify', item: it }); return; }        // с кнопками «Отложить» и «Открыть»
+    try { new Notification(title, { body: body, icon: 'icon-192.png', badge: 'badge-96.png', tag: it.k || title + body }); } catch (e) { /* не поддерживается */ }
   }
+  // «Отложить», когда сервера нет: напомним сами, пока приложение открыто
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) {
+    var it = e.data && e.data.type === 'snooze' && e.data.item;
+    if (!it) return;
+    setTimeout(function () { show(it.title, it.body, it); }, Math.max(0, it.at - Date.now()));
+    C.toast('Напомню через 10 минут');
+  });
 
   function check(nowMs) {
     var now = nowMs ? new Date(nowMs) : new Date(), nowTs = now.getTime();
@@ -36,7 +46,9 @@
           var trig = st - (e.travel + C.leaveBuf()) * 60000, lk = e._m.id + '|' + key + '|leave|' + e.travel;
           if (nowTs >= trig && nowTs < st && !fired[lk]) {
             fired[lk] = nowTs; changed = true;
-            show('Пора выходить: ' + e.title, 'Начало в ' + C.hm(e.start) + (e.place ? ' · ' + C.remNote(e).body.split(' · ').pop() : '') + ' · дорога ' + e.travel + ' мин');
+            var wh = e.place ? C.remNote(e).body.split(' · ').pop() : '';
+            show('Пора выходить: ' + e.title, 'Начало в ' + C.hm(e.start) + (wh ? ' · ' + wh : '') + ' · дорога ' + e.travel + ' мин',
+              { k: lk, start: st, info: (wh ? wh + ' · ' : '') + 'дорога ' + e.travel + ' мин' });
           }
         }
         var rem = C.remMinutes(e);
@@ -51,7 +63,7 @@
           fired[fk] = nowTs; changed = true;
           var left = Math.round((startTs - nowTs) / 60000);
           var n = C.remNote(e, left);
-          show(n.title, n.body);
+          show(n.title, n.body, { k: fk, start: e.allDay ? undefined : startTs, info: n.body.split(' · ').slice(1).join(' · ') });
         }
       });
     }
