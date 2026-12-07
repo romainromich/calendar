@@ -1201,6 +1201,19 @@
     if (!les && !$('#evPlace').value) { $('#evPlace').value = $('#evRoom').value; $('#evRoom').value = ''; }
     setEvType(les);
   });
+  /* Конец едет вместе с началом: длительность сохраняется (10:00–11:00 → 15:00–16:00) */
+  var lastStart = null;
+  function onStartChange() {
+    var ns = fromInput($('#evStart').value), en = fromInput($('#evEnd').value);
+    if (ns == null || isNaN(ns)) return;
+    if (lastStart != null && en != null && !isNaN(en)) {
+      var dur = (en - lastStart + 1440) % 1440 || 60;             // через полночь (23:00–2:00) тоже считается верно
+      $('#evEnd').value = toInput((ns + dur) % 1440);
+    }
+    lastStart = ns;
+  }
+  $('#evStart').addEventListener('input', onStartChange);
+  $('#evStart').addEventListener('change', onStartChange);
   function openEvent(ev, preset) {
     if (ev && ev._cont) ev = Object.assign({}, ev._m, { date: ev._from, _m: ev._m });
     editing = ev;
@@ -1210,6 +1223,7 @@
     $('#evTitle').value = d.title; $('#evDate').value = d.date;
     $('#evAllDay').checked = !!d.allDay; syncAllDay();
     $('#evStart').value = toInput(d.start); $('#evEnd').value = toInput(d.end % 1440);
+    lastStart = d.start;
     var sel = $('#evCat');
     sel.replaceChildren.apply(sel, S.cats.map(function (c) { return h('option', { value: c.id }, c.name); }));
     sel.value = catById(d.cat).id;
