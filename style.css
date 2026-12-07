@@ -998,3 +998,15 @@ html[data-bg] .col.today,html[data-glass] .col.today{background-color:color-mix(
 @media(max-width:760px){
   html[data-bg] .wk-head,html[data-glass] .wk-head{background:color-mix(in srgb,var(--bg) 55%,transparent) !important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 }
+/* телефон со своим фоном / стеклом: центральная область — это весь экран, её не размываем;
+   стекло только у отдельных элементов, а затемнения сверху и снизу — мягче, чтобы не было серой пелены */
+@media(max-width:760px){
+  html[data-glass] #center{background:transparent !important;border:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+  html[data-glass] #topbar button,html[data-glass] #topbar .btn,html[data-glass] #menuBtn{
+    background:var(--glass) !important;border:1px solid var(--glass-edge) !important;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+  html[data-bg] #fadeTop{background:linear-gradient(color-mix(in srgb,var(--bg) 65%,transparent),transparent)}
+  html[data-bg] #fadeBot{background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 70%,transparent) 85%)}
+  html[data-bg] #app::after{background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 70%,transparent) 80%)}
+  html[data-bg] .wk-allday,html[data-bg] .wk-head{background:color-mix(in srgb,var(--bg) 45%,transparent) !important}
+}
+html[data-glass] .wk-chip{background:var(--glass) !important;border:1px solid var(--glass-edge) !important;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
