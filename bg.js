@@ -76,7 +76,6 @@
     var thumb = h('span', { class: 'bg-thumb' });
     var range = h('input', { type: 'range', min: 0, max: 80, step: 5, value: Math.round((b.dim == null ? 0.3 : b.dim) * 100), 'aria-label': 'Затемнение фона' });
     var rangeVal = h('span', { class: 'mute small' });
-    var glass = h('input', { type: 'checkbox', checked: !!C.S.settings.glass });
     function paint() {
       var has = !!(st().on && url);
       pick.textContent = has ? 'Сменить картинку…' : 'Выбрать картинку…';
@@ -96,13 +95,11 @@
     del.addEventListener('click', function () { clear(); paint(); });
     range.addEventListener('input', function () { st().dim = +range.value / 100; apply(); paint(); });
     range.addEventListener('change', function () { C.save(); });
-    glass.addEventListener('change', function () { C.S.settings.glass = glass.checked; C.save(); C.render(); });
     var dimRow = h('label', { class: 'bg-dim' }, 'Затемнение фона', range, rangeVal);
     var wrap = h('div', { class: 'bg-block' },
       h('div', { class: 'cs-row' }, thumb, pick, del, file, status),
       dimRow,
-      h('label', { class: 'check', title: 'Панели становятся полупрозрачными, сквозь них виден размытый фон' }, glass, ' Стеклянные панели'),
-      h('p', { class: 'mute small', style: 'margin:4px 0 0' }, 'Картинка хранится только на этом устройстве. Стекло лучше всего смотрится со своим фоном.'));
+      h('p', { class: 'mute small', style: 'margin:4px 0 0' }, 'Картинка хранится только на этом устройстве.'));
     if (!url && st().on) load().then(function (blob) { if (blob && !url) { url = URL.createObjectURL(blob); layer.style.backgroundImage = 'url("' + url + '")'; } paint(); });
     paint();
     return wrap;
