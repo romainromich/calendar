@@ -30,6 +30,16 @@
   function connect() {
     var cid = S().settings.gClientId;
     if (!cid) { C.openSettings(); return; }
+    if (window.CalNative) {                      // в приложении: нативное окно Google (в WebView вход запрещён)
+      window.CalNative.googleToken(cid, SCOPE).then(function (t) {
+        tok = t;
+        try { localStorage.setItem(TKEY, JSON.stringify(tok)); } catch (e) { /* не критично */ }
+        lastError = '';
+        firstLink();
+        sync('login');
+      }, function (e) { lastError = /cancel/i.test(String(e && e.message)) ? 'Вход отменён.' : 'Ошибка входа: ' + (e && e.message || e); updateCard(); });
+      return;
+    }
     if (location.protocol === 'file:') {
       lastError = 'Вход через Google работает только по адресу http://localhost:8080, а не из файла.';
       updateCard(); return;
@@ -62,6 +72,7 @@
     saving = true; C.save(); saving = false;
   }
   function disconnect() {
+    if (window.CalNative) window.CalNative.googleLogout();
     try { if (tok && window.google && window.google.accounts) window.google.accounts.oauth2.revoke(tok.t, function () {}); } catch (e) { /* не критично */ }
     tok = null; localStorage.removeItem(TKEY); lastError = ''; updateCard();
   }

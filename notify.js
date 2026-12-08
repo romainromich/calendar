@@ -85,7 +85,8 @@
 
   C.extra.push(function () {
     var S = C.S;
-    var perm = h('span', { class: 'mute small' }, ('Notification' in window) ? 'Разрешение: ' + (Notification.permission === 'granted' ? 'выдано' : Notification.permission === 'denied' ? 'запрещено в браузере' : 'не запрашивалось') : 'уведомления не поддерживаются');
+    var NT = window.CalNative;
+    var perm = h('span', { class: 'mute small' }, NT ? '' : ('Notification' in window) ? 'Разрешение: ' + (Notification.permission === 'granted' ? 'выдано' : Notification.permission === 'denied' ? 'запрещено в браузере' : 'не запрашивалось') : 'уведомления не поддерживаются');
     var sel = h('select', { onchange: function () { S.settings.remDefault = sel.value === 'none' ? null : +sel.value; C.save(); } },
       [['none', 'Не напоминать'], ['0', 'В момент начала'], ['5', 'За 5 минут'], ['10', 'За 10 минут'], ['15', 'За 15 минут'], ['30', 'За 30 минут'], ['60', 'За 1 час']]
         .map(function (r) { return h('option', { value: r[0] }, r[1]); }));
@@ -96,16 +97,19 @@
     lsel.value = String(C.leaveBuf());
     var chk = h('input', { type: 'checkbox', checked: !!S.settings.notify, onchange: function () {
       S.settings.notify = chk.checked; C.save();
+      if (NT) { NT.enableNotify(chk.checked).then(function () { return NT.notifyStatus(); }).then(function (t) { perm.textContent = t; }); return; }
       if (chk.checked && 'Notification' in window && Notification.permission === 'default') {
         Notification.requestPermission().then(function () { perm.textContent = 'Разрешение: ' + (Notification.permission === 'granted' ? 'выдано' : 'не выдано'); });
       }
     } });
+    if (NT) NT.notifyStatus().then(function (t) { perm.textContent = t; });
     return h('div', { class: 'set-sec' }, h('h3', null, 'Напоминания'),
-      h('p', { class: 'mute small', style: 'margin-top:0' }, 'Напоминания приходят, пока календарь открыт в браузере или установлен как приложение и запущен. Закрытое приложение ничего показать не может.'),
+      h('p', { class: 'mute small', style: 'margin-top:0' }, NT ? 'Напоминания ставятся в телефон заранее, на неделю вперёд, и приходят, даже когда приложение закрыто. В уведомлении есть «Отложить на 10 мин».'
+        : 'Напоминания приходят, пока календарь открыт в браузере или установлен как приложение и запущен. Закрытое приложение ничего показать не может.'),
       h('div', { class: 'opts' }, h('label', null, 'Напоминание по умолчанию', sel), h('label', null, '«Пора выходить» (если у события указана дорога)', lsel)),
-      h('label', { class: 'check', style: 'margin-top:10px' }, chk, 'Показывать системные уведомления Windows'),
+      h('label', { class: 'check', style: 'margin-top:10px' }, chk, NT ? 'Показывать уведомления' : 'Показывать системные уведомления'),
       h('div', { style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap' }, perm,
-        h('button', { type: 'button', class: 'btn', onclick: function () { show('Проверка', 'Так будут выглядеть напоминания.'); } }, 'Показать пример')));
+        h('button', { type: 'button', class: 'btn', onclick: function () { if (NT) NT.testNotify(); else show('Проверка', 'Так будут выглядеть напоминания.'); } }, 'Показать пример')));
   });
 
   window.CalNotify = { check: check };

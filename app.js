@@ -1929,5 +1929,6 @@
   })();
   render();
   setInterval(function () { if (!dragging) renderView(); }, 60000);
-  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
+  // в приложении (native.js) файлы уже лежат внутри APK — кэш сервис-воркера там только мешал бы обновлениям
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.CalNative) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();

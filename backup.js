@@ -130,6 +130,10 @@
   function markBackup() { S().settings.lastBackup = Date.now(); C.save(); renderStatus(); }
   function download() {
     return makeFile().then(function (f) {
+      if (window.CalNative) {                // в приложении скачать файл нельзя — отдаём через «Поделиться»
+        return window.CalNative.saveFile(f.name, f.json).then(function () { markBackup(); },
+          function (e) { if (!/cancel/i.test(String(e && e.message))) C.toast('Не удалось сохранить копию: ' + (e && e.message || e)); });
+      }
       var url = URL.createObjectURL(new Blob([f.json], { type: FILE_TYPE }));
       var a = h('a', { href: url, download: f.name });
       document.body.append(a); a.click(); a.remove();
@@ -142,6 +146,7 @@
     try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['{}'], 'c.json', { type: FILE_TYPE })] })); } catch (e) { return false; }
   }
   function share() {
+    if (window.CalNative) { download(); return; }
     makeFile().then(function (f) {
       var file = new File([f.json], f.name, { type: FILE_TYPE });
       return navigator.share({ files: [file], title: 'Копия календаря' }).then(markBackup);
