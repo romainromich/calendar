@@ -9,7 +9,8 @@
   var KEYWORDS = {
     deadline: /дедлайн|сдать|сдача|срок|отправить/i,
     sport: /зал|трениров|бег|спорт|плаван/i,
-    study: /пара|лекци|лаб|матан|линал|физик|англ|коллок|экзамен|семинар|учёб|учеб|курсов|презент/i
+    study: /пара|лекци|лаб|матан|линал|физик|англ|коллок|экзамен|семинар|учёб|учеб|курсов|презент/i,
+    personal: /встреч|кино|театр|концерт|ужин|обед с|день рожд|(?<!\p{L})др(?!\p{L})|друз|врач|стоматолог|парикмахер|свидан|семь[ейяю]/iu
   };
 
 
@@ -69,9 +70,12 @@
     return normalizeSpoken(t);
   }
 
-  var WD = '(понедельник|вторник|сред[ауые]|четверг|пятниц[ауые]|суббот[ауые]|воскресень[еяю])';
+  // полные названия и сокращения «пн…вс» (как пишут в чатах и расписаниях)
+  var WD = '(понедельник|вторник|сред[ауые]|четверг|пятниц[ауые]|суббот[ауые]|воскресень[еяю]|пн|вт|ср|чт|пт|сб|вс)';
+  var WD_SHORT = { 'пн': 1, 'вт': 2, 'ср': 3, 'чт': 4, 'пт': 5, 'сб': 6, 'вс': 0 };
   function wdIdx(w) {
     w = w.toLowerCase();
+    if (w in WD_SHORT) return WD_SHORT[w];
     return w.indexOf('пон') === 0 ? 1 : w.indexOf('вт') === 0 ? 2 : w.indexOf('сред') === 0 ? 3 : w.indexOf('чет') === 0 ? 4 : w.indexOf('пят') === 0 ? 5 : w.indexOf('суб') === 0 ? 6 : 0;
   }
   function round5(m) { return Math.ceil(m / 5) * 5; }
@@ -143,7 +147,8 @@
       if (!m[3] && d < today) d = new Date(y + 1, mon, +m[1]);
       res.date = ymd(d); res.hasDate = true;
     }) ||
-    take(new RegExp(L + '(\\d{1,2})\\.(\\d{1,2})(?:\\.(\\d{2,4}))?' + R, 'iu'), function (m) {
+    // «1.5 ч», «2.5 часа» — это длительность, а не 1 мая
+    take(new RegExp(L + '(\\d{1,2})\\.(\\d{1,2})(?:\\.(\\d{2,4}))?' + R + '(?!\\s*(?:ч|час|мин))', 'iu'), function (m) {
       var mon = +m[2] - 1;
       if (mon < 0 || mon > 11 || +m[1] < 1 || +m[1] > 31) return false;
       var y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : today.getFullYear();
@@ -152,7 +157,7 @@
       if (!m[3] && d < today) d = new Date(y + 1, mon, +m[1]);
       res.date = ymd(d); res.hasDate = true;
     }) ||
-    take(new RegExp(L + '(?:(?:в|во|на)\\s+)?' + WD + R, 'iu'), function (m) {
+    take(new RegExp(L + '(?:(?:в|во|на)\\s+)?' + WD + R + '(?!\\.)', 'iu'), function (m) {   // «ср. балл» — не среда
       var idx = wdIdx(m[1]);
       var diff = (idx - today.getDay() + 7) % 7;
       if (diff === 0) diff = 7;
@@ -215,7 +220,7 @@
     if (tag) res.cat = tag;
     else if (res.deadline && cats.some(function (c) { return c.id === 'deadline'; })) res.cat = 'deadline';
     else {
-      var order = ['deadline', 'sport', 'study'];
+      var order = ['deadline', 'sport', 'study', 'personal'];
       for (var k = 0; k < order.length; k++) {
         var has = cats.some(function (c) { return c.id === order[k]; });
         if (has && KEYWORDS[order[k]].test(text)) { res.cat = order[k]; break; }

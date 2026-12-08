@@ -121,6 +121,12 @@
     head.append(ttl, ok);
     el.append(head, cols);
     el.addEventListener('keydown', function (e) {
+      // начали набирать цифры при открытом барабане — закрываем его и печатаем прямо в поле
+      if (typable(inp) && /^\d$/.test(e.key)) {
+        e.preventDefault(); e.stopPropagation(); done = true; p.close();
+        inp.focus({ preventScroll: true }); inp.value = e.key; inp.setSelectionRange(1, 1);
+        return;
+      }
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (inp.value !== had) { inp.value = had; fire(inp); } p.close(); }
       else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); ok.click(); }
       else if (e.key === 'ArrowRight' && document.activeElement === hc) { e.preventDefault(); mc.focus(); }
@@ -182,14 +188,38 @@
 
   /* ---------- поля ---------- */
   // превращаем системное поле времени в текстовое «ЧЧ:ММ», которое открывает наш выбор
+  // мышь и клавиатура (ПК): время барабана можно набрать — «1430», «14.30», «9», «930»
+  var FINE = !!(window.matchMedia && window.matchMedia('(pointer:fine)').matches);
+  function typedTime(v) {
+    var m = /^\s*(\d{1,2})(?:\s*[:.,\s]\s*|)(\d{2})?\s*$/.exec(String(v || ''));
+    if (!m || +m[1] > 23 || (m[2] && +m[2] > 59)) return null;
+    return pad(+m[1]) + ':' + (m[2] || '00');
+  }
+  function typable(inp) { return FINE && inp.dataset.tpick === 'wheel'; }
   function enhance(inp, kind) {
     if (!inp || inp.dataset.tpick) return;
     inp.dataset.tpick = kind;
     if (inp.type === 'time') inp.type = 'text';
+    inp.classList.add('tpick');
+    if (!inp.placeholder) inp.placeholder = '--:--';
+    if (typable(inp)) {
+      inp.setAttribute('inputmode', 'numeric');
+      inp.setAttribute('maxlength', '5');
+      inp.title = 'Наберите время, например 1430, или нажмите ↓ для выбора';
+      var before = '';
+      inp.addEventListener('focus', function () { before = inp.value; });
+      // набор приводим к «ЧЧ:ММ» при уходе из поля; непонятное — возвращаем как было
+      inp.addEventListener('blur', function () {
+        if (inp.value === before) return;
+        var t = typedTime(inp.value);
+        inp.value = t || before;
+        if (!t) { inp.classList.add('tpick-bad'); setTimeout(function () { inp.classList.remove('tpick-bad'); }, 900); }
+        fire(inp); before = inp.value;
+      });
+      return;
+    }
     inp.readOnly = true;
     inp.setAttribute('inputmode', 'none');
-    if (!inp.placeholder) inp.placeholder = '--:--';
-    inp.classList.add('tpick');
   }
   function openFor(inp) {
     if (cur && cur.anchor === inp) { cur.close(); return; }
@@ -203,6 +233,12 @@
   document.addEventListener('keydown', function (e) {
     var inp = e.target;
     if (!inp.dataset || !inp.dataset.tpick || cur) return;
+    if (typable(inp)) {
+      // в набираемом поле Enter не открывает барабан: приводим время и даём форме сохраниться
+      if (e.key === 'Enter') { var t = typedTime(inp.value); if (t && t !== inp.value) { inp.value = t; fire(inp); } return; }
+      if (e.key === 'ArrowDown' || e.key === 'F4') { e.preventDefault(); openFor(inp); }
+      return;
+    }
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'F4') { e.preventDefault(); openFor(inp); }
     else if ((e.key === 'Backspace' || e.key === 'Delete') && inp.dataset.tpick === 'list') { inp.value = ''; fire(inp); }
   }, true);

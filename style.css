@@ -122,6 +122,9 @@ h2{font-size:1.08em}
 .mo-ev{border:0;text-align:left;border-radius:5px;padding:2px 6px;font-size:.92em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   background:color-mix(in srgb,var(--c) 18%,var(--panel));color:color-mix(in srgb,var(--c) 45%,var(--ink))}
 .more{color:var(--mute);font-size:.88em;padding-left:6px}
+button.more{display:block;width:100%;border:0;background:transparent;font:inherit;font-size:.88em;text-align:left;padding:2px 6px;border-radius:5px;cursor:pointer}
+button.more:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+button.more:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
 /* правая панель */
 .add-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
@@ -370,7 +373,8 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
   .empty.big{padding:28px 8px;text-align:center;line-height:1.6}
 
   #bottomNav{left:14px;right:92px;bottom:calc(20px + env(safe-area-inset-bottom));height:64px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:32px;background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);padding:5px;grid-template-columns:repeat(5,minmax(0,1fr));z-index:16}
-  #bottomNav button{height:auto;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:var(--mute);padding:0}
+  #bottomNav button{height:auto;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;letter-spacing:-.01em;color:var(--mute);padding:0;min-width:0}
+  #bottomNav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #bottomNav button[aria-current=page]{background:color-mix(in srgb,var(--accent) 20%,var(--panel));color:var(--accent);font-weight:700}
   #bottomNav svg{width:22px;height:22px}
   #fab{right:16px;bottom:calc(20px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:32px;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 35%,transparent);z-index:17}
@@ -520,6 +524,20 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
   .win-task .ck{color:var(--accent);font-size:16px}
   .empty.big{padding:28px 8px;text-align:center;line-height:1.6}
 }
+/* планшет: две колонки, правая панель — лентой под календарём */
+@media(min-width:761px) and (max-width:1180px){
+  #app{grid-template-columns:220px minmax(0,1fr)}
+  /* не липнут: иначе лента правой панели наезжает на них при прокрутке (правило для #center ниже в файле) */
+  #app>#side,#app>#center{position:relative;top:auto}
+  #right{grid-column:1 / -1;position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+  #right>section{flex:1 1 260px;min-width:0}
+  /* неделя целиком влезает в колонку: на ПК лишнее обрезается (overflow-x:clip), и вс пропадало */
+  .wk-in{min-width:0}
+}
+@media(min-width:761px) and (max-width:900px){
+  .wk .ev{padding:4px 5px}
+  .wk .ev b{letter-spacing:-.03em}
+}
 @media(min-width:1181px){#topbar{flex-wrap:nowrap}#topbar h1{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}#weekNo{display:none}.nav,.seg,#searchBtn{flex:none}.quick{flex:1 1 120px;min-width:110px;max-width:260px}.grow{flex:1 1 0;min-width:0}}
 
 /* ===== Диалоги в стиле H ===== */
@@ -667,6 +685,13 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 /* запас снизу: последняя строка тоже может дойти до центра, эффект не пропадает у края */
 #app[data-view=day] #view{padding-bottom:50vh}
 @media(max-width:760px){#bottomNav{z-index:18}#fab{z-index:19}#fadeTop,#fadeBot{z-index:14}}
+/* узкие телефоны (iPhone SE 1-го поколения, 320 px): подписи меню и плашка демо влезают целиком */
+@media(max-width:360px){
+  #bottomNav{left:6px;right:66px;padding:3px}
+  #bottomNav button{font-size:10.5px;letter-spacing:-.04em}
+  #fab{right:8px;width:54px;height:54px;bottom:calc(25px + env(safe-area-inset-bottom))}
+  #demoPill .dp-t{display:none}
+}
 @media(max-width:760px){.strip2{z-index:15}}
 @media(max-width:760px){#topbar,#app[data-view=day] #topbar{position:relative;z-index:15}}
 
@@ -793,7 +818,63 @@ dialog#setDialog{width:min(920px,95vw);padding-top:0}
 .ev.ev-group{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:4px 5px;text-align:left;font:inherit;color:inherit;cursor:pointer;overflow:hidden}
 .ev-group .ev-n{align-self:flex-start;font-style:normal;font-size:10px;font-weight:700;line-height:15px;min-width:15px;padding:0 4px;height:15px;border-radius:8px;text-align:center;background:var(--c);color:var(--bg)}
 .ev-group .ev-li{display:block;flex:none;padding-left:5px;border-left:2px solid var(--c);font-size:.8em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* подсказка под временем в диалоге: через полночь, конец раньше начала, пересечения */
+.ev-hint{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-4px 0 14px;padding:9px 14px;border-radius:16px;font-size:13px;line-height:1.4;
+  color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,var(--panel));border:1px solid var(--line)}
+.ev-hint.warn{border-color:color-mix(in srgb,#f59f00 60%,transparent);background:color-mix(in srgb,#f59f00 10%,var(--panel))}
+.ev-hint>div{flex:1 1 100%}
+.ev-hint-btn{min-height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--accent);background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.ev-hint-btn:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.qp-warn{margin-top:6px;font-size:.92em;color:color-mix(in srgb,#f59f00 55%,var(--ink))}
+/* ПК: быстрый ввод — главный инструмент панели. Забирает свободное место у распорки,
+   заголовок с датами не обрезается, подсказка Ctrl K видна, при фокусе ничего не прыгает */
+@media(min-width:1181px){
+  #topbar{gap:8px;flex-wrap:wrap}   /* не хватает места (длинный заголовок, узкая колонка) — поле и вид уходят во второй ряд */
+  #topbar h1{flex:none}
+  #topbar .grow{display:none}
+  .quick,.quick:focus-within{flex:1 1 260px;min-width:220px;max-width:none;container-type:inline-size}
+  .quick kbd{display:none;top:50%;transform:translateY(-50%);right:40px;line-height:1.4;pointer-events:none}
+  .quick input{padding-right:40px}   /* справа кнопка микрофона */
+  #topbar .nav .btn{padding:0 10px}
+  .seg button{padding:0 9px}
+}
+/* подсказка Ctrl K — только когда поле достаточно широкое, чтобы не резать пример и не наезжать на микрофон */
+@container (min-width:300px){.quick kbd{display:block}.quick input#quick{padding-right:104px}}
+/* сенсорный экран: мелкие кнопки остаются такими же на вид, но зона нажатия — около 44 px */
+@media(pointer:coarse){
+  .chk,.item .x,.hweek .hd,.dh .num,.durchip{position:relative}
+  .chk::after,.item .x::after,.dh .num::after{content:"";position:absolute;inset:-11px}
+  .hweek .hd::after{content:"";position:absolute;inset:-9px -2px}
+  .durchip::after{content:"";position:absolute;inset:-9px -3px}
+  .quick .mic::after{content:"";position:absolute;inset:-4px}
+  .dh .num{min-width:28px;min-height:28px;border-radius:14px}
+  .nav .icon-btn{min-width:44px}
+}
+/* неделя на телефоне: короткие названия («Матем.», «Физика») должны влезать в колонку ~44 px */
+@media(max-width:760px){.wk .ev b{letter-spacing:-.03em}}
+/* без наведения крестик удаления задачи не может прятаться до hover */
+@media(hover:none){.item .x{opacity:.75}}
+/* события вне часов сетки: метка у верхнего или нижнего края колонки */
+.ev-out{position:absolute;left:2px;right:2px;z-index:4;min-height:22px;border:1px dashed color-mix(in srgb,var(--c) 60%,transparent);border-radius:6px;padding:2px 6px;
+  font:inherit;font-size:.8em;font-weight:600;line-height:1.3;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;
+  background:color-mix(in srgb,var(--c) 16%,var(--panel));color:color-mix(in srgb,var(--c) 45%,var(--ink))}
+@media(pointer:coarse){.ev-out{min-height:30px}}
+.ev-out.up{top:2px}
+.ev-out.down{bottom:2px}
+.ev-out.key{border-style:solid}
+.ev-out:hover{background:color-mix(in srgb,var(--c) 26%,var(--panel))}
+.ev-out:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .pick-dlg{width:min(420px,92vw)}
+/* шпаргалка по клавишам */
+.keys-dlg{width:min(440px,92vw)}
+.keys-list{display:flex;flex-direction:column;margin:0 0 8px}
+.keys-row{display:grid;grid-template-columns:132px 1fr;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.keys-row:last-child{border-bottom:0}
+.keys-row dt{display:flex;flex-wrap:wrap;gap:4px}
+.keys-row dd{margin:0;font-size:14px}
+.keys-row kbd{font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;font-variant-numeric:tabular-nums;min-width:24px;text-align:center;padding:5px 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;background:color-mix(in srgb,var(--ink) 5%,var(--panel));color:var(--ink)}
+/* месяц: ячейка в фокусе с клавиатуры */
+.mo-cell:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .pick-list{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
 /* неделя на телефоне: важное — уголок вместо ⚑, короткое событие — одна строка */
 @media(max-width:760px){
@@ -859,12 +940,15 @@ dialog.imp-dlg{width:min(1080px,96vw)}
 /* на телефоне — маленькая кнопка над нижним меню и шторка по нажатию */
 @media(max-width:760px){
   .demo-bar{display:none}
-  #demoPill{display:flex;align-items:center;gap:8px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:17;
-    max-width:calc(100vw - 24px);height:40px;padding:0 6px 0 14px;border-radius:20px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+  #demoPill{display:flex;align-items:center;gap:2px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:17;
+    max-width:calc(100vw - 24px);height:44px;padding:0 4px 0 14px;border-radius:22px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
     background:color-mix(in srgb,var(--panel) 90%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--ink);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.3)}
-  #demoPill[hidden]{display:none}
+  #demoPill[hidden],#app.menu ~ #demoPill{display:none}   /* не поверх открытой шторки меню */
+  #demoPill .dp-main{display:flex;align-items:center;gap:8px;height:100%;border:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer}
+  #demoPill .dp-x{flex:none;width:36px;height:36px;border:0;border-radius:18px;background:transparent;color:var(--mute);font-size:20px;line-height:1;cursor:pointer}
   #demoPill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
   #demoPill .go{margin-left:4px;padding:0 12px;height:30px;line-height:30px;border-radius:15px;background:var(--accent);color:var(--onaccent);font-size:13px}
+  #demoPill .dp-main{min-width:0}
   .demo-sheet-act{display:grid;gap:8px}
   .demo-sheet-act .btn{width:100%;min-height:46px}
 }
@@ -892,6 +976,8 @@ dialog.imp-dlg{width:min(1080px,96vw)}
 .csel-group{padding:8px 10px 4px;font-size:12px;color:var(--mute);font-weight:600}
 /* выбор времени (time.js): поле-кнопка, барабан и список */
 input.tpick{cursor:pointer;caret-color:transparent;font-variant-numeric:tabular-nums}
+input.tpick:not([readonly]){cursor:text;caret-color:var(--accent)}   /* ПК: время набирается с клавиатуры */
+input.tpick.tpick-bad{border-color:var(--danger,#e5484d) !important;box-shadow:0 0 0 3px color-mix(in srgb,var(--danger,#e5484d) 22%,transparent) !important}
 .tw-pop{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:230px;padding:10px 10px 12px;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:18px;color:var(--ink);font:inherit;
   background:color-mix(in srgb,var(--panel) 97%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 14px 40px rgba(0,0,0,.35)}
 .tw-pop:focus{outline:none}
