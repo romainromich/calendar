@@ -366,12 +366,28 @@
     function f(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
     return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
   }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function mixHex(a, b, t) {
+    var p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16);
+    var ch = function (s) { var u = (p >> s) & 255, v = (q >> s) & 255; return Math.round(u + (v - u) * t); };
+    return '#' + ((1 << 24) + (ch(16) << 16) + (ch(8) << 8) + ch(0)).toString(16).slice(1);
+  }
+  /* акцент как цвет текста: на тёмной теме — сам акцент, на светлой — подтемнённый ровно до 4.5:1 к фону и панели */
+  function accentInk(c) {
+    for (var t = 0; t <= 1.0001; t += 0.05) {
+      var x = mixHex(c.accent, c.ink, t);
+      if (ratio(x, c.bg) >= 4.5 && ratio(x, c.panel) >= 4.5) return x;
+    }
+    return c.ink;
+  }
   function applyTheme() {
     var r = document.documentElement.style, c = S.settings.colors;
     COLOR_LABELS.forEach(function (p) { r.setProperty('--' + p[0], c[p[0]]); });
     r.setProperty('--a2', c.a2 || '#A78BFA');
     r.setProperty('--glow', lum(c.bg) < 0.25 ? '1' : '.7');
-    r.setProperty('--onaccent', lum(c.accent) > 0.4 ? '#111111' : '#FFFFFF');
+    // текст на акцентной заливке: чёрный или белый — что контрастнее (мятный #0FA98F с белым был 2.96:1)
+    r.setProperty('--onaccent', ratio(c.accent, '#111111') >= ratio(c.accent, '#FFFFFF') ? '#111111' : '#FFFFFF');
+    r.setProperty('--accentInk', accentInk(c));
     r.setProperty('--fs', S.settings.font + 'px');
     r.setProperty('--hh', HH() + 'px');
     var meta = document.querySelector('meta[name=theme-color]');
@@ -1869,7 +1885,10 @@
     openSettings: function () { buildSettings(); if (!setDlg.open) setDlg.showModal(); }, h: h, dropMaster: dropMaster, editing: function () { return editing; }, openEvent: openEvent, leaveBuf: leaveBuf, obsUri: obsUri, go: go
   };
 
-  /* клик по затемнённому фону закрывает окно (на ПК; как Escape) */
+  /* нажатие на затемнённый фон закрывает окно — на ПК и на телефоне (как Escape).
+     Если внутри было открыто всплывающее (колесо времени, календарь, список) — закрывается только оно.
+     В окне с несохранённым вводом (новое событие и т. п.) на телефоне окно не закрывается, а качает головой:
+     случайный тап мимо не должен стирать набранное — для этого есть «Отмена». */
   var downOnBackdrop = null;
   function onBackdrop(e) {
     var d = e.target;
@@ -1877,11 +1896,24 @@
     var r = d.getBoundingClientRect();
     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
   }
-  document.addEventListener('mousedown', function (e) { downOnBackdrop = onBackdrop(e) ? e.target : null; });
+  var LIVE_DLG = { setDialog: 1, searchDialog: 1 };   // настройки и поиск применяются сразу — терять нечего
+  document.addEventListener('input', function (e) {
+    var d = e.target && e.target.closest && e.target.closest('dialog[open]');
+    if (d && !LIVE_DLG[d.id]) d.dataset.dirty = '1';
+  }, true);
+  document.addEventListener('close', function (e) { if (e.target.tagName === 'DIALOG') delete e.target.dataset.dirty; }, true);
+  // capture и подписка при запуске — раньше, чем всплывающие окна успеют закрыться от этого же нажатия
+  document.addEventListener('pointerdown', function (e) {
+    downOnBackdrop = onBackdrop(e) && !e.target.querySelector('[popover], .csel-pop') ? e.target : null;
+  }, true);
   document.addEventListener('click', function (e) {
     var d = downOnBackdrop; downOnBackdrop = null;
     if (!d || e.target !== d || !onBackdrop(e)) return;
-    if (window.matchMedia && window.matchMedia('(pointer:coarse)').matches) return;
+    if (d.dataset.dirty && window.matchMedia && window.matchMedia('(pointer:coarse)').matches) {
+      d.classList.remove('nope'); void d.offsetWidth; d.classList.add('nope');
+      clearTimeout(d._nope); d._nope = setTimeout(function () { d.classList.remove('nope'); }, 600);
+      return;
+    }
     if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close();
   });
 
