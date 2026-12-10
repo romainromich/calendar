@@ -325,8 +325,8 @@
     planReminders();
     var c = C();
     if (c && c.extra) c.extra.push(updateSection);
-    // после заставки «Барабан» (~1,7 с) и демо-подсказки
-    setTimeout(moveHint, 2600);
+    // после заставки «Подпись и ваш день» (~3 с + 0,45 с затухание) и демо-подсказки
+    setTimeout(moveHint, 3600);
     setTimeout(function () { checkUpdate(false).catch(function () {}); }, 5000);
   });
 })();

@@ -846,6 +846,34 @@
     }));
   }
 
+  /* две строки о сегодняшнем дне для заставки: дедлайн → пары или события → окно → задачи → «Свободный день» */
+  function plural(n, one, few, many) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; }
+  function daySummary() {
+    var tdk = ymd(today()), nm = nowMin(), out = [];
+    var evs = eventsOn(tdk).filter(function (e) { return !e._cont; });
+    var dl = evs.filter(function (e) { return isKey(e) && (e.allDay || e.end > nm); })[0];
+    var dt = S.tasks.filter(function (t) { return !t.done && t.due === tdk; })[0];
+    if (dl) out.push(['dl', 'Дедлайн: ' + dl.title + (dl.allDay ? '' : ' в ' + hm(dl.start))]);
+    else if (dt) out.push(['dl', 'Срок сегодня: ' + dt.title]);
+    var timed = evs.filter(function (e) { return !e.allDay && !isKey(e); });
+    var left = timed.filter(function (e) { return e.end > nm; });
+    if (left.length) {
+      var study = left.every(function (e) { return e.cat === 'study'; }), n = left.length;
+      var noun = study ? plural(n, 'пара', 'пары', 'пар') : plural(n, 'событие', 'события', 'событий');
+      var nx = left.filter(function (e) { return e.start > nm; })[0];
+      if (left.length === timed.length && left[0].start > nm) out.push(['ev', n + ' ' + noun + ', ' + (study ? 'первая' : 'первое') + ' в ' + hm(left[0].start)]);
+      else out.push(['ev', 'Ещё ' + n + ' ' + noun + (nx ? ', ' + (study ? 'следующая' : 'следующее') + ' в ' + hm(nx.start) : '')]);
+      for (var i = 0, end = left[0].end; i + 1 < left.length; i++) {
+        var b = left[i + 1];
+        if (b.start - Math.max(end, nm) >= 30) { out.push(['win', 'Окно ' + hm(Math.max(end, nm)) + '–' + hm(b.start)]); break; }
+        end = Math.max(end, b.end);
+      }
+    } else if (!out.length) out.push(['free', timed.length ? 'На сегодня всё' : 'Свободный день']);
+    var open = S.tasks.filter(function (t) { return !t.done && t.due && t.due <= tdk; }).length;
+    if (open) out.push(['task', open + ' ' + plural(open, 'задача', 'задачи', 'задач') + ' на сегодня']);
+    return out.slice(0, 2);
+  }
+
   /* «Запланировать»: ставит задачу в ближайшее свободное окно до срока */
   function scheduleTask(t) {
     var CP = window.CalPrep, len = t.dur || 60, td = ymd(today());
@@ -1928,6 +1956,7 @@
     if (tb) set();
   })();
   render();
+  if (window.CalSplash) { try { window.CalSplash.day(daySummary()); } catch (e) { /* заставка покажет только дату */ } }
   setInterval(function () { if (!dragging) renderView(); }, 60000);
   // в приложении (native.js) файлы уже лежат внутри APK — кэш сервис-воркера там только мешал бы обновлениям
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.CalNative) navigator.serviceWorker.register('sw.js').catch(function () {});
