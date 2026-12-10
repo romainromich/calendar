@@ -1,0 +1,23 @@
+{
+  "appId": "io.github.romainromich.calendar",
+  "appName": "Календарь",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#08090C"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_cal",
+      "iconColor": "#5EEAD4"
+    },
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "facebook": false,
+        "apple": false,
+        "twitter": false
+      },
+      "logLevel": 1
+    }
+  }
+}

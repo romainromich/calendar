@@ -1,0 +1,28 @@
+/* Копирует сайт в www — один код для сайта и приложения.
+   Берёт только файлы страницы из корня сайта (html, css, js, картинки, манифест); папки и README не нужны.
+   Где сайт: в репозитории приложение лежит в папке app/, сайт — на уровень выше (так собирает GitHub).
+   Для сборки на ПК копия лежит в C:\dev\calendar-app (Android не собирается, если в пути есть русские буквы),
+   тогда сайт берётся из Документы\calendar-live. Другую папку можно задать переменной CALENDAR_SITE. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const UP = path.resolve(__dirname, '..', '..');
+const SRC = process.env.CALENDAR_SITE ||
+  (fs.existsSync(path.join(UP, 'index.html')) ? UP : path.join(require('os').homedir(), 'Documents', 'calendar-live'));
+const DST = path.resolve(__dirname, '..', 'www');
+const OK = /\.(html|css|js|png|svg|webmanifest|json|ico)$/i;
+
+if (!fs.existsSync(path.join(SRC, 'index.html'))) {
+  console.error('Не найден сайт: ' + SRC);
+  process.exit(1);
+}
+fs.rmSync(DST, { recursive: true, force: true });
+fs.mkdirSync(DST, { recursive: true });
+let n = 0;
+for (const f of fs.readdirSync(SRC, { withFileTypes: true })) {
+  if (!f.isFile() || !OK.test(f.name)) continue;
+  fs.copyFileSync(path.join(SRC, f.name), path.join(DST, f.name));
+  n++;
+}
+console.log('Скопировано файлов: ' + n + ' → ' + DST);
