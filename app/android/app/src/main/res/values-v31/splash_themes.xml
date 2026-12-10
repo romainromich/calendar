@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Системная заставка в цвет темы приложения. AppIconPlugin выбирает одну из них
+     через SplashScreen.setSplashScreenTheme (Android 13+), она действует со следующего запуска. -->
+<resources>
+    <style name="SplashMintDark" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#FF08090C</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_coin</item>
+        <item name="windowSplashScreenBackground">#FF08090C</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_coin</item>
+    </style>
+    <style name="SplashMintLight" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#FFF1F6F4</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_coin</item>
+        <item name="windowSplashScreenBackground">#FFF1F6F4</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_coin</item>
+    </style>
+    <style name="SplashAmberDark" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#FF0B0907</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_coin_amber</item>
+        <item name="windowSplashScreenBackground">#FF0B0907</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_coin_amber</item>
+    </style>
+    <style name="SplashAmberLight" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#FFFAF4EC</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_coin_amber</item>
+        <item name="windowSplashScreenBackground">#FFFAF4EC</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_coin_amber</item>
+    </style>
+    <style name="SplashIndigoDark" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#FF090A12</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_coin_indigo</item>
+        <item name="windowSplashScreenBackground">#FF090A12</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_coin_indigo</item>
+    </style>
+    <style name="SplashIndigoLight" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#FFF3F4FB</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_coin_indigo</item>
+        <item name="windowSplashScreenBackground">#FFF3F4FB</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_coin_indigo</item>
+    </style>
+    <style name="SplashLimeDark" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#FF090B08</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_coin_lime</item>
+        <item name="windowSplashScreenBackground">#FF090B08</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_coin_lime</item>
+    </style>
+    <style name="SplashLimeLight" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#FFF5F8EC</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_coin_lime</item>
+        <item name="windowSplashScreenBackground">#FFF5F8EC</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_coin_lime</item>
+    </style>
+    <style name="SplashRoseDark" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#FF0D090B</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_coin_rose</item>
+        <item name="windowSplashScreenBackground">#FF0D090B</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_coin_rose</item>
+    </style>
+    <style name="SplashRoseLight" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#FFFBF2F4</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_coin_rose</item>
+        <item name="windowSplashScreenBackground">#FFFBF2F4</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_coin_rose</item>
+    </style>
+</resources>

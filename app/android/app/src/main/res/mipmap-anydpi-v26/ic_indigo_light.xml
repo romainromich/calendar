@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Значок в цвет темы (indigo, дневная); включает его AppIconPlugin через activity-alias в манифесте. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_bg_light"/>
+    <foreground android:drawable="@mipmap/ic_fg_indigo"/>
+    <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>
+</adaptive-icon>

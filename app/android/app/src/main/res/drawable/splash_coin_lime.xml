@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Системная заставка в цвет темы (lime): пустая медаль 122 dp, как splash_coin.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <path android:pathData="M83,144a61,61 0,1 0,122 0a61,61 0,1 0,-122 0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="144" android:startY="83" android:endX="144" android:endY="205">
+                <item android:offset="0" android:color="#FFD6F680"/>
+                <item android:offset="0.55" android:color="#FFC6F24E"/>
+                <item android:offset="1" android:color="#FFA6CB42"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
