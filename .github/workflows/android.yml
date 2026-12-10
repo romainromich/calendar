@@ -1,12 +1,20 @@
 name: Android APK
 
+# Собирает Android-приложение (Capacitor, папка app/) из файлов сайта и выкладывает в релиз apk-latest.
+# Приложение носит сайт в себе, поэтому сборка запускается при любом изменении сайта.
 on:
   push:
     branches: [main]
-    paths:
-      - 'android/**'
-      - '.github/workflows/android.yml'
+    paths-ignore:
+      - '**.md'
+      - 'cloudflare/**'
+      - 'ai-test/**'
   workflow_dispatch:
+
+# несколько загрузок подряд — собирается только последняя
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -22,46 +30,71 @@ jobs:
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
-      - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          gradle-version: '8.9'
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
 
-      - name: Ключ подписи из секретов
+      - name: Модули приложения
+        working-directory: app
+        run: npm ci
+
+      - name: Сайт внутрь приложения
+        working-directory: app
+        run: node scripts/copy-web.js && npx cap sync android
+
+      - name: Ключ подписи из секретов (тот же, что у старой TWA)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: echo "$KEYSTORE_BASE64" | base64 -d > android/release.keystore
-
-      - name: Проверка - файл ключа не пустой
-        run: test -s android/release.keystore
-
-      - name: Проверка - пароль подходит
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: keytool -list -keystore android/release.keystore -storepass "$KEYSTORE_PASSWORD" > /dev/null
-
-      - name: Проверка - алиас найден
-        env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        run: keytool -list -keystore android/release.keystore -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > app/android/release.keystore
+          test -s app/android/release.keystore
+          keytool -list -keystore app/android/release.keystore -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null
+
+      - name: Версия
+        id: ver
+        run: |
+          VN=$(sed -n "s/^const V = '\([0-9]*\)'.*/\1/p" sw.js)
+          echo "name=${VN:-0}" >> "$GITHUB_OUTPUT"
 
       - name: Сборка APK
+        working-directory: app/android
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle --no-daemon -p android assembleRelease -Pvc=${{ github.run_number }}
+        run: bash gradlew --no-daemon assembleRelease -Pvc=${{ github.run_number }} -Pvn=${{ steps.ver.outputs.name }}
 
-      - name: Переименовать
-        run: cp android/app/build/outputs/apk/release/app-release.apk calendar.apk
+      - name: Проверка - подписано ключом старого приложения
+        run: |
+          APK=app/android/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          GOT=$("$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+          WANT=9c064d3ab94589eb313babc6bfb41593b31c1980c9601273d652040365a1f7a8
+          echo "ключ: $GOT"
+          if [ "$GOT" != "$WANT" ]; then echo "Ключ не тот: обновление не встанет поверх старого приложения"; exit 1; fi
+          cp "$APK" calendar.apk
+
+      - name: Файл версии для проверки обновлений в приложении
+        run: |
+          printf '{"code":%s,"name":"%s","url":"https://github.com/%s/releases/download/apk-latest/calendar.apk"}\n' \
+            "${{ github.run_number }}" "${{ steps.ver.outputs.name }}" "${{ github.repository }}" > version.json
+          cat version.json
 
       - name: Релиз с прямой ссылкой
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: apk-latest
           name: Календарь (APK)
-          body: Последняя сборка приложения. Скачай calendar.apk и установи на телефон.
-          files: calendar.apk
+          body: |
+            Последняя сборка приложения (версия сайта ${{ steps.ver.outputs.name }}, сборка ${{ github.run_number }}).
+            Скачайте calendar.apk и установите на телефон. Если старое приложение уже стоит, новое встанет поверх него.
+          files: |
+            calendar.apk
+            version.json
           make_latest: true
