@@ -1,4 +1,4 @@
-const V = '96';
+const V = '97';
 const CACHE = 'calendar-v' + V;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './badge-96.png']
   .concat(['style.css', 'parse.js', 'app.js', 'notify.js', 'sync.js', 'push.js', 'backup.js', 'prep.js', 'voice.js', 'review.js', 'offline.js', 'focus.js', 'cloudsync.js', 'boot.js', 'native.js', 'splash.js', 'schedimport.js', 'account.js', 'select.js', 'time.js', 'date.js', 'bg.js'].map((f) => './' + f + '?v=' + V));
@@ -33,7 +33,7 @@ self.addEventListener('push', (e) => {
       items = local.filter((i) => i.at <= now + 2 * 60000 && i.at >= now - 20 * 60000 && !shown[i.k]);
     }
     items = items.filter((i) => !i.k || !shown[i.k]);
-    if (!items.length) items = [{ title: 'Календарь', body: 'Откройте приложение, чтобы увидеть напоминание' }];
+    if (!items.length) items = [{ title: 'My Calendar', body: 'Откройте приложение, чтобы увидеть напоминание' }];
     items.forEach((i) => { if (i.k) shown[i.k] = now; });
     Object.keys(shown).forEach((k) => { if (now - shown[k] > 3 * 86400000) delete shown[k]; });
     await c.put(u('push-shown.json'), new Response(JSON.stringify(shown)));
