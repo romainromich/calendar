@@ -8,8 +8,10 @@
    который владелец создаёт в приложении; у каждого свой токен и свой дневной лимит распознаваний.
    KV по ключам: acl — пользователи и приглашения; u:<хэш токена> — пользователь; idx — список устройств;
    sub:<id> — подписка и расписание устройства; f:<id> — что уже отправлено; due:<id> — тексты для показа;
-   ai:<uid>:<день> — сколько картинок распознано; d:<id> — зашифрованные данные синхронизации. */
-const ALLOWED = ['https://romainromich.github.io'];
+   ai:<uid>:<день> — сколько картинок распознано; aih:<uid>:<хэш картинки> — эта картинка уже посчитана;
+   d:<id> — зашифрованные данные синхронизации (с uid владельца записи); dq:<uid> — какие d:<id> принадлежат человеку. */
+// сайт и Android-приложение (Capacitor открывает страницу как https://localhost)
+const ALLOWED = ['https://romainromich.github.io', 'https://localhost'];
 const SUBJECT = 'https://romainromich.github.io/calendar/';
 const WINDOW = 15 * 60 * 1000;      // опоздавшие больше чем на 15 минут не отправляются
 const MAX_ITEMS = 150;
@@ -17,6 +19,9 @@ const MAX_DEVICES = 6;              // устройств с push на одно�
 const MAX_SUBS = 300;               // всего устройств на сервере
 const AI_USER_DAY = 20;             // картинок в день на человека (можно поменять переменной AI_USER_LIMIT)
 const MAX_DATA = 4 * 1024 * 1024;   // зашифрованные данные одного календаря
+const MAX_DATA_IDS = 4;             // сколько разных ключей синхронизации может завести один человек (владелец — 10)
+const MAX_BODY = 256 * 1024;        // обычные запросы: расписание до 150 напоминаний с текстом
+const PUSH_TIMEOUT = 8000;          // сервер push не ответил за 8 с — считаем, что не отправлено
 
 /* Распознавание расписания по картинке (Workers AI, привязка AI в настройках воркера).
    chat — модели с картинкой в сообщении (OpenAI-формат), image — Llama 3.2 Vision (картинка отдельным полем). */
@@ -50,13 +55,18 @@ const SCHEDULE_PROMPT_V2 = 'Ты извлекаешь расписание уч�
 function aiError(e, json) {
   const m = String(e && e.message || e);
   if (/4006|daily free allocation|neurons/i.test(m)) return json({ error: 'quota', message: 'Лимит нейросети на сервере на сегодня исчерпан. Он обновится в 03:00 по Москве. Пока можно загрузить Excel, CSV или .ics — они разбираются без нейросети.' }, 429);
-  return json({ error: 'ai', message: m.slice(0, 400) }, 502);
+  console.error('ai', m);
+  return json({ error: 'ai', message: 'Нейросеть не ответила, попробуйте ещё раз или другую модель' }, 502);
+}
+// проверка запроса до списания лимита: неверная модель или картинка не должна тратить попытку
+function aiBad(env, b) {
+  if (!env.AI) return ['no-ai', 501, 'К воркеру не подключён Workers AI (привязка AI)'];
+  if (!b || !AI_MODELS[b.model]) return ['model', 400];
+  if (typeof b.image !== 'string' || !/^data:image\/(png|jpeg|webp);base64,/.test(b.image) || b.image.length > MAX_IMAGE) return ['image', 400];
+  return null;
 }
 async function aiSchedule(env, b, json) {
-  if (!env.AI) return json({ error: 'no-ai', message: 'К воркеру не подключён Workers AI (привязка AI)' }, 501);
   const mode = AI_MODELS[b.model];
-  if (!mode) return json({ error: 'model' }, 400);
-  if (typeof b.image !== 'string' || !/^data:image\/(png|jpeg|webp);base64,/.test(b.image) || b.image.length > MAX_IMAGE) return json({ error: 'image' }, 400);
   const prompt = b.prompt === 'v2' ? SCHEDULE_PROMPT_V2 : SCHEDULE_PROMPT;
   const task = 'Извлеки все занятия с этого изображения расписания.' + (b.hint ? ' Подсказка: ' + String(b.hint).slice(0, 300) : '');
   const input = mode === 'image'
@@ -84,7 +94,7 @@ async function aiSchedule(env, b, json) {
 }
 
 /* Защита. Код доступа задаётся секретом OWNER в настройках воркера (Settings → Variables and Secrets).
-   Пока секрета нет, сервер работает по-старому, чтобы обновление ничего не сломало. */
+   Без секрета сервер не пускает никого: раньше он считал владельцем любого, а это открывало админку всем. */
 const TOKEN_HDR = 'X-Cal-Token';
 // push отправляется только на серверы браузеров, а не на произвольный адрес
 const PUSH_HOSTS = /^https:\/\/(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com|web\.push\.apple\.com)\//;
@@ -106,22 +116,40 @@ function same(a, b) {
 }
 const OWNER_USER = { uid: 'owner', name: 'Владелец', owner: true };
 const users = new Map();             // кэш токенов в памяти воркера, чтобы не читать KV на каждый запрос
+// поколение кода владельца: токены «войти на другом устройстве» владельца привязаны к нему,
+// поэтому смена OWNER отключает и их
+const ownerGen = (env) => sha('gen:' + env.OWNER);
 async function who(req, env) {
+  if (!env.OWNER) return null;
   const t = req.headers.get(TOKEN_HDR) || '';
-  if (!env.OWNER || same(t, env.OWNER)) return OWNER_USER;
+  if (same(t, env.OWNER)) return OWNER_USER;
   if (!/^[0-9a-f]{48}$/.test(t)) return null;
   const h = await sha(t), c = users.get(h);
-  if (c && Date.now() - c.at < 60000) return c.u;
-  const u = await env.KV.get('u:' + h, 'json');
-  if (users.size > 2000) users.clear();
-  users.set(h, { u, at: Date.now() });
-  return u;
+  let u;
+  if (c && Date.now() - c.at < 60000) u = c.u;
+  else {
+    u = await env.KV.get('u:' + h, 'json');
+    if (users.size > 2000) users.clear();
+    users.set(h, { u, at: Date.now() });
+  }
+  if (u && u.owner && u.gen !== await ownerGen(env)) return null;   // токен владельца от прежнего OWNER или без отметки
+  return u && Object.assign({ h }, u);
+}
+// тело запроса не больше max байт: сначала по заголовку, потом по факту
+async function readBody(req, max) {
+  const n = +req.headers.get('Content-Length');
+  if (n > max) return { big: true };
+  const raw = await req.text();
+  return raw.length > max ? { big: true } : { raw };
 }
 const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => x.toString(16).padStart(2, '0')).join('');
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // без похожих O/0, I/1, L
 const inviteCode = () => [...crypto.getRandomValues(new Uint8Array(8))].map((x) => ABC[x % ABC.length]).join('');
 const today = () => new Date().toISOString().slice(0, 10);   // сутки по UTC — как у квоты Workers AI
 async function aiUsed(env, uid) { return +(await env.KV.get('ai:' + uid + ':' + today())) || 0; }
+// дневной лимит тестировщика: переменная AI_USER_LIMIT, 0 — распознавание для тестировщиков выключено
+const aiLimit = (env) => { const v = String(env.AI_USER_LIMIT ?? '').trim(); return v === '' || isNaN(+v) ? AI_USER_DAY : Math.max(0, Math.round(+v)); };
+const aiBusy = new Set();            // один запрос распознавания на человека за раз (в пределах экземпляра воркера)
 async function acl(env) { const a = (await env.KV.get('acl', 'json')) || {}; a.users = a.users || {}; a.inv = a.inv || {}; return a; }
 const saveAcl = (env, a) => env.KV.put('acl', JSON.stringify(a));
 const joins = new Map();
@@ -165,7 +193,9 @@ async function dropDevice(env, id) {
 }
 async function addDue(env, id, list) {
   const now = Date.now();
-  const due = ((await env.KV.get('due:' + id, 'json')) || []).filter((d) => d.t > now - 3600000).concat(list);
+  // повторная попытка после неудачной отправки не должна задвоить текст
+  const keys = new Set(list.map((d) => d.k).filter(Boolean));
+  const due = ((await env.KV.get('due:' + id, 'json')) || []).filter((d) => d.t > now - 3600000 && !(d.k && keys.has(d.k))).concat(list);
   await env.KV.put('due:' + id, JSON.stringify(due.slice(-20)), { expirationTtl: 3600 });
 }
 
@@ -188,7 +218,7 @@ async function jwt(v, aud) {
 }
 async function sendPush(sub, v) {
   const aud = new URL(sub.endpoint).origin;
-  const r = await fetch(sub.endpoint, { method: 'POST', headers: { Authorization: 'vapid t=' + (await jwt(v, aud)) + ', k=' + v.pub, TTL: '600', Urgency: 'high' } });
+  const r = await fetch(sub.endpoint, { method: 'POST', headers: { Authorization: 'vapid t=' + (await jwt(v, aud)) + ', k=' + v.pub, TTL: '600', Urgency: 'high' }, signal: AbortSignal.timeout(PUSH_TIMEOUT) });
   return r.status;
 }
 
@@ -208,12 +238,18 @@ async function tick(env) {
     const fired = (await env.KV.get('f:' + id, 'json')) || {};
     const fire = cand.filter((i) => !fired[i.k]);
     if (!fire.length) continue;
+    await addDue(env, id, fire.map((i) => ({ k: i.k, title: i.title, body: i.body, start: i.start, info: i.info, t: now })));   // сначала текст: приложение сразу запросит /due
+    v = v || await vapid(env);
+    let st = 0;
+    try { st = await sendPush(u.sub, v); } catch (e) { console.error('push', id, e && e.message); }
+    if (st === 404 || st === 410) { gone.push(id); continue; }
+    // «отправлено» отмечаем только после ответа 2xx: при 429, 5xx, таймауте напоминание повторится
+    // в следующую минуту, пока не выйдет 15-минутное окно
+    if (st < 200 || st >= 300) continue;
+    sent++;
     fire.forEach((i) => { fired[i.k] = now; });
     for (const k of Object.keys(fired)) if (fired[k] < now - 86400000) delete fired[k];
     await env.KV.put('f:' + id, JSON.stringify(fired), { expirationTtl: 172800 });
-    await addDue(env, id, fire.map((i) => ({ k: i.k, title: i.title, body: i.body, start: i.start, info: i.info, t: now })));   // сначала текст: приложение сразу запросит /due
-    v = v || await vapid(env);
-    try { const st = await sendPush(u.sub, v); sent++; if (st === 404 || st === 410) gone.push(id); } catch (e) { /* повторится по следующему расписанию */ }
   }
   if (gone.length) {
     const idx2 = await index(env);
@@ -237,9 +273,11 @@ async function handle(req, env) {
   const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (url.pathname === '/') return new Response('calendar-push ok', { headers: cors });
-  // /due и /vapid читает сервис-воркер; /due отдаёт только по секретному id устройства
+  // /vapid читает сервис-воркер без страницы; остальное — только со страницы календаря
   const open = req.method === 'GET' && (url.pathname === '/due' || url.pathname === '/vapid');
-  if (!open && (!origin || !ALLOWED.includes(origin))) return json({ error: 'origin' }, 403);      // остальное только со страницы календаря
+  if (!open && (!origin || !ALLOWED.includes(origin))) return json({ error: 'origin' }, 403);
+  if (url.pathname === '/vapid') return json({ key: (await vapid(env)).pub });
+  if (!env.OWNER) return json({ error: 'setup', message: 'Сервер не настроен: в Cloudflare не задан секрет OWNER' }, 503);
   let me = null;
   if (req.method === 'POST') {
     if (limited(req)) return json({ error: 'rate' }, 429);
@@ -247,22 +285,43 @@ async function handle(req, env) {
     me = await who(req, env);
     if (!me) return json({ error: 'token', message: 'Нет доступа к серверу: войдите по коду приглашения (Настройки → Доступ к серверу)' }, 401);
   }
-  if (url.pathname === '/vapid') return json({ key: (await vapid(env)).pub });
   if (url.pathname === '/due') {
+    // тексты напоминаний отдаются только хозяину устройства: сервис-воркер присылает токен из push-cfg
     const id = url.searchParams.get('id') || '';
     if (!/^[0-9a-f]{16,64}$/.test(id)) return json({ items: [] });
+    const who2 = await who(req, env);
+    if (!who2) return json({ error: 'token' }, 401);
+    const dev = (await index(env))[id];
+    if (!dev || (dev.uid !== who2.uid && !who2.owner)) return json({ items: [] });
     const items = (await env.KV.get('due:' + id, 'json')) || [];
     if (items.length) await env.KV.delete('due:' + id);
     return json({ items });
   }
   if (url.pathname === '/ai/schedule') {
     if (req.method !== 'POST') return json({ error: 'method' }, 405);
+    const { raw, big } = await readBody(req, MAX_IMAGE + 4096);
+    if (big) return json({ error: 'image' }, 400);
     let b;
-    try { b = JSON.parse(await req.text()); } catch (e) { return json({ error: 'json' }, 400); }
-    const lim = me.owner ? 0 : (+env.AI_USER_LIMIT || AI_USER_DAY), used = await aiUsed(env, me.uid);
-    if (lim && used >= lim) return json({ error: 'limit', message: 'Сегодня вы уже распознали ' + used + ' картинок из ' + lim + '. Лимит обновится в 03:00 по Москве; Excel, CSV и .ics можно загружать без ограничений.' }, 429);
-    await env.KV.put('ai:' + me.uid + ':' + today(), String(used + 1), { expirationTtl: 172800 });
-    return aiSchedule(env, b, json);
+    try { b = JSON.parse(raw); } catch (e) { return json({ error: 'json' }, 400); }
+    const bad = aiBad(env, b);
+    if (bad) return json({ error: bad[0], message: bad[2] }, bad[1]);
+    const lim = me.owner ? Infinity : aiLimit(env), used = await aiUsed(env, me.uid);
+    if (lim === 0) return json({ error: 'limit', message: 'Распознавание скриншотов на этом сервере сейчас выключено. Excel, CSV и .ics можно загружать как обычно.' }, 429);
+    if (used >= lim) return json({ error: 'limit', message: 'Сегодня вы уже распознали ' + used + ' картинок из ' + lim + '. Лимит обновится в 03:00 по Москве; Excel, CSV и .ics можно загружать без ограничений.' }, 429);
+    if (aiBusy.has(me.uid)) return json({ error: 'busy', message: 'Предыдущая картинка ещё распознаётся' }, 429);
+    aiBusy.add(me.uid);
+    try {
+      const res = await aiSchedule(env, b, json);
+      // списываем только за удачный ответ и один раз за картинку: запасная модель на ту же картинку бесплатна
+      if (res.status === 200) {
+        const ih = 'aih:' + me.uid + ':' + await sha(b.image);
+        if (!(await env.KV.get(ih))) {
+          await env.KV.put(ih, '1', { expirationTtl: 3600 });
+          await env.KV.put('ai:' + me.uid + ':' + today(), String((await aiUsed(env, me.uid)) + 1), { expirationTtl: 172800 });
+        }
+      }
+      return res;
+    } finally { aiBusy.delete(me.uid); }
   }
   if (url.pathname === '/data') {
     // синхронизация: id — хэш секретного ключа (64 hex), data — шифротекст
@@ -270,26 +329,49 @@ async function handle(req, env) {
     if (!/^[0-9a-f]{64}$/.test(id)) return json({ error: 'id' }, 400);
     const k = 'd:' + id;
     const cur = (await env.KV.get(k, 'json')) || { rev: 0, data: null, t: 0 };
-    if (req.method === 'GET') return json(cur);
+    if (req.method === 'GET') return json({ rev: cur.rev, data: cur.data, t: cur.t });
     if (req.method !== 'POST') return json({ error: 'method' }, 405);
-    const raw = await req.text();
-    if (raw.length > MAX_DATA) return json({ error: 'size' }, 413);
+    // запись — только тому, кто её завёл: чужой токен не может ни затереть, ни занять место
+    if (cur.o && cur.o !== me.uid && !me.owner) return json({ error: 'owner', message: 'Этот ключ синхронизации принадлежит другому пользователю сервера' }, 403);
+    const { raw, big } = await readBody(req, MAX_DATA);
+    if (big) return json({ error: 'size' }, 413);
     let b;
     try { b = JSON.parse(raw); } catch (e) { return json({ error: 'json' }, 400); }
     if (typeof b.data !== 'string' || typeof b.rev !== 'number') return json({ error: 'body' }, 400);
-    if (b.rev !== cur.rev) return json({ error: 'conflict', ...cur }, 409);   // кто-то успел раньше: клиент сольёт и повторит
-    const next = { rev: cur.rev + 1, data: b.data, t: Date.now() };
+    if (b.rev !== cur.rev) return json({ error: 'conflict', rev: cur.rev, data: cur.data, t: cur.t }, 409);   // кто-то успел раньше: клиент сольёт и повторит
+    const o = cur.o || me.uid;
+    if (!cur.o) {
+      const mine = (await env.KV.get('dq:' + o, 'json')) || [];
+      if (!mine.includes(id)) {
+        if (mine.length >= (me.owner ? 10 : MAX_DATA_IDS)) return json({ error: 'limit', message: 'Слишком много ключей синхронизации: отключите старые на других устройствах' }, 429);
+        await env.KV.put('dq:' + o, JSON.stringify(mine.concat(id)));
+      }
+    }
+    const next = { rev: cur.rev + 1, data: b.data, t: Date.now(), o };
     await env.KV.put(k, JSON.stringify(next));
     return json({ rev: next.rev, t: next.t });
   }
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
+  const { raw, big } = await readBody(req, MAX_BODY);
+  if (big) return json({ error: 'size' }, 413);
   let body;
-  try { body = JSON.parse(await req.text()); } catch (e) { return json({ error: 'json' }, 400); }
+  try { body = JSON.parse(raw); } catch (e) { return json({ error: 'json' }, 400); }
   body = body || {};
 
   if (url.pathname === '/me') {
-    const lim = me.owner ? 0 : (+env.AI_USER_LIMIT || AI_USER_DAY);
-    return json({ uid: me.uid, name: me.name, owner: !!me.owner, ai: { used: await aiUsed(env, me.uid), limit: lim } });
+    // limit: 0 у владельца — без лимита; off — распознавание для тестировщиков выключено
+    const lim = me.owner ? 0 : aiLimit(env);
+    return json({ uid: me.uid, name: me.name, owner: !!me.owner, ai: { used: await aiUsed(env, me.uid), limit: lim, off: !me.owner && lim === 0 } });
+  }
+  if (url.pathname === '/logout') {
+    // выход с этого устройства: токен удаляется на сервере, а не только в браузере
+    if (!me.h) return json({ ok: true });            // вход секретом OWNER — удалять нечего
+    await env.KV.delete('u:' + me.h); users.delete(me.h);
+    const a = await acl(env);
+    if (me.owner) a.owner = (a.owner || []).filter((x) => x !== me.h);
+    else if (a.users[me.uid]) a.users[me.uid].hs = hashes(a.users[me.uid]).filter((x) => x !== me.h);
+    await saveAcl(env, a);
+    return json({ ok: true });
   }
   if (url.pathname === '/link') {
     // одноразовый код на 10 минут, чтобы войти тем же человеком на другом устройстве
@@ -371,8 +453,10 @@ function item(i) {
 /* Вход по коду приглашения: код одноразовый (или на несколько человек), взамен выдаётся личный токен */
 async function join(req, env, json) {
   if (joinLimited(req)) return json({ error: 'rate', message: 'Слишком много попыток, подождите 10 минут' }, 429);
+  const { raw, big } = await readBody(req, 1024);
+  if (big) return json({ error: 'size' }, 413);
   let b;
-  try { b = JSON.parse(await req.text()); } catch (e) { return json({ error: 'json' }, 400); }
+  try { b = JSON.parse(raw); } catch (e) { return json({ error: 'json' }, 400); }
   const code = String(b && b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const bad = () => json({ error: 'code', message: 'Код не подошёл: проверьте его или попросите новый' }, 404);
   if (!/^[A-Z0-9]{8}$/.test(code)) return bad();
@@ -382,11 +466,15 @@ async function join(req, env, json) {
     const ln = await env.KV.get('lnk:' + code, 'json');
     if (!ln || ln.exp < Date.now()) return bad();
     await env.KV.delete('lnk:' + code);
-    const u = ln.uid === 'owner' ? { uid: 'owner', name: 'Владелец', owner: true, t: Date.now() } : a.users[ln.uid] && { uid: ln.uid, name: a.users[ln.uid].name, t: Date.now() };
+    if (ln.uid === 'owner' && !env.OWNER) return bad();
+    const u = ln.uid === 'owner' ? { uid: 'owner', name: 'Владелец', owner: true, gen: await ownerGen(env), t: Date.now() } : a.users[ln.uid] && { uid: ln.uid, name: a.users[ln.uid].name, t: Date.now() };
     if (!u) return bad();
     await env.KV.put('u:' + h, JSON.stringify(u));
-    if (u.owner) a.owner = (a.owner || []).concat(h).slice(-20);
-    else a.users[u.uid].hs = hashes(a.users[u.uid]).concat(h).slice(-20);
+    // список входов ограничен 20; вытесненный токен удаляем, иначе «Отключить» до него не дотянется
+    const list = (u.owner ? a.owner || [] : hashes(a.users[u.uid])).concat(h);
+    for (const old of list.slice(0, -20)) { await env.KV.delete('u:' + old); users.delete(old); }
+    if (u.owner) a.owner = list.slice(-20);
+    else a.users[u.uid].hs = list.slice(-20);
     await saveAcl(env, a);
     return json({ token: tok, uid: u.uid, name: u.name });
   }
@@ -418,7 +506,7 @@ async function admin(cmd, b, env, json) {
       devices: Object.values(idx).filter((d) => d.uid === uid).length
     })));
     const ownerAi = +(await env.KV.get('ai:owner:' + day)) || 0;
-    return json({ users: list.sort((x, y) => y.t - x.t), invites: Object.entries(a.inv).map(([code, i]) => ({ code, label: i.label, left: i.left, exp: i.exp })), owner: { ai: ownerAi, devices: Object.values(idx).filter((d) => d.uid === 'owner').length }, limit: +env.AI_USER_LIMIT || AI_USER_DAY });
+    return json({ users: list.sort((x, y) => y.t - x.t), invites: Object.entries(a.inv).map(([code, i]) => ({ code, label: i.label, left: i.left, exp: i.exp })), owner: { ai: ownerAi, devices: Object.values(idx).filter((d) => d.uid === 'owner').length }, limit: aiLimit(env) });
   }
   if (cmd === 'revoke') {
     const u = a.users[b.uid];
@@ -430,7 +518,19 @@ async function admin(cmd, b, env, json) {
     const mine = Object.keys(idx).filter((k) => idx[k].uid === b.uid);
     for (const id of mine) { delete idx[id]; await dropDevice(env, id); }
     if (mine.length) await saveIdx(env, idx);
+    // его зашифрованные копии календаря больше никто не прочитает с сервера: удаляем
+    const dq = (await env.KV.get('dq:' + b.uid, 'json')) || [];
+    for (const id of dq) await env.KV.delete('d:' + id);
+    await env.KV.delete('dq:' + b.uid);
     return json({ ok: true });
+  }
+  if (cmd === 'owner-logout') {
+    // все устройства владельца, вошедшие кодом «Войти на другом устройстве»; вход секретом OWNER не затрагивается
+    for (const h of a.owner || []) { await env.KV.delete('u:' + h); users.delete(h); }
+    const n = (a.owner || []).length;
+    a.owner = [];
+    await saveAcl(env, a);
+    return json({ ok: true, n });
   }
   if (cmd === 'uninvite') {
     delete a.inv[String(b.code || '')];
@@ -442,7 +542,10 @@ async function admin(cmd, b, env, json) {
 
 export default {
   async fetch(req, env) {
-    try { return await handle(req, env); } catch (e) { return new Response(JSON.stringify({ error: String(e && e.message || e) }), { status: 500, headers: { ...corsFor(req), 'Content-Type': 'application/json' } }); }
+    try { return await handle(req, env); } catch (e) {
+      console.error('handle', e && e.stack || e);          // подробности — в логах воркера, наружу только общее
+      return new Response(JSON.stringify({ error: 'server' }), { status: 500, headers: { ...corsFor(req), 'Content-Type': 'application/json' } });
+    }
   },
   async scheduled(event, env, ctx) { ctx.waitUntil(tick(env)); }
 };
