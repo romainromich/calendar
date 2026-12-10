@@ -6,7 +6,9 @@
    3) голосовой ввод через распознавание речи Android (у WebView своего нет);
    4) резервная копия — через «Поделиться» вместо скачивания файла;
    5) вход в Google нативным окном (в WebView Google вход запрещает);
-   6) кнопка «Назад» закрывает окна и меню, а не приложение; цвет строки состояния — как у темы. */
+   6) кнопка «Назад» закрывает окна и меню, а не приложение; цвет строки состояния — как у темы;
+   7) при первом запуске — подсказка, как перенести данные из Chrome или старой версии приложения;
+   8) проверка обновлений: GitHub кладёт рядом с APK файл version.json, приложение сравнивает номер сборки. */
 (function () {
   'use strict';
   var Cap = window.Capacitor;
@@ -125,6 +127,7 @@
         LN.schedule({ notifications: [toNotif({ k: x.k || 'snooze', at: Date.now() + 10 * 60000, title: x.title || a.notification.title, body: x.body || a.notification.body, date: x.date, id: x.id }, '|snz' + Date.now())] }).catch(function () {});
         return;
       }
+      if (x.upd) { openOut(x.upd); return; }       // уведомление об обновлении — скачать APK
       // «Открыть» или нажатие на само уведомление: показать день события
       var c = C();
       if (c && x.date) { try { c.setAnchor(c.parseYmd(x.date)); c.render(); } catch (e) { /* не критично */ } }
@@ -219,7 +222,93 @@
       if (!s.isActive) return;
       var c = C(); if (c && c.render) c.render();
       planReminders();
+      checkUpdate(false).catch(function () {});
     });
+  }
+  // внешние ссылки открываются в браузере телефона: Capacitor сам отдаёт чужой адрес системе
+  function openOut(url) { location.href = url; }
+
+  /* ---------- 7. переезд из Chrome или старой версии приложения ---------- */
+  var SITE = 'https://romainromich.github.io/calendar/', INTRO = 'calendar.appIntro';
+  function onlyDemo(c) {
+    var real = function (a) { return (a || []).some(function (x) { return !x.demo; }); };
+    return !real(c.S.events) && !real(c.S.tasks) && !real(c.S.habits);
+  }
+  function moveHint() {
+    var c = C();
+    if (!c || !c.S || ls.getItem(INTRO) || document.querySelector('dialog[open]')) return;
+    ls.setItem(INTRO, '1');
+    if (!onlyDemo(c)) return;                     // данные уже есть — рассказывать не о чем
+    var h = c.h, dlg = h('dialog', { class: 'demo-sheet', 'aria-labelledby': 'mvT' });
+    var close = function () { dlg.close(); };
+    dlg.addEventListener('close', function () { dlg.remove(); });
+    dlg.append(
+      h('h2', { id: 'mvT' }, 'Пользовались календарём раньше?'),
+      h('p', { class: 'mute', style: 'margin:0 0 10px' }, 'У приложения своё хранилище, поэтому записи из Chrome и из прошлой версии приложения сюда сами не попали. Перенести их можно за минуту:'),
+      h('ol', { class: 'mute', style: 'margin:0 0 16px;padding-left:20px;line-height:1.5' },
+        h('li', null, 'Откройте сайт в Chrome: Настройки → Резервная копия → Скачать.'),
+        h('li', null, 'Здесь: Настройки → Резервная копия → Загрузить копию и выберите этот файл.')),
+      h('p', { class: 'mute small', style: 'margin:0 0 16px' }, 'Если включали синхронизацию между устройствами, просто войдите тем же кодом в настройках — данные подтянутся.'),
+      h('div', { class: 'demo-sheet-act' },
+        h('button', { type: 'button', class: 'btn primary', onclick: function () { close(); openOut(SITE); } }, 'Открыть сайт в Chrome'),
+        h('button', { type: 'button', class: 'btn', onclick: function () { close(); c.openSettings(); } }, 'Открыть настройки'),
+        h('button', { type: 'button', class: 'btn', onclick: close }, 'Я здесь впервые')));
+    document.body.append(dlg);
+    dlg.showModal();
+  }
+
+  /* ---------- 8. обновления ---------- */
+  var VURL = 'https://github.com/romainromich/calendar/releases/download/apk-latest/version.json';
+  var Http = P.CapacitorHttp, UPD_AT = 'calendar.updChecked', UPD_SEEN = 'calendar.updNotified', info = null;
+  N.update = null;
+  N.appInfo = function () { return info ? Promise.resolve(info) : App ? App.getInfo().then(function (i) { info = i; return i; }) : Promise.resolve({}); };
+  // manual — из настроек, без ограничения «раз в 6 часов»; ответ: данные новой версии или null, если она уже стоит
+  function checkUpdate(manual) {
+    if (!Http || !App) return Promise.resolve(null);
+    if (!manual && Date.now() - (+ls.getItem(UPD_AT) || 0) < 6 * 3600 * 1000) return Promise.resolve(N.update);
+    return Promise.all([N.appInfo(), Http.get({ url: VURL, responseType: 'json' })]).then(function (r) {
+      var d = r[1] && r[1].data;
+      if (typeof d === 'string') d = JSON.parse(d);
+      if (!d || !d.code || !d.url) throw new Error('нет данных о версии');
+      ls.setItem(UPD_AT, String(Date.now()));
+      var mine = parseInt(r[0].build, 10) || 0;
+      N.update = d.code > mine ? d : null;
+      if (N.update) announce(N.update, manual);
+      return N.update;
+    });
+  }
+  N.checkUpdate = checkUpdate;
+  function announce(d, manual) {
+    var c = C();
+    if (c && c.toast && !document.querySelector('.toast.upd')) {
+      var t = c.toast('Скачайте её и установите поверх этой: данные останутся на месте.', { title: 'Вышла новая версия приложения', sticky: true, action: ['Скачать', function () { openOut(d.url); }] });
+      if (t) t.classList.add('upd');
+    }
+    // системное уведомление — один раз на каждую новую версию, и только если уведомления уже разрешены
+    if (!LN || manual || String(d.code) === ls.getItem(UPD_SEEN)) return;
+    LN.checkPermissions().then(function (p) {
+      if (p.display !== 'granted') return null;
+      ls.setItem(UPD_SEEN, String(d.code));
+      return LN.schedule({ notifications: [{ id: 77, title: 'Вышла новая версия Календаря', body: 'Нажмите, чтобы скачать обновление' + (d.name ? ' (версия ' + d.name + ')' : '') + '.',
+        channelId: 'updates', smallIcon: 'ic_stat_cal', iconColor: accent(), schedule: { at: new Date(Date.now() + 1000) }, extra: { upd: d.url } }] });
+    }).catch(function () {});
+  }
+  if (LN) LN.createChannel({ id: 'updates', name: 'Обновления приложения', description: 'Когда выходит новая версия', importance: 3, visibility: 1 }).catch(function () {});
+  function updateSection() {
+    var c = C(), h = c.h;
+    var line = h('div', { class: 'small', style: 'margin:8px 0' }, 'Версия: …');
+    var btn = h('button', { type: 'button', class: 'btn' }, 'Проверить обновления');
+    function show(i) { line.textContent = 'Версия ' + (i.version || '?') + ', сборка ' + (i.build || '?') + '.'; }
+    N.appInfo().then(show).catch(function () {});
+    btn.onclick = function () {
+      btn.disabled = true; line.textContent = 'Проверяю…';
+      checkUpdate(true).then(function (d) {
+        return N.appInfo().then(function (i) { show(i); line.textContent += d ? ' Есть новая: сборка ' + d.code + '.' : ' Это последняя версия.'; });
+      }).catch(function () { line.textContent = 'Не удалось проверить: нет связи с GitHub.'; }).then(function () { btn.disabled = false; });
+    };
+    return h('div', { class: 'set-sec' }, h('h3', null, 'Приложение'),
+      h('p', { class: 'mute small', style: 'margin-top:0' }, 'Новые версии выходят на GitHub. Приложение проверяет их само и присылает уведомление; поставить можно поверх текущей, данные сохранятся.'),
+      line, btn);
   }
   var SB = P.StatusBar;
   function paintBar() {
@@ -234,5 +323,10 @@
     if (m) new MutationObserver(paintBar).observe(m, { attributes: true, attributeFilter: ['content'] });
     paintBar();
     planReminders();
+    var c = C();
+    if (c && c.extra) c.extra.push(updateSection);
+    // после заставки «Барабан» (~1,7 с) и демо-подсказки
+    setTimeout(moveHint, 2600);
+    setTimeout(function () { checkUpdate(false).catch(function () {}); }, 5000);
   });
 })();
