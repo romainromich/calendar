@@ -1,13 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Значок в строке уведомлений: лист календаря с двумя кольцами и отмеченным днём.
-     Android перекрашивает его в один цвет, поэтому рисуем только белым силуэтом. -->
+<!-- Значок в строке уведомлений: медаль mc. контуром — кольцо и буквы с точкой.
+     Android перекрашивает его в один цвет, поэтому рисуем только белым. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M7,2h2v2h6V2h2v2h1.5A2.5,2.5 0,0 1,21 6.5v12A2.5,2.5 0,0 1,18.5 21h-13A2.5,2.5 0,0 1,3 18.5v-12A2.5,2.5 0,0 1,5.5 4H7V2zM5,9v9.5c0,0.28 0.22,0.5 0.5,0.5h13c0.28,0 0.5,-0.22 0.5,-0.5V9H5zM13,12h4v4h-4z" />
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:pathData="M2,12a10,10 0,1 0,20 0a10,10 0,1 0,-20 0z" />
+    <group
+        android:scaleX="0.036735"
+        android:scaleY="0.036735"
+        android:translateX="1.494"
+        android:translateY="2.412">
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="50"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M100,320V240A40,40 0,0 1,180 240V320M180,240A40,40 0,0 1,260 240V320M422.4,302.4A60,60 0,1 1,422.4 217.6" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M436,320a34,34 0,1 0,68 0a34,34 0,1 0,-68 0z" />
+    </group>
 </vector>

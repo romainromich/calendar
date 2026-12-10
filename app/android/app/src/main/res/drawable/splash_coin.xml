@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Системная заставка Android 12+: пустая мятная медаль 122 dp в центре.
+     Дальше сайт (splash.js) «дописывает» в неё буквы mc — той же величины, без скачка.
+     Значок без подложки: холст 288 dp, видимый круг 192 dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <path android:pathData="M83,144a61,61 0,1 0,122 0a61,61 0,1 0,-122 0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="144" android:startY="83" android:endX="144" android:endY="205">
+                <item android:offset="0" android:color="#FF86F7E6"/>
+                <item android:offset="0.55" android:color="#FF5EEAD4"/>
+                <item android:offset="1" android:color="#FF36CBB4"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

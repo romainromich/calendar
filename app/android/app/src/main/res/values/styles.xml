@@ -16,11 +16,11 @@
         <item name="android:windowBackground">@color/ic_launcher_background</item>
     </style>
 
-    <!-- Системная заставка при запуске: значок на тёмном фоне,
-         дальше сайт показывает свою заставку «Барабан» (splash.js). -->
+    <!-- Системная заставка при запуске: пустая мятная медаль на тёмном фоне,
+         дальше сайт дописывает в неё буквы и показывает сводку дня (splash.js). -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_coin</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>
