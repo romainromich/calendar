@@ -1,4 +1,4 @@
-const V = '90';
+const V = '92';
 const CACHE = 'calendar-v' + V;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './badge-96.png']
   .concat(['style.css', 'parse.js', 'app.js', 'notify.js', 'sync.js', 'push.js', 'backup.js', 'prep.js', 'voice.js', 'review.js', 'offline.js', 'focus.js', 'cloudsync.js', 'boot.js', 'native.js', 'splash.js', 'schedimport.js', 'account.js', 'select.js', 'time.js', 'date.js', 'bg.js'].map((f) => './' + f + '?v=' + V));
@@ -9,7 +9,7 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request).then((r) => r || caches.match(e.request, { ignoreSearch: true })).then((r) => r || (e.request.mode === 'navigate' ? caches.match('./index.html') : undefined))));
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); } return r; }).catch(() => caches.match(e.request).then((r) => r || caches.match(e.request, { ignoreSearch: true })).then((r) => r || (e.request.mode === 'navigate' ? caches.match('./index.html') : undefined))));
 });
 
 self.addEventListener('push', (e) => {
@@ -22,7 +22,8 @@ self.addEventListener('push', (e) => {
     try {
       const cfg = await read('push-cfg.json', null);
       if (cfg) {
-        const d = await fetch(cfg.url + '/due?id=' + encodeURIComponent(cfg.id));
+        // текст напоминания сервер отдаёт только хозяину устройства — по токену
+        const d = await fetch(cfg.url + '/due?id=' + encodeURIComponent(cfg.id), { headers: cfg.token ? { 'X-Cal-Token': cfg.token } : {} });
         items = (await d.json()).items || [];
       }
     } catch (err) { /* сервер не ответил — возьмём текст из копии расписания */ }

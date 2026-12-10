@@ -3,6 +3,8 @@
   'use strict';
   var C = window.Cal;
   if (!C) return;
+  // в Android-приложении напоминания ставит сам телефон (native.js), браузерный push там не работает и не нужен
+  if (window.CalNative) return;
   var h = C.h;
   var DEF = 'https://calendar-push.efremovr449.workers.dev';
   var IDK = 'calendar.pushid';
