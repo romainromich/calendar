@@ -1,6 +1,6 @@
 {
   "appId": "io.github.romainromich.calendar",
-  "appName": "Календарь",
+  "appName": "My Calendar",
   "webDir": "www",
   "android": {
     "backgroundColor": "#08090C"
