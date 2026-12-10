@@ -134,7 +134,7 @@
           if (remote && same(merged, remote)) { write(LS_BASE, { rev: srv.rev, data: merged }); return 'ok'; }
           return seal(key, merged).then(function (ct) { return put(id, srv.rev, ct); }).then(function (res) {
             if (res._status === 409 && tries < 4) return step();
-            if (res._status !== 200) throw new Error(res._status === 401 ? 'нет доступа к серверу: войдите по коду приглашения (Настройки → Доступ к серверу)' : res._status === 429 ? 'слишком много запросов, попробую позже' : res.error === 'size' ? 'Данных слишком много для сервера' : 'Сервер ответил ' + res._status);
+            if (res._status !== 200) throw new Error(res._status === 401 ? 'нет доступа к серверу: войдите по коду приглашения (Настройки → Доступ к серверу)' : res.message && (res.error === 'owner' || res.error === 'limit') ? res.message : res._status === 429 ? 'слишком много запросов, попробую позже' : res.error === 'size' ? 'Данных слишком много для сервера' : 'Сервер ответил ' + res._status);
             write(LS_BASE, { rev: res.rev, data: merged });
             return 'ok';
           });

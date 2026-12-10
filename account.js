@@ -57,9 +57,22 @@
   }
   function logout() {
     if (!confirm('Выйти? Push-уведомления, синхронизация и распознавание расписания перестанут работать на этом устройстве, пока вы снова не войдёте. Данные календаря останутся.')) return;
-    C.srvToken('');
-    me = null;
-    paint();
+    // токен удаляется и на сервере; если сервер недоступен — всё равно выходим на устройстве
+    var done = function () {
+      C.srvToken('');
+      me = null;
+      paint();
+      // копия токена у сервис-воркера для push тоже стирается
+      try {
+        caches.open('push-cfg').then(function (c) {
+          var u = new URL('push-cfg.json', location.href).href;
+          return c.match(u).then(function (r) { return r && r.json(); }).then(function (cfg) {
+            if (cfg) { cfg.token = ''; return c.put(u, new Response(JSON.stringify(cfg))); }
+          });
+        }).catch(function () { /* без копии */ });
+      } catch (e) { /* нет caches */ }
+    };
+    post('/logout').then(done, done);
   }
 
   /* ---------- раздел настроек ---------- */
@@ -81,6 +94,7 @@
   }
   function aiLine(ai) {
     if (!ai) return null;
+    if (ai.off) return 'Распознавание скриншотов на этом сервере сейчас выключено.';
     return ai.limit ? 'Распознавание расписания сегодня: ' + ai.used + ' из ' + ai.limit + ' картинок.' : 'Распознано картинок сегодня: ' + ai.used + ' (без лимита).';
   }
   function paint() {
@@ -151,7 +165,13 @@
       h('div', { class: 'cs-row' }, make),
       out,
       h('h4', { style: 'margin:14px 0 6px' }, 'Кто пользуется'),
-      list);
+      list,
+      h('h4', { style: 'margin:14px 0 6px' }, 'Ваши другие устройства'),
+      h('p', { class: 'mute small', style: 'margin-top:0' }, 'Устройства, где вы вошли кодом «Войти на другом устройстве». Если какое-то потеряно — отключите все и войдите заново там, где нужно. Вход кодом владельца это не затрагивает.'),
+      h('div', { class: 'cs-row' }, h('button', { type: 'button', class: 'btn danger', onclick: function () {
+        if (!confirm('Отключить все ваши устройства, вошедшие по коду входа?')) return;
+        post('/admin/owner-logout').then(function (j) { C.toast('Отключено устройств: ' + (j.n || 0)); }, function (e) { C.toast(e.message + (e.status === 404 ? ' (обновите код воркера)' : '')); });
+      } }, 'Отключить мои другие устройства')));
     loadUsers(list);
     return wrap;
   }
