@@ -21,6 +21,8 @@ h2{font-size:1.08em}
 .grow{flex:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* синий квадрат Chrome при касании не нужен: кнопки отвечают своей анимацией; рамка для клавиатуры (:focus-visible) остаётся */
+html{-webkit-tap-highlight-color:transparent}
 
 #app{display:grid;grid-template-columns:248px minmax(0,1fr) 300px;min-height:100vh}
 #side,#right{background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow:auto}

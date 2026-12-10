@@ -77,7 +77,7 @@
 
   /* ---------- раздел настроек ---------- */
   function loginForm(err) {
-    var inp = h('input', { type: 'text', placeholder: 'например, K7M2-QX9P', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters' });
+    var inp = h('input', { type: 'text', placeholder: 'например, K7M2-QX9P', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' });   // код владельца чувствителен к регистру; приглашения сервер сам переводит в заглавные
     var st = h('div', { class: 'small' + (err ? ' imp-err' : ' mute') }, err || '');
     var go = h('button', { type: 'button', class: 'btn primary' }, 'Войти');
     go.onclick = function () {
