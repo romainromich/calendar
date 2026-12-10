@@ -182,6 +182,10 @@
     Rec.prototype.abort = Rec.prototype.stop;
     window.SpeechRecognition = Rec;
   }
+  // экран приложения в настройках Android (свой плагин AppSettings в MainActivity): там включают микрофон
+  N.openAppSettings = function () { return P.AppSettings ? P.AppSettings.open() : Promise.reject(new Error('нет модуля')); };
+  // значок на рабочем столе в цвет темы (свой плагин AppIcon в MainActivity): сменится, когда приложение уйдёт в фон
+  N.setIcon = function (name) { if (P.AppIcon) P.AppIcon.set({ name: name }).catch(function () { /* оставим прежний значок */ }); };
 
   /* ---------- 4. резервная копия: «Поделиться» ---------- */
   N.saveFile = function (name, text) {

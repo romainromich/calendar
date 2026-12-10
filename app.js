@@ -397,6 +397,8 @@
     document.documentElement.toggleAttribute('data-glass', false);
     document.documentElement.toggleAttribute('data-day', lum(c.bg) >= 0.25);
     if (window.CalBg) window.CalBg.apply();
+    // значок вкладки и рабочего стола Android — в цвет темы (boot.js); повторный вызов с той же темой ничего не делает
+    if (window.CalBrand) window.CalBrand.apply(c);
   }
 
   /* ---------- отрисовка ---------- */

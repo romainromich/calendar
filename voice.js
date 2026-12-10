@@ -40,6 +40,29 @@
       h('button', { type: 'button', class: 'btn', onclick: function () { t.remove(); C.openEvent(C.eventsOn(r.date, true).filter(function (x) { return x.id === ev.id; })[0]); } }, 'Изменить'));
     t.querySelector('.grow').append(h('div', { class: 'mute small' }, 'Услышал: «' + text + '»'), row);
   }
+  /* Микрофон запрещён: объясняем по шагам, куда нажать, — для приложения и для браузера по-своему */
+  function micHelp() {
+    var NT = window.CalNative, ua = navigator.userAgent;
+    var ios = /iPhone|iPad|iPod/.test(ua), mobile = /Android|iPhone|iPad|iPod/.test(ua);
+    var steps = NT ? ['Нажмите «Открыть настройки» ниже.', 'Выберите «Разрешения» → «Микрофон».', 'Отметьте «Разрешить только во время использования приложения».', 'Вернитесь сюда и снова нажмите на микрофон.'] :
+      ios ? ['В Safari нажмите «аА» слева от адреса сайта.', 'Выберите «Настройки веб-сайта» → «Микрофон» → «Разрешить».', 'Снова нажмите на микрофон.'] :
+      mobile ? ['Нажмите на значок слева от адреса сайта (замок или ползунки).', 'Выберите «Разрешения» → «Микрофон» и включите его.', 'Обновите страницу и снова нажмите на микрофон.'] :
+      ['Нажмите на значок слева от адреса сайта (замок или ползунки).', 'Включите «Микрофон».', 'Обновите страницу и снова нажмите на микрофон.'];
+    var dlg = h('dialog', { class: 'demo-sheet', 'aria-labelledby': 'micT' });
+    var close = function () { dlg.close(); };
+    dlg.addEventListener('close', function () { dlg.remove(); });
+    var ol = h('ol', { class: 'mute', style: 'margin:0 0 16px;padding-left:20px;line-height:1.5' });
+    steps.forEach(function (s) { ol.append(h('li', null, s)); });
+    var act = h('div', { class: 'demo-sheet-act', style: 'display:grid;gap:8px' });
+    if (NT && NT.openAppSettings) act.append(h('button', { type: 'button', class: 'btn primary', onclick: function () { close(); NT.openAppSettings().catch(function () { C.toast('Откройте вручную: Настройки телефона → Приложения → Календарь → Разрешения.'); }); } }, 'Открыть настройки'));
+    act.append(h('button', { type: 'button', class: 'btn' + (NT ? '' : ' primary'), onclick: close }, NT ? 'Не сейчас' : 'Понятно'));
+    dlg.append(
+      h('h2', { id: 'micT' }, 'Нужен доступ к микрофону'),
+      h('p', { class: 'mute', style: 'margin:0 0 10px' }, (NT ? 'Сейчас Android не даёт календарю микрофон.' : 'Сейчас браузер не даёт сайту микрофон.') + ' Календарь слушает, только пока горит кнопка микрофона, и превращает фразу в событие. Чтобы включить:'),
+      ol, act);
+    document.body.append(dlg);
+    dlg.showModal();
+  }
   function start() {
     var shown = false;
     rec = new SR();
@@ -56,8 +79,8 @@
     };
     rec.onerror = function (e) {
       shown = true;
-      var m = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Нет доступа к микрофону: разрешите его для сайта в настройках браузера.' :
-        e.error === 'no-speech' ? 'Не расслышал. Нажмите на микрофон и повторите.' :
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { micHelp(); return; }
+      var m = e.error === 'no-speech' ? 'Не расслышал. Нажмите на микрофон и повторите.' :
         e.error === 'network' ? 'Нет сети: распознавание речи работает через интернет.' :
         e.error === 'aborted' ? '' : 'Не получилось распознать речь (' + e.error + ').';
       if (m) C.toast(m);
