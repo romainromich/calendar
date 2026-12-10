@@ -91,7 +91,7 @@ jobs:
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: apk-latest
-          name: Календарь (APK)
+          name: My Calendar (APK)
           body: |
             Последняя сборка приложения (версия сайта ${{ steps.ver.outputs.name }}, сборка ${{ github.run_number }}).
             Скачайте calendar.apk и установите на телефон. Если старое приложение уже стоит, новое встанет поверх него.
