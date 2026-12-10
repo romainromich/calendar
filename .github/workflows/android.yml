@@ -75,7 +75,8 @@ jobs:
           APK=app/android/app/build/outputs/apk/release/app-release.apk
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
           GOT=$("$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
-          WANT=9c064d3ab94589eb313babc6bfb41593b31c1980c9601273d652040365a1f7a8
+          # отпечаток ключа, которым подписана TWA в релизе apk-latest (сборка 9)
+          WANT=494e3ae592da00f30b87f7070cd112a2056a050a5ac5b687f1b1e66b9e474870
           echo "ключ: $GOT"
           if [ "$GOT" != "$WANT" ]; then echo "Ключ не тот: обновление не встанет поверх старого приложения"; exit 1; fi
           cp "$APK" calendar.apk
