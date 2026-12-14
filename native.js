@@ -63,7 +63,11 @@
   var LN = P.LocalNotifications, CHANNEL = 'reminders', ACTIONS = 'cal-rem', DAYS = 7, MAX = 60;
   function nid(s) { var x = 0; for (var i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0; return (Math.abs(x) % 2000000000) + 1; }
   function C() { return window.Cal; }
-  function enabled() { var c = C(); return !!(c && c.S && c.S.settings.notify); }
+  // Напоминания в приложении — настройка телефона, а не данных: включены по умолчанию, и резервная копия
+  // с сайта (где галочка «Показывать уведомления» могла быть выключена) их не выключит.
+  var OFF_KEY = 'calendar.remindOff';
+  function enabled() { try { return !ls.getItem(OFF_KEY); } catch (e) { return true; } }
+  N.isOn = enabled;
   var planT = null;
   function planReminders() { clearTimeout(planT); planT = setTimeout(reschedule, 1500); }
 
@@ -136,10 +140,25 @@
   N.notifyStatus = function () {
     if (!LN) return Promise.resolve('Уведомления недоступны');
     return LN.checkPermissions().then(function (p) {
-      return p.display === 'granted' ? 'Разрешение выдано: напоминания придут, даже если приложение закрыто' : p.display === 'denied' ? 'Уведомления запрещены в настройках Android' : 'Разрешение ещё не запрашивалось';
+      if (p.display === 'denied') return 'Уведомления запрещены в настройках Android.';
+      if (p.display !== 'granted') return 'Разрешение ещё не запрашивалось.';
+      if (!enabled()) return 'Напоминания выключены.';
+      // сколько реально стоит в телефоне и когда ближайшее — видно, работает ли всё
+      return LN.getPending().then(function (r) {
+        var list = (r.notifications || []).filter(function (n) { return n.extra && n.extra.cal; })
+          .map(function (n) { return { t: new Date(n.schedule && n.schedule.at).getTime(), title: n.title }; })
+          .filter(function (x) { return !isNaN(x.t); }).sort(function (a, b) { return a.t - b.t; });
+        if (!list.length) return 'Разрешение выдано, но на ближайшую неделю напоминать не о чем.';
+        var c = C(), d = new Date(list[0].t);
+        return 'В телефоне ' + list.length + ' напоминаний на неделю. Ближайшее: ' + c.DOW_SHORT[d.getDay()] + ', ' + d.getDate() + ' ' + c.MON_GEN[d.getMonth()] + ' в ' + c.hm(d.getHours() * 60 + d.getMinutes()) + ' — «' + list[0].title + '».';
+      });
     });
   };
-  N.enableNotify = function (on) { if (on) return permission().then(function () { reschedule(); }); reschedule(); return Promise.resolve(); };
+  N.enableNotify = function (on) {
+    try { if (on) ls.removeItem(OFF_KEY); else ls.setItem(OFF_KEY, '1'); } catch (e) { /* хранилище недоступно */ }
+    var p = on ? permission() : Promise.resolve();
+    return p.then(function () { reschedule(); return new Promise(function (r) { setTimeout(r, 800); }); });   // дать поставиться, чтобы статус показал число
+  };
   N.testNotify = function () {
     return permission().then(function (st) {
       if (st !== 'granted') return C().toast('Уведомления запрещены в настройках Android.');
@@ -351,6 +370,11 @@
     if (c && c.extra) c.extra.push(updateSection);
     // после заставки «Подпись и ваш день» (~3 с + 0,45 с затухание) и демо-подсказки
     setTimeout(moveHint, 3600);
+    // новый пользователь: напоминания включены, но Android ещё не спрашивал разрешение — спросим один раз
+    if (LN && enabled()) setTimeout(function () {
+      if (document.querySelector('dialog[open]')) return;
+      LN.checkPermissions().then(function (p) { if (p.display === 'prompt' || p.display === 'prompt-with-rationale') return LN.requestPermissions().then(reschedule); }).catch(function () {});
+    }, 6000);
     setTimeout(function () { checkUpdate(false).catch(function () {}); }, 5000);
   });
 })();

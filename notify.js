@@ -95,9 +95,10 @@
       [['0', 'Ровно в момент выхода'], ['5', 'За 5 минут до выхода'], ['10', 'За 10 минут до выхода'], ['15', 'За 15 минут до выхода']]
         .map(function (r) { return h('option', { value: r[0] }, r[1]); }));
     lsel.value = String(C.leaveBuf());
-    var chk = h('input', { type: 'checkbox', checked: !!S.settings.notify, onchange: function () {
+    var chk = h('input', { type: 'checkbox', checked: NT ? NT.isOn() : !!S.settings.notify, onchange: function () {
+      // в приложении — своя настройка телефона (native.js), в данные и резервную копию не попадает
+      if (NT) { perm.textContent = 'Ставлю напоминания…'; NT.enableNotify(chk.checked).then(function () { return NT.notifyStatus(); }).then(function (t) { perm.textContent = t; }); return; }
       S.settings.notify = chk.checked; C.save();
-      if (NT) { NT.enableNotify(chk.checked).then(function () { return NT.notifyStatus(); }).then(function (t) { perm.textContent = t; }); return; }
       if (chk.checked && 'Notification' in window && Notification.permission === 'default') {
         Notification.requestPermission().then(function () { perm.textContent = 'Разрешение: ' + (Notification.permission === 'granted' ? 'выдано' : 'не выдано'); });
       }
@@ -109,7 +110,10 @@
       h('div', { class: 'opts' }, h('label', null, 'Напоминание по умолчанию', sel), h('label', null, '«Пора выходить» (если у события указана дорога)', lsel)),
       h('label', { class: 'check', style: 'margin-top:10px' }, chk, NT ? 'Показывать уведомления' : 'Показывать системные уведомления'),
       h('div', { style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap' }, perm,
-        h('button', { type: 'button', class: 'btn', onclick: function () { if (NT) NT.testNotify(); else show('Проверка', 'Так будут выглядеть напоминания.'); } }, 'Показать пример')));
+        h('button', { type: 'button', class: 'btn', onclick: function () { if (NT) NT.testNotify(); else show('Проверка', 'Так будут выглядеть напоминания.'); } }, 'Показать пример')),
+      // Samsung, Xiaomi и др. «усыпляют» приложения и не дают сработать напоминаниям — объясняем, где снять
+      NT ? h('p', { class: 'mute small', style: 'margin:10px 0 0' }, 'Если напоминания опаздывают или не приходят, снимите для календаря ограничение батареи: «Открыть настройки» → «Батарея» → «Без ограничений». На Samsung ещё проверьте, что календаря нет в списке «Спящие приложения» (Обслуживание устройства → Батарея → Ограничения в фоновом режиме).') : null,
+      NT && NT.openAppSettings ? h('button', { type: 'button', class: 'btn', style: 'margin-top:8px', onclick: function () { NT.openAppSettings().catch(function () {}); } }, 'Открыть настройки') : null);
   });
 
   window.CalNotify = { check: check };
