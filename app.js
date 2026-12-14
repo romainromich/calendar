@@ -1976,5 +1976,5 @@
   if (window.CalSplash) { try { window.CalSplash.day(daySummary()); } catch (e) { /* заставка покажет только дату */ } }
   setInterval(function () { if (!dragging) renderView(); }, 60000);
   // в приложении (native.js) файлы уже лежат внутри APK — кэш сервис-воркера там только мешал бы обновлениям
-  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.CalNative) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.CalNative) navigator.serviceWorker.register('sw.js').catch(function (e) { window.__swErr = e && e.message || String(e); });
 })();
