@@ -446,7 +446,9 @@
         h('button', { type: 'button', class: 'imp-card', onclick: pick('.xlsx,.csv,text/csv') }, h('b', null, 'Таблица Excel или CSV'),
           h('span', { class: 'mute small' }, 'Строка — одно занятие: день, время, предмет, аудитория… Разбирается сразу, без интернета.')),
         h('button', { type: 'button', class: 'imp-card', onclick: pick('.ics,text/calendar') }, h('b', null, 'Файл календаря .ics'),
-          h('span', { class: 'mute small' }, 'Выгрузка из приложения расписания или из другого календаря.'))),
+          h('span', { class: 'mute small' }, 'Выгрузка из приложения расписания или из другого календаря.')),
+        window.CalNotes ? h('button', { type: 'button', class: 'imp-card', onclick: function () { close(); window.CalNotes.pickFile(); } }, h('b', null, 'Заметки по дням из таблицы'),
+          h('span', { class: 'mute small' }, 'Таблица-календарь: строка с числами, под ней дела на день. Каждая клетка станет плашкой на свой день, без времени.')) : null),
       file, status,
       h('div', { class: 'dlg-actions' }, h('button', { type: 'button', class: 'btn', onclick: close }, 'Закрыть')));
   }
@@ -467,10 +469,21 @@
       say('Читаю таблицу…', true);
       f.arrayBuffer().then(parseXlsx).then(function (sheets) {
         for (var i = 0; i < sheets.length; i++) { var l = tableToLessons(sheets[i].rows); if (l && l.length) return done(l, 'table'); }
+        // не расписание, а таблица-календарь с делами по дням — предлагаем записать как заметки
+        var notes = window.CalNotes ? window.CalNotes.fromSheets(sheets) : [];
+        if (notes.length) { close(); window.CalNotes.preview(notes); return; }
         throw new Error('Не нашёл лист-список с занятиями. Нужна таблица, где строка — одно занятие, а в шапке есть «День» и «Дисциплина».');
       }).catch(fail);
     } else if (/\.csv$/.test(name) || f.type === 'text/csv') {
-      f.text().then(function (t) { var l = tableToLessons(parseCsv(t)); if (!l) throw new Error('В CSV не нашёл шапку со столбцами «День» и «Дисциплина».'); done(l, 'table'); }).catch(fail);
+      f.text().then(function (t) {
+        var rows = parseCsv(t), l = tableToLessons(rows);
+        if (!l) {
+          var notes = window.CalNotes ? window.CalNotes.fromRows(rows) : [];
+          if (notes.length) { close(); window.CalNotes.preview(notes); return; }
+          throw new Error('В CSV не нашёл шапку со столбцами «День» и «Дисциплина».');
+        }
+        done(l, 'table');
+      }).catch(fail);
     } else if (/\.ics$/.test(name) || f.type === 'text/calendar') {
       f.text().then(function (t) { done(parseIcs(t), 'ics'); }).catch(fail);
     } else fail(new Error('Этот тип файла не поддерживается. Подойдёт картинка, .xlsx, .csv или .ics.'));

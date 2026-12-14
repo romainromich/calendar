@@ -17,13 +17,15 @@
   function ui(on) {
     listening = on;
     btn.classList.toggle('on', on);
-    input.placeholder = on ? 'Слушаю… скажите, например: завтра в три линал' : placeholder;
+    input.placeholder = on ? 'Слушаю… «завтра в три линал» или «заметка на пятницу взять зачётку»' : placeholder;
   }
   function done(text) {
     text = String(text || '').trim();
     input.value = '';
     input.dispatchEvent(new Event('input'));
     if (!text) { C.toast('Не расслышал. Нажмите на микрофон и повторите.'); return; }
+    // «заметка на пятницу взять зачётку» — плашка на день без времени (daynotes.js)
+    if (window.CalNotes && window.CalNotes.isNote(text)) { window.CalNotes.addFromText(text, true); return; }
     var S = C.S, r = P.parseQuick(text, new Date(), S.cats, S.settings.defaultCat, { spoken: true });
     var d = C.parseYmd(r.date), when = C.DOW_SHORT[d.getDay()] + ', ' + d.getDate() + ' ' + C.MON_GEN[d.getMonth()] + (r.hasTime ? ', ' + C.hm(r.start) + '–' + C.hm(r.end) : '');
     if (!r.hasTime) {                                  // без времени не угадываем: открываем форму с тем, что поняли
@@ -82,6 +84,8 @@
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { micHelp(); return; }
       var m = e.error === 'no-speech' ? 'Не расслышал. Нажмите на микрофон и повторите.' :
         e.error === 'network' ? 'Нет сети: распознавание речи работает через интернет.' :
+        e.error === 'service-unavailable' ? 'На телефоне нет службы распознавания речи. Установите или включите приложение «Google» и повторите.' :
+        e.error === 'audio-capture' ? 'Микрофон занят или служба распознавания не ответила. Закройте другие приложения с микрофоном и повторите.' :
         e.error === 'aborted' ? '' : 'Не получилось распознать речь (' + e.error + ').';
       if (m) C.toast(m);
     };

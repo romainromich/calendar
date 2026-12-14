@@ -1562,6 +1562,17 @@
   function quickParse() { return P.parseQuick(q.value, new Date(), S.cats, S.settings.defaultCat); }
   function updateQuick() {
     if (!q.value.trim()) { pop.hidden = true; return; }
+    var N = window.CalNotes, nt = N && N.isNote(q.value) ? N.parseText(q.value) : null;
+    if (nt) {                                           // «заметка на пятницу …» — плашка на день без времени
+      var nd = parseYmd(nt.date);
+      pop.replaceChildren(
+        h('div', { class: 'mute small' }, 'Будет добавлена заметка'),
+        h('div', { style: 'font-weight:600' }, nt.text),
+        h('div', { class: 'chips' }, h('span', { class: 'chip' }, DOW_SHORT[nd.getDay()] + ', ' + nd.getDate() + ' ' + MON_GEN[nd.getMonth()]), h('span', { class: 'chip' }, 'весь день, без напоминания')),
+        h('div', { class: 'mute small' }, 'Enter — добавить, Esc — отмена.'));
+      pop.hidden = false;
+      return;
+    }
     var r = quickParse(), c = catById(r.cat), d = parseYmd(r.date);
     var cs = r.hasTime && !r.deadline ? conflictsOn(r.date, r.start, r.end, null) : [];
     pop.replaceChildren(
@@ -1583,6 +1594,10 @@
   q.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { q.value = ''; q.blur(); }
     if (e.key === 'Enter' && q.value.trim()) {
+      if (window.CalNotes && window.CalNotes.isNote(q.value)) {
+        if (window.CalNotes.addFromText(q.value)) { q.value = ''; pop.hidden = true; }
+        return;
+      }
       var r = quickParse(), snap = snapshot();
       S.events.push(mark({ id: uid(), title: r.title, date: r.date, start: r.start, end: r.end, cat: r.cat, notes: '', rep: r.rep, ex: [] }));
       save(); q.value = ''; pop.hidden = true; setAnchor(parseYmd(r.date));

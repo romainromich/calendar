@@ -152,7 +152,7 @@
   if (SRp && !window.SpeechRecognition && !window.webkitSpeechRecognition) {
     var Rec = function () { this.lang = 'ru-RU'; this.interimResults = true; this.continuous = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = null; };
     Rec.prototype.start = function () {
-      var self = this, last = '', ended = false, subs = [];
+      var self = this, last = '', ended = false, subs = [], usingPopup = false;
       function emit(text, fin) {
         if (!self.onresult) return;
         var alt = { transcript: text, confidence: 1 }, res = [alt]; res.isFinal = fin;
@@ -167,16 +167,36 @@
         if (self.onend) self.onend();
       }
       self._end = end;
+      var lang = self.lang || 'ru-RU';
+      // Окно распознавания Android (Google/Samsung): само просит микрофон для своего сервиса
+      // и работает, даже когда встроенное распознавание без окна не запускается.
+      function popup() {
+        return SRp.start({ language: lang, maxResults: 1, partialResults: false, popup: true }).then(function (r) {
+          var m = r && r.matches && r.matches[0];
+          if (m) { last = m; end(); } else end('aborted');
+        }, function (e) {
+          var msg = String(e && e.message || e);
+          end(/^-?\d+$/.test(msg) ? 'aborted' : /not available/i.test(msg) ? 'service-unavailable' : 'audio-capture');   // число — окно закрыли
+        });
+      }
       SRp.requestPermissions().then(function (p) {
-        if (p.speechRecognition !== 'granted') return end('not-allowed');
+        if (p.speechRecognition !== 'granted') return end('not-allowed');   // запрещено самому приложению
         return Promise.all([
           SRp.addListener('partialResults', function (d) { var m = d && d.matches && d.matches[0]; if (m) { last = m; emit(m, false); } }),
-          SRp.addListener('listeningState', function (d) { if (d && d.status === 'stopped') setTimeout(function () { end(); }, 150); })
+          SRp.addListener('listeningState', function (d) { if (d && d.status === 'stopped') setTimeout(function () { if (!usingPopup) end(); }, 150); })
         ]).then(function (hs) {
           subs = hs;
-          return SRp.start({ language: self.lang || 'ru-RU', maxResults: 1, partialResults: true, popup: false });
-        }).then(function (r) { var m = r && r.matches && r.matches[0]; if (m) { last = m; end(); } });
-      }).catch(function (e) { end(/permission/i.test(String(e && e.message)) ? 'not-allowed' : 'network'); });
+          return SRp.start({ language: lang, maxResults: 1, partialResults: true, popup: false });
+        }).then(function (r) { var m = r && r.matches && r.matches[0]; if (m) { last = m; end(); } }, function (e) {
+          var msg = String(e && e.message || e);
+          if (/no match|no speech/i.test(msg)) return end('no-speech');
+          if (last) return end();
+          // «Insufficient permissions», «Client side error», «busy», «not available» и т. п. — ошибка системного
+          // сервиса распознавания, а не разрешения приложения: пробуем через окно Android
+          usingPopup = true;
+          return popup();
+        });
+      }).catch(function () { end('not-allowed'); });
     };
     Rec.prototype.stop = function () { var self = this; SRp.stop().catch(function () {}).then(function () { setTimeout(function () { if (self._end) self._end(); }, 300); }); };
     Rec.prototype.abort = Rec.prototype.stop;
