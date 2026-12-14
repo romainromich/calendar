@@ -1,4 +1,4 @@
-const V = '104';
+const V = '105';
 const CACHE = 'calendar-v' + V;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './badge-96.png']
   .concat(['style.css', 'parse.js', 'app.js', 'notify.js', 'sync.js', 'push.js', 'backup.js', 'prep.js', 'voice.js', 'review.js', 'offline.js', 'focus.js', 'cloudsync.js', 'boot.js', 'native.js', 'splash.js', 'schedimport.js', 'daynotes.js', 'account.js', 'select.js', 'time.js', 'date.js', 'bg.js'].map((f) => './' + f + '?v=' + V));
@@ -11,9 +11,32 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
   self.clients.claim();
 });
+// Без сети запрос в интернет может висеть десятки секунд (режим «в самолёте» на Windows) — тогда окно
+// так и остаётся пустым. Поэтому: файлы с ?v= берём сразу из сохранённого (внутри версии они не меняются),
+// страницу — из сети, но ждём её не дольше 3 секунд, а если система говорит «нет сети» — не ждём вовсе.
+const NET_WAIT = 3000;
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); } return r; }).catch(() => caches.match(e.request).then((r) => r || caches.match(e.request, { ignoreSearch: true })).then((r) => r || (e.request.mode === 'navigate' ? caches.match('./index.html') : undefined))));
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  const fromCache = () => caches.match(req)
+    .then((r) => r || caches.match(req, { ignoreSearch: true }))
+    .then((r) => r || (req.mode === 'navigate' ? caches.match('./index.html').then((x) => x || caches.match('./')) : undefined));
+  const keep = (r) => { if (r && r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return r; };
+  if (url.searchParams.has('v')) {
+    e.respondWith(caches.match(req).then((r) => r || fetch(req).then(keep).catch(() => fromCache())));
+    return;
+  }
+  if (self.navigator && self.navigator.onLine === false) {
+    e.respondWith(fromCache().then((r) => r || fetch(req).then(keep)));
+    return;
+  }
+  e.respondWith(new Promise((resolve) => {
+    let done = false;
+    const finish = (r) => { if (!done && r) { done = true; resolve(r); } };
+    const net = fetch(req, { cache: 'no-cache' }).then(keep);
+    const timer = setTimeout(() => { fromCache().then(finish); }, NET_WAIT);
+    net.then((r) => { clearTimeout(timer); finish(r); }, () => { clearTimeout(timer); fromCache().then((r) => finish(r || Response.error())); });
+  }));
 });
 
 self.addEventListener('push', (e) => {
