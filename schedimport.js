@@ -413,6 +413,100 @@
       rep: { type: 'weekly', interval: iv, days: [jsDay], until: o.until }, ex: [], imp: o.batch, lesson: true };
   }
 
+  /* ---------- единый шаблон: пары, события и заметки в одной таблице ----------
+     Нейросеть (ChatGPT, Claude…) по готовому запросу переводит любое расписание или план в этот вид,
+     а мы читаем его без догадок. Строка — одна запись, тип в первом столбце. */
+  var TPL_HEAD = ['Тип', 'Дата', 'День', 'Начало', 'Конец', 'Название', 'Вид', 'Аудитория', 'Преподаватель', 'Неделя', 'Заметка'];
+  var TPL_EXAMPLE = [
+    ['пара', '', 'Пн', '09:00', '10:30', 'Математический анализ', 'лек', '301', 'Иванов И. И.', 'все', ''],
+    ['пара', '', 'Ср', '10:40', '12:10', 'Физика', 'лаб', '214', 'Петрова А. С.', 'числитель', ''],
+    ['событие', '20.01.2027', '', '10:00', '13:00', 'Экзамен по матанализу', '', '201', '', '', 'Взять зачётку'],
+    ['заметка', '14.12.2026', '', '', '', 'Зачёт по питону, сдать лабы по Си', '', '', '', '', '']];
+  function tplCsv() {
+    var q = function (v) { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    return '﻿' + [TPL_HEAD].concat(TPL_EXAMPLE).map(function (r) { return r.map(q).join(';'); }).join('\r\n') + '\r\n';
+  }
+  function aiPrompt() {
+    var n = new Date(), mon = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'][n.getMonth()];
+    return 'Преобразуй моё расписание и планы в таблицу CSV для приложения «Календарь». Сейчас ' + mon + ' ' + n.getFullYear() + ' года.\n\n' +
+      'Правила:\n' +
+      '1. Разделитель — точка с запятой (;). Первая строка — шапка ровно такая:\n' + TPL_HEAD.join(';') + '\n' +
+      '2. Одна строка — одна запись. В столбце «Тип» одно из трёх слов:\n' +
+      '   • пара — занятие, которое повторяется каждую неделю. Заполни: День (Пн, Вт, Ср, Чт, Пт, Сб, Вс), Начало и Конец (ЧЧ:ММ), Название, Вид (лек, пр, лаб, сем или пусто), Аудитория, Преподаватель, Неделя (все, числитель или знаменатель). Дату не пиши. Если по числителю и знаменателю разные предметы — это две строки.\n' +
+      '   • событие — один раз в конкретный день (экзамен, консультация, встреча). Заполни: Дата (ДД.ММ.ГГГГ), Начало и Конец (ЧЧ:ММ; если время неизвестно — оставь пустыми, будет на весь день), Название, Аудитория, Заметка.\n' +
+      '   • заметка — дело или план на день без времени. Заполни: Дата (ДД.ММ.ГГГГ) и Название — весь текст дела. Несколько дел на один день можно одной заметкой через запятую.\n' +
+      '3. Год у дат ставь по смыслу относительно текущей даты. Ничего не придумывай: чего нет в исходнике — оставь пустым.\n' +
+      '4. Пустые столбцы всё равно отделяй точкой с запятой, чтобы в каждой строке было 11 столбцов.\n' +
+      '5. Дай результат файлом calendar.csv для скачивания. Если файлом не можешь — одним блоком кода, без пояснений.\n\n' +
+      'Пример:\n' + [TPL_HEAD].concat(TPL_EXAMPLE).map(function (r) { return r.join(';'); }).join('\n') + '\n\n' +
+      'Вот моё расписание:\n';
+  }
+  // «20.01.2027», «2027-01-20», «20.01.27», «20.01», «20 января» или число дней из Excel → гггг-мм-дд
+  function fullDate(v) {
+    var s = String(v == null ? '' : v).trim(), m;
+    if (!s) return null;
+    if (/^\d{5}(\.\d+)?$/.test(s)) return C.ymd(new Date(1899, 11, 30 + Math.floor(+s)));
+    if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s))) return C.ymd(new Date(+m[1], +m[2] - 1, +m[3]));
+    if ((m = /^(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})/.exec(s))) return C.ymd(new Date(+m[3] < 100 ? 2000 + +m[3] : +m[3], +m[2] - 1, +m[1]));
+    return dateOf(s);
+  }
+  function timeOf(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (s && !isNaN(+s) && +s < 1) return Math.round(+s * 1440);   // время из Excel — доля суток
+    return toMin(s);
+  }
+  // таблица по шаблону → { lessons: строки пар для предпросмотра, dated: события и заметки по датам } или null
+  function tplSplit(rows) {
+    var col = null, hr = -1;
+    for (var r = 0; r < Math.min(rows.length, 10) && !col; r++) {
+      var cells = (rows[r] || []).map(function (x) { return String(x || '').trim().toLowerCase(); });
+      if (cells.some(function (x) { return /^тип/.test(x); }) && cells.some(function (x) { return /^назв/.test(x); })) {
+        col = {}; hr = r;
+        cells.forEach(function (x, i) {
+          var k = /^тип/.test(x) ? 'type' : /^дата/.test(x) ? 'date' : /^(день|дни)/.test(x) ? 'day' : /^нач/.test(x) ? 'start' : /^(кон|оконч)/.test(x) ? 'end' :
+            /^назв/.test(x) ? 'title' : /^(вид|тип занят)/.test(x) ? 'kind' : /^(ауд|место|каб)/.test(x) ? 'room' : /^преп/.test(x) ? 'teacher' : /^нед/.test(x) ? 'weeks' : /^(замет|примеч|коммент)/.test(x) ? 'note' : null;
+          if (k && col[k] == null) col[k] = i;
+        });
+      }
+    }
+    if (!col || col.title == null) return null;
+    var lessons = [], dated = [];
+    rows.slice(hr + 1).forEach(function (row) {
+      var g = function (k) { return col[k] == null ? '' : String((row || [])[col[k]] == null ? '' : row[col[k]]).trim(); };
+      var title = g('title'), type = g('type').toLowerCase(), date = fullDate(g('date'));
+      if (!title) return;
+      var st = timeOf(g('start')), en = timeOf(g('end'));
+      if (!type) type = date ? (st != null ? 'событие' : 'заметка') : 'пара';
+      if (/^(пар|занят|урок|lesson)/.test(type)) {
+        lessons.push({ day: g('day'), start: hhmm(st), end: hhmm(en), title: title, kind: g('kind'), room: g('room'), teacher: g('teacher'), weeks: g('weeks'), note: g('note') });
+      } else if (/^(соб|event|экз|конс|встр)/.test(type)) {
+        if (!date) return;
+        if (st != null && (en == null || en <= st)) en = st + 60;
+        dated.push({ on: true, ev: true, date: date, text: title, start: st, end: en, place: g('room'), note: g('note') });
+      } else if (date) {
+        var note = g('note');
+        dated.push({ on: true, date: date, text: title + (note ? ' — ' + note : '') });
+      }
+    });
+    dated.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.start || 0) - (b.start || 0); });
+    return lessons.length || dated.length ? { lessons: lessons, dated: dated } : null;
+  }
+  // разобранный шаблон → предпросмотр пар; события и заметки — следующим окном после добавления пар
+  function useTpl(tpl) {
+    if (tpl.lessons.length) { state.after = tpl.dated; state.note = tpl.dated.length ? 'После пар покажу ещё ' + tpl.dated.length + ' событий и заметок по датам. ' : ''; return tpl.lessons; }
+    close(); window.CalNotes.preview(tpl.dated);
+    return null;
+  }
+  function saveText(name, text) {
+    if (window.CalNative && window.CalNative.saveFile) return window.CalNative.saveFile(name, text);
+    var a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })), download: name });
+    document.body.append(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    return Promise.resolve();
+  }
+  function copyText(text) {
+    return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text) : Promise.reject(new Error('нет буфера'));
+  }
+
   /* ---------- окно ---------- */
   var dlg = null, state = null;
   function close() { if (dlg) { dlg.close(); dlg.remove(); dlg = null; } }
@@ -449,6 +543,20 @@
           h('span', { class: 'mute small' }, 'Выгрузка из приложения расписания или из другого календаря.')),
         window.CalNotes ? h('button', { type: 'button', class: 'imp-card', onclick: function () { close(); window.CalNotes.pickFile(); } }, h('b', null, 'Заметки по дням из таблицы'),
           h('span', { class: 'mute small' }, 'Таблица-календарь: строка с числами, под ней дела на день. Каждая клетка станет плашкой на свой день, без времени.')) : null),
+      h('div', { class: 'imp-tpl' },
+        h('b', null, 'Не распознаётся? Сделайте файл по шаблону'),
+        h('ol', { class: 'mute small' },
+          h('li', null, 'Нажмите «Скопировать запрос для нейросети».'),
+          h('li', null, 'Вставьте его в ChatGPT, Claude или другую нейросеть и приложите своё расписание или план: текст, фото, файл.'),
+          h('li', null, 'Загрузите файл, который она вернёт, кнопкой «Таблица Excel или CSV» выше, или скопируйте ответ и нажмите «Вставить ответ нейросети».')),
+        h('div', { class: 'imp-tpl-act' },
+          h('button', { type: 'button', class: 'btn primary', onclick: function (e) {
+            var b = e.currentTarget, txt = aiPrompt();
+            copyText(txt).then(function () { b.textContent = 'Запрос скопирован ✓'; setTimeout(function () { b.textContent = 'Скопировать запрос для нейросети'; }, 2500); },
+              function () { status.replaceChildren(h('textarea', { rows: 8, class: 'imp-paste', readonly: true }, txt)); });
+          } }, 'Скопировать запрос для нейросети'),
+          h('button', { type: 'button', class: 'btn', onclick: stepPaste }, 'Вставить ответ нейросети'),
+          h('button', { type: 'button', class: 'btn', onclick: function () { saveText('шаблон-календаря.csv', tplCsv()).catch(function () {}); } }, 'Скачать шаблон'))),
       file, status,
       h('div', { class: 'dlg-actions' }, h('button', { type: 'button', class: 'btn', onclick: close }, 'Закрыть')));
   }
@@ -468,6 +576,10 @@
     if (/\.xlsx$/.test(name)) {
       say('Читаю таблицу…', true);
       f.arrayBuffer().then(parseXlsx).then(function (sheets) {
+        for (var t = 0; t < sheets.length; t++) {
+          var tpl = tplSplit(sheets[t].rows);
+          if (tpl) { var tl = useTpl(tpl); if (tl) done(tl, 'table'); return; }
+        }
         for (var i = 0; i < sheets.length; i++) { var l = tableToLessons(sheets[i].rows); if (l && l.length) return done(l, 'table'); }
         // не расписание, а таблица-календарь с делами по дням — предлагаем записать как заметки
         var notes = window.CalNotes ? window.CalNotes.fromSheets(sheets) : [];
@@ -475,18 +587,43 @@
         throw new Error('Не нашёл лист-список с занятиями. Нужна таблица, где строка — одно занятие, а в шапке есть «День» и «Дисциплина».');
       }).catch(fail);
     } else if (/\.csv$/.test(name) || f.type === 'text/csv') {
-      f.text().then(function (t) {
-        var rows = parseCsv(t), l = tableToLessons(rows);
-        if (!l) {
-          var notes = window.CalNotes ? window.CalNotes.fromRows(rows) : [];
-          if (notes.length) { close(); window.CalNotes.preview(notes); return; }
-          throw new Error('В CSV не нашёл шапку со столбцами «День» и «Дисциплина».');
-        }
-        done(l, 'table');
-      }).catch(fail);
+      f.text().then(function (t) { fromText(t, done); }).catch(fail);
     } else if (/\.ics$/.test(name) || f.type === 'text/calendar') {
       f.text().then(function (t) { done(parseIcs(t), 'ics'); }).catch(fail);
     } else fail(new Error('Этот тип файла не поддерживается. Подойдёт картинка, .xlsx, .csv или .ics.'));
+  }
+
+  // CSV-текст (из файла или вставленный ответ нейросети): шаблон → обычная таблица пар → таблица-календарь заметок
+  function fromText(text, done) {
+    var t = String(text || '').replace(/^[\s\S]*?```[a-z]*\s*\n/i, '').replace(/```[\s\S]*$/, '').trim();
+    var rows = parseCsv(t), tpl = tplSplit(rows);
+    if (tpl) { var tl = useTpl(tpl); if (tl) done(tl, 'table'); return; }
+    var l = tableToLessons(rows);
+    if (l && l.length) { done(l, 'table'); return; }
+    var notes = window.CalNotes ? window.CalNotes.fromRows(rows) : [];
+    if (notes.length) { close(); window.CalNotes.preview(notes); return; }
+    throw new Error('Не понял таблицу. Сделайте её по шаблону: «Скопировать запрос для нейросети» ниже.');
+  }
+  function stepPaste() {
+    var ta = h('textarea', { rows: 10, class: 'imp-paste', placeholder: 'Тип;Дата;День;Начало;Конец;Название;…\nпара;;Пн;09:00;10:30;Математический анализ;лек;301;…' });
+    var status = h('div', { class: 'imp-status', role: 'status' });
+    var go = h('button', { type: 'button', class: 'btn primary' }, 'Разобрать');
+    go.addEventListener('click', function () {
+      if (!ta.value.trim()) { ta.focus(); return; }
+      try {
+        fromText(ta.value, function (list, src) {
+          state.src = src;
+          state.rows = list.map(clean);
+          if (!state.rows.length) { status.replaceChildren(h('span', { class: 'imp-err' }, 'Не нашёл ни одной строки с типом и названием.')); return; }
+          stepPreview();
+        });
+      } catch (e) { status.replaceChildren(h('span', { class: 'imp-err' }, e.message)); }
+    });
+    dlg.replaceChildren(
+      head('Вставьте ответ нейросети', 'Скопируйте таблицу, которую выдала нейросеть, целиком вместе со строкой шапки, и вставьте сюда.'),
+      ta, status,
+      h('div', { class: 'dlg-actions' }, go, h('button', { type: 'button', class: 'btn', onclick: function () { stepSource(); } }, 'Назад')));
+    ta.focus();
   }
 
   function loadImages(files, status) {
@@ -623,8 +760,11 @@
       S().events.push(C.mark(ev)); made++;
     });
     C.save(); C.render();
+    var after = state.after;
     close();
     C.offerUndo(snap, 'Добавлено занятий: ' + made + (skipped ? ', пропущено: ' + skipped : ''));
+    // из шаблона: следом — события и заметки по датам
+    if (after && after.length && window.CalNotes) setTimeout(function () { window.CalNotes.preview(after); }, 300);
   }
 
   /* ---------- раздел в настройках ---------- */
@@ -643,5 +783,5 @@
         } }, 'Удалить импортированное') : null));
   });
 
-  window.CalImport = { open: open, _stitch: stitch, _prepare: prepare, _merge: merge, _weeksByDates: weeksByDates, _dateOf: dateOf, _parseAnswer: parseAnswer, _clean: clean, _table: tableToLessons, _csv: parseCsv, _xlsx: parseXlsx, _ics: parseIcs, _makeEvent: makeEvent, _weekNo: weekNo };
+  window.CalImport = { open: open, _tpl: tplSplit, _tplCsv: tplCsv, _prompt: aiPrompt, _fullDate: fullDate, _stitch: stitch, _prepare: prepare, _merge: merge, _weeksByDates: weeksByDates, _dateOf: dateOf, _parseAnswer: parseAnswer, _clean: clean, _table: tableToLessons, _csv: parseCsv, _xlsx: parseXlsx, _ics: parseIcs, _makeEvent: makeEvent, _weekNo: weekNo };
 })();

@@ -911,6 +911,10 @@ dialog#setDialog{width:min(920px,95vw);padding-top:0}
 .imp-head h2{margin-bottom:4px}
 .imp-head p{margin:0 0 14px}
 .imp-src{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.imp-tpl{margin-top:14px;padding:14px 16px;border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.imp-tpl ol{margin:8px 0 12px;padding-left:20px;line-height:1.5}
+.imp-tpl-act{display:flex;flex-wrap:wrap;gap:8px}
+.imp-paste{width:100%;box-sizing:border-box;min-height:160px;font:13px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,var(--panel));color:var(--ink);resize:vertical;margin:8px 0}
 .imp-card{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:14px;background:transparent;color:inherit;font:inherit;cursor:pointer}
 .imp-card:hover{border-color:var(--accent)}
 .imp-card b{font-size:1.02em}

@@ -145,10 +145,18 @@
   function addNotes(list, o) {
     var snap = C.snapshot(), made = 0, cat = o.cat === 'new' ? noteCat() : o.cat;
     if (o.replace) S().events.filter(function (e) { return e.nimp; }).forEach(function (e) { C.dropMaster(e); });
-    var batch = 'n' + Date.now().toString(36);
-    list.forEach(function (n) { if (n.on && n.date && clean(n.text)) { S().events.push(makeNote(n.date, n.text, cat, batch)); made++; } });
+    var batch = 'n' + Date.now().toString(36), evCat = S().settings.defaultCat || (S().cats[0] && S().cats[0].id);
+    list.forEach(function (n) {
+      if (!n.on || !n.date || !clean(n.text)) return;
+      if (n.ev) {                                       // событие из шаблона: со временем или на весь день
+        var timed = n.start != null;
+        S().events.push(C.mark({ id: C.uid(), title: clean(n.text), date: n.date, start: timed ? n.start : 0, end: timed ? n.end : 1440, allDay: timed ? undefined : true,
+          cat: evCat, notes: n.note || '', place: n.place || undefined, rep: null, ex: [], nimp: batch }));
+      } else S().events.push(makeNote(n.date, n.text, cat, batch));
+      made++;
+    });
     C.save(); C.render();
-    C.offerUndo(snap, 'Добавлено заметок: ' + made);
+    C.offerUndo(snap, (list.some(function (n) { return n.ev; }) ? 'Добавлено записей: ' : 'Добавлено заметок: ') + made);
   }
 
   /* ---------- «заметка на пятницу …» голосом или в быстром вводе ---------- */
@@ -176,7 +184,8 @@
   /* ---------- окно проверки ---------- */
   var dlg = null;
   function closeDlg() { if (dlg) { dlg.close(); dlg.remove(); dlg = null; } }
-  function plural(n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'заметку' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'заметки' : 'заметок'; }
+  function pl(n, f) { var a = n % 10, b = n % 100; return f[a === 1 && b !== 11 ? 0 : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 1 : 2]; }
+  function plural(n) { return pl(n, ['заметку', 'заметки', 'заметок']); }
   function fmt(date) { var d = C.parseYmd(date); return d.getDate() + ' ' + C.MON_GEN[d.getMonth()]; }
   function preview(list) {
     closeDlg();
@@ -187,8 +196,9 @@
     cat.value = have ? have.id : 'new';
     var prev = S().events.filter(function (e) { return e.nimp; }), replace = h('input', { type: 'checkbox' });
     replace.checked = prev.length > 0;
-    var go = h('button', { type: 'button', class: 'btn primary' });
-    function count() { var n = list.filter(function (x) { return x.on; }).length; go.textContent = 'Добавить ' + n + ' ' + plural(n); go.disabled = !n; }
+    var go = h('button', { type: 'button', class: 'btn primary' }), mixed = list.some(function (x) { return x.ev; });
+    var word = function (n) { return mixed ? pl(n, ['запись', 'записи', 'записей']) : plural(n); };
+    function count() { var n = list.filter(function (x) { return x.on; }).length; go.textContent = 'Добавить ' + n + ' ' + word(n); go.disabled = !n; }
     var tbody = h('tbody');
     list.forEach(function (n) {
       var chk = h('input', { type: 'checkbox', 'aria-label': 'Добавлять' }); chk.checked = n.on;
@@ -196,16 +206,19 @@
       chk.addEventListener('change', function () { n.on = chk.checked; tr.classList.toggle('off', !n.on); count(); });
       var di = h('input', { type: 'date', value: n.date }); di.addEventListener('change', function () { n.date = di.value; });
       var ti = h('textarea', { rows: 2, class: 'dn-text' }); ti.value = n.text; ti.addEventListener('change', function () { n.text = ti.value; });
-      tr.append(h('td', null, chk), h('td', null, di), h('td', { style: 'width:100%' }, ti));
+      var when = n.ev ? h('div', { class: 'mute small', style: 'margin-top:4px' }, n.start != null ? C.hm(n.start) + '–' + C.hm(n.end) : 'весь день') : h('div', { class: 'mute small', style: 'margin-top:4px' }, 'заметка');
+      tr.append(h('td', null, chk), h('td', null, di, when), h('td', { style: 'width:100%' }, ti));
       tbody.append(tr);
     });
     go.addEventListener('click', function () { closeDlg(); addNotes(list, { cat: cat.value, replace: replace.checked && prev.length }); });
     count();
     dlg.append(
-      h('div', { class: 'imp-head' }, h('h2', { id: 'dnT' }, 'Заметки по дням'),
-        h('p', { class: 'mute small' }, 'Нашёл ' + list.length + ' ' + plural(list.length).replace('заметку', 'заметка') + (list.length ? ': с ' + fmt(list[0].date) + ' по ' + fmt(list[list.length - 1].date) : '') +
-          '. Каждая станет плашкой на свой день — без времени и без напоминаний. Проверьте даты, лишнее снимите галочкой.')),
-      h('div', { class: 'imp-opts' }, h('label', null, 'Календарь', cat)),
+      h('div', { class: 'imp-head' }, h('h2', { id: 'dnT' }, mixed ? 'События и заметки по датам' : 'Заметки по дням'),
+        h('p', { class: 'mute small' }, 'Нашёл ' + list.length + ' ' + (mixed ? pl(list.length, ['запись', 'записи', 'записей']) : pl(list.length, ['заметка', 'заметки', 'заметок'])) +
+          (list.length ? ': с ' + fmt(list[0].date) + ' по ' + fmt(list[list.length - 1].date) : '') +
+          (mixed ? '. События встанут в календарь «' + (C.catById ? C.catById(S().settings.defaultCat).name : 'по умолчанию') + '», заметки — плашками на свой день, без времени.' : '. Каждая станет плашкой на свой день — без времени и без напоминаний.') +
+          ' Проверьте даты, лишнее снимите галочкой.')),
+      h('div', { class: 'imp-opts' }, h('label', null, mixed ? 'Календарь для заметок' : 'Календарь', cat)),
       prev.length ? h('label', { class: 'imp-replace' }, replace, ' Заменить заметки из прошлой загрузки (' + prev.length + ')') : '',
       h('div', { class: 'imp-table' }, h('table', null, h('thead', null, h('tr', null, h('th', null, ''), h('th', null, 'Дата'), h('th', null, 'Что записать'))), tbody)),
       h('div', { class: 'dlg-actions' }, go, h('button', { type: 'button', class: 'btn', onclick: closeDlg }, 'Отмена')));
