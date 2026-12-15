@@ -12,6 +12,9 @@
   // Общий ключ входа (OAuth Client ID, «Веб-приложение») из Google Cloud владельца сайта.
   // Пока он пустой, каждому нужен свой Client ID; когда заполнен, достаточно нажать «Войти через Google».
   var APP_CID = '';
+  // Пока Google не настроен для всех, раздел показывает «Скоро»: вход, карточка и автосинхронизация выключены.
+  // Чтобы вернуть — SOON = false (и заполнить APP_CID).
+  var SOON = true;
   function cidOf() { return (S().settings.gClientId || APP_CID).trim(); }
   var TZ = 'UTC';
   try { TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { /* UTC */ }
@@ -33,6 +36,7 @@
     document.head.append(el);
   }
   function connect() {
+    if (SOON) return;
     var cid = cidOf();
     if (!cid) { C.openSettings(); return; }
     if (window.CalNative) {                      // в приложении: нативное окно Google (в WebView вход запрещён)
@@ -318,7 +322,7 @@
   function schedule(ms) { clearTimeout(timer); timer = setTimeout(sync, ms); }
 
   C.hooks.save.push(function () {
-    if (saving || !tokenOk() || !S().settings.gAuto) return;
+    if (SOON || saving || !tokenOk() || !S().settings.gAuto) return;
     var s = S();
     if (s.tomb.length || s.events.some(function (e) { return (e.dirty || !e.gid) && !e.nosync && !e.demo && !e.ro; })) schedule(4000);
   });
@@ -345,12 +349,15 @@
     else if (!tokenOk()) { label = 'Войти через Google'; fn = connect; }
     else { label = 'Синхронизировать'; fn = function () { sync(); }; }
     // карточка в боковой панели — только у тех, кто подключал Google; остальным она ни к чему (настройка — в «Подключениях»)
-    if (el) { el.hidden = !cidOf() || !(s.gClientId || S().g.linked || tokenOk()); el.replaceChildren(h('b', null, 'Google Calendar'), h('div', { class: 'mute small' }, line), h('button', { type: 'button', class: 'btn wide', disabled: busy, onclick: fn }, label)); }
+    if (el) { el.hidden = SOON || !cidOf() || !(s.gClientId || S().g.linked || tokenOk()); el.replaceChildren(h('b', null, 'Google Calendar'), h('div', { class: 'mute small' }, line), h('button', { type: 'button', class: 'btn wide', disabled: busy, onclick: fn }, label)); }
     var st = document.getElementById('gStatus');
     if (st) st.textContent = line;
   }
 
   C.extra.push(function () {
+    if (SOON) return h('div', { class: 'set-sec' }, h('h3', null, 'Google Calendar'),
+      h('p', { class: 'mute small', style: 'margin-top:0' }, h('span', { class: 'chip', style: 'margin-right:8px' }, 'Скоро'),
+        'Двусторонняя синхронизация с вашим Google Calendar появится в одном из следующих обновлений.'));
     var s = S().settings;
     var cid = h('input', { type: 'text', value: s.gClientId || '', placeholder: '1234567890-abc….apps.googleusercontent.com', oninput: function () { s.gClientId = cid.value.trim(); C.save(); updateCard(); } });
     var auto = h('input', { type: 'checkbox', checked: s.gAuto !== false, onchange: function () { s.gAuto = auto.checked; C.save(); } });
@@ -383,6 +390,8 @@
   window.CalSync = { sync: sync, doSync: doSync, parseRecurrence: parseRecurrence, toG: toG, rruleOf: rruleOf, setToken: function (t) { tok = t; }, updateCard: updateCard, instanceId: instanceId };
   updateCard();
   setInterval(updateCard, 30000);
-  setInterval(function () { if (S().settings.gAuto !== false && tokenOk()) sync(); }, 5 * 60000);
-  setTimeout(function () { if (S().settings.gAuto !== false && tokenOk()) sync(); }, 2500);
+  if (!SOON) {
+    setInterval(function () { if (S().settings.gAuto !== false && tokenOk()) sync(); }, 5 * 60000);
+    setTimeout(function () { if (S().settings.gAuto !== false && tokenOk()) sync(); }, 2500);
+  }
 })();
