@@ -58,7 +58,8 @@ body{font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overfl
 a{color:inherit;text-decoration:none}
 .skip{position:absolute;left:12px;top:-60px;z-index:50;background:var(--ink);color:#120a05;padding:10px 16px;border-radius:999px;font-weight:600}
 .skip:focus{top:12px}
-#content:focus{outline:2px solid var(--fire-2);outline-offset:-4px}
+#content:focus{outline:none}
+#content:focus-visible{outline:2px solid var(--fire-2);outline-offset:-4px;border-radius:0}
 :focus-visible{outline:2px solid var(--fire-2);outline-offset:3px;border-radius:8px}
 .wrap{width:min(var(--wrap),100% - 2*var(--gut));margin-inline:auto}
 
@@ -804,7 +805,7 @@ html:not(.js) .sty-stage{display:none}
   <header class="nav" role="banner">
     <div class="wrap">
       <a class="brand" href="#hero" aria-label="My Calendar, на главную">
-        <svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0E1116"/><rect x="88" y="148" width="336" height="216" rx="56" fill="#5EEAD4"/><text x="256" y="214" text-anchor="middle" font-family="Manrope,sans-serif" font-size="44" font-weight="700" letter-spacing="6" fill="#0E1116" opacity=".7">ВТ</text><text x="256" y="330" text-anchor="middle" font-family="Manrope,sans-serif" font-size="136" font-weight="700" fill="#0E1116">8</text></svg>
+        <svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="nb-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171C25"/><stop offset="1" stop-color="#0A0C10"/></linearGradient><linearGradient id="nb-coin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86F7E6"/><stop offset=".55" stop-color="#5EEAD4"/><stop offset="1" stop-color="#36CBB4"/></linearGradient><linearGradient id="nb-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#0B0E13" stop-opacity=".18"/></linearGradient><radialGradient id="nb-glow"><stop offset="0" stop-color="#5EEAD4" stop-opacity=".28"/><stop offset="1" stop-color="#5EEAD4" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="url(#nb-bg)"/><circle cx="256" cy="262" r="245" fill="url(#nb-glow)"/><circle cx="256" cy="256" r="196" fill="url(#nb-coin)"/><circle cx="256" cy="256" r="193.5" fill="none" stroke="url(#nb-rim)" stroke-width="5"/><g transform="translate(256 256) scale(.72) translate(-260 -261)" fill="none" stroke="#0B0E13" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-26 0)"><path d="M100 320V240A40 40 0 0 1 180 240V320M180 240A40 40 0 0 1 260 240V320"/><path d="M422.4 302.4A60 60 0 1 1 422.4 217.6"/><circle cx="470" cy="320" r="22" fill="#5B3FD0" stroke="none"/></g></g></svg>
         My Calendar
       </a>
       <nav class="links" aria-label="Разделы">
@@ -1213,7 +1214,7 @@ html:not(.js) .sty-stage{display:none}
         <div><dt>Ссылка из Telegram или VK не скачивается</dt><dd>Встроенный браузер мессенджера может не отдавать файлы. Нажмите «⋮» → «Открыть в браузере» и скачайте файл в Chrome.</dd></div>
         <div><dt>На iPhone нет «На экран „Домой“»</dt><dd>Эта кнопка есть только в Safari. Откройте ссылку в нём, а не во встроенном браузере мессенджера.</dd></div>
       </dl>
-      <p class="inst-tg">Не нашли ответ? Напишите в&nbsp;<a href="https://t.me/MyCalendarHelp_bot" rel="noopener">техподдержку в&nbsp;Telegram</a>.</p>
+      <p class="inst-tg">Не нашли ответ? Спросите <a href="https://t.me/MyCalendarHelp_bot" rel="noopener">Миси, нашего помощника в&nbsp;Telegram</a>.</p>
     </details>
   </div>
   <footer class="foot" role="contentinfo">
@@ -1224,7 +1225,7 @@ html:not(.js) .sty-stage{display:none}
         <a href="#styles">Стили</a>
         <a href="#install">Установка</a>
         <a href="https://github.com/romainromich/calendar">GitHub</a>
-        <a href="https://t.me/MyCalendarHelp_bot" rel="noopener">Техподдержка</a>
+        <a href="https://t.me/MyCalendarHelp_bot" rel="noopener">Помощник Миси</a>
         <a href="#hero">Наверх ↑</a>
       </nav>
       <p class="foot-c">© 2026 My Calendar · <a href="privacy/">Конфиденциальность</a> · <a href="terms/">Соглашение</a><span id="ckOpenW" hidden> · <a href="#cookies" id="ckOpen">Настройки cookie</a></span></p>

@@ -1,4 +1,4 @@
-const V = '117';
+const V = '118';
 const CACHE = 'calendar-v' + V;
 // страница календаря — в app/, а в корне теперь презентация
 const FILES = ['./app/', './app/index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './badge-96.png']
