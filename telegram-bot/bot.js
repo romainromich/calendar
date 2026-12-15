@@ -11,6 +11,7 @@
    fbn:<chat>:<день> — сколько вопросов человек отправил сегодня. */
 
 const APP = 'https://prosto-skazhite-kogda.ru/app/';      // календарь; в корне домена — презентация
+const PUSH = 'https://calendar-push.efremovr449.workers.dev';   // сервер календаря: выдаёт коды приглашения
 const DOCS = 'https://prosto-skazhite-kogda.ru/';         // privacy/, terms/, consent/
 const REPO = 'romainromich/calendar';
 const APK = 'https://github.com/' + REPO + '/releases/download/apk-latest/calendar.apk';
@@ -339,7 +340,7 @@ const F = {
     e: '🔑', t: 'Доступ к серверу',
     s: 'Сервер нужен для синхронизации, push на сайте и распознавания скриншотов.',
     how: [
-      'Получите код приглашения у автора и введите его: Настройки → «Доступ к серверу». Или просто откройте ссылку-приглашение.',
+      'Получите код в этом боте — кнопка «🔑 Код для сервера» в меню или команда /code — и введите его: Настройки → Подключения → «Доступ к серверу». Или просто откройте ссылку из сообщения с кодом.',
       'Второе своё устройство: на первом нажмите «Войти на другом устройстве» — появится код на 10 минут.',
       '«Выйти» отключает это устройство от сервера; данные календаря остаются.'
     ],
@@ -449,7 +450,7 @@ const FAQ = [
   { q: 'Как обновить приложение?', a: 'Сайт обновляется сам при перезапуске. Приложение для Android присылает уведомление о новой версии; проверить вручную — Настройки → «Приложение» → «Проверить обновления». Новая версия ставится поверх старой, данные остаются.', rel: ['update'] },
   { q: 'Пропали события', a: 'Сразу после действия нажмите «Отменить». Иначе: Настройки → «Резервная копия и перенос» → автокопии (последние 6 дней) или загрузка из файла. Если включена синхронизация, данные есть и на другом устройстве.', rel: ['undo', 'backup'] },
   { q: 'Есть ли приложение для iPhone?', a: 'Отдельного нет, но сайт, добавленный на экран «Домой» через Safari, работает как приложение — с push-уведомлениями.', rel: ['install'] },
-  { q: 'Где взять код приглашения?', a: 'Напишите автору прямо через этого бота — кнопка «Написать автору» в меню.', rel: ['server'], fb: true }
+  { q: 'Где взять код приглашения?', a: 'Здесь, в боте: кнопка «🔑 Код для сервера» в меню или команда /code. Код одноразовый и действует 14 дней. Второе своё устройство подключается без нового кода: на первом нажмите «Войти на другом устройстве».', rel: ['server'], code: true }
 ];
 
 const COMMANDS = [
@@ -458,6 +459,7 @@ const COMMANDS = [
   { command: 'install', description: 'Установить календарь' },
   { command: 'news', description: 'Что нового' },
   { command: 'faq', description: 'Частые вопросы' },
+  { command: 'code', description: 'Код для синхронизации и push' },
   { command: 'feedback', description: 'Написать автору' },
   { command: 'subscribe', description: 'Получать новости' },
   { command: 'stop', description: 'Не получать новости' },
@@ -525,7 +527,8 @@ async function menu(env, chat) {
     kb: [
       [cb('📖 Как пользоваться', 'g'), cb('📲 Установить', 'f:install')],
       [cb('🆕 Что нового', 'n'), cb('❓ Вопросы', 'q')],
-      [sub ? cb('🔕 Выключить новости', 'unsub') : cb('🔔 Включить новости', 'sub'), cb('✉️ Написать автору', 'fb')],
+      [cb('🔑 Код для сервера', 'code'), cb('✉️ Написать автору', 'fb')],
+      [sub ? cb('🔕 Выключить новости', 'unsub') : cb('🔔 Включить новости', 'sub')],
       [link('🌐 Открыть календарь', APP)]
     ]
   };
@@ -555,7 +558,7 @@ function feature(env, id) {
   const rel = (f.rel || []).filter((r) => F[r]);
   for (let i = 0; i < rel.length; i += 2) kb.push(rel.slice(i, i + 2).map((r) => cb(F[r].e + ' ' + F[r].t, 'f:' + r)));
   if (id === 'install') kb.push([link('⬇️ Скачать APK для Android', APK)]);
-  if (id === 'server') kb.push([cb('✉️ Попросить код у автора', 'fb')]);
+  if (id === 'server') kb.push([cb('🔑 Получить код', 'code')]);
   const sec = sectionOf(id);
   kb.push([cb('⬅️ ' + (sec ? sec.t : 'Разделы'), sec ? 's:' + sec.id : 'g'), cb('🏠 Меню', 'm')]);
   kb.push([link('🌐 Открыть календарь', APP)]);
@@ -568,6 +571,7 @@ function faqItem(i) {
   const x = FAQ[i];
   if (!x) return faq();
   const kb = (x.rel || []).map((r) => [cb(F[r].e + ' ' + F[r].t, 'f:' + r)]);
+  if (x.code) kb.push([cb('🔑 Получить код', 'code')]);
   if (x.fb) kb.push([cb('✉️ Написать автору', 'fb')]);
   kb.push([cb('⬅️ Вопросы', 'q'), cb('🏠 Меню', 'm')]);
   return { text: '<b>' + esc(x.q) + '</b>\n\n' + esc(x.a), kb };
@@ -630,6 +634,7 @@ async function onMessage(env, m, ctx) {
     if (cmd === '/subscribe') { await subscribe(env, m.from, chat); return send(env, chat, '🔔 Новости об обновлениях включены.'); }
     if (cmd === '/stop' || cmd === '/unsubscribe') { await kv.delete(subKey(chat)); return send(env, chat, '🔕 Новости выключены. Включить снова — /subscribe.'); }
     if (cmd === '/feedback') return askFeedback(env, chat);
+    if (cmd === '/code') return giveCode(env, chat);
     if (cmd === '/privacy') return send(env, chat, '📄 <b>Документы My Calendar</b>\n\n' +
       '<a href="' + DOCS + 'privacy/">Политика обработки персональных данных</a>\n<a href="' + DOCS + 'terms/">Пользовательское соглашение</a>\n<a href="' + DOCS + 'consent/">Согласие на обработку данных</a>\n\n' +
       'Бот хранит только номер этого чата и отметку о подписке на новости. Удалить данные или отозвать согласие: romainromich@yandex.ru');
@@ -670,6 +675,47 @@ async function askFeedback(env, chat) {
   await env.BOT_KV.put('st:' + chat, 'fb', { expirationTtl: 1800 });
   return send(env, chat, '✉️ Напишите вопрос, ошибку или идею одним сообщением — можно со скриншотом. Автор ответит здесь же.\n\nПередумали — /cancel.');
 }
+/* ---------- код приглашения ---------- */
+// сервер календаря выдаёт одноразовый код; номер чата туда не уходит — только хэш с секретом BOT_KEY
+async function chatHash(env, chat) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tg-code:' + chat + ':' + String(env.BOT_KEY).trim()));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 40);
+}
+async function giveCode(env, chat) {
+  const back = [[cb('✉️ Написать автору', 'fb'), cb('🏠 Меню', 'm')]];
+  if (!env.BOT_KEY) return send(env, chat, '🔑 Выдача кодов через бота пока не включена. Напишите автору — он пришлёт код.', back);
+  if (!(await env.BOT_KV.get('pdc:' + chat))) {
+    return send(env, chat, '🔑 <b>Код для сервера</b> включает синхронизацию между устройствами, push-уведомления на сайте и распознавание расписания по скриншоту.\n\n' +
+      'Чтобы выдать код, нужно ваше согласие: сервер календаря запомнит обезличенный номер этого чата на 15 дней, чтобы выдавать один код на человека. ' +
+      'После входа по коду сервер обрабатывает данные, описанные в политике.\n\n' +
+      '<a href="' + DOCS + 'consent/">Текст согласия</a> · <a href="' + DOCS + 'privacy/">Политика</a> · <a href="' + DOCS + 'terms/">Соглашение</a>',
+      [[cb('✅ Согласен, получить код', 'pdcode')], [cb('Отмена', 'm')]]);
+  }
+  let r, j = {};
+  try {
+    r = await fetch(PUSH + '/bot/invite', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Bot-Key': String(env.BOT_KEY).trim() }, body: JSON.stringify({ who: await chatHash(env, chat) }) });
+    j = await r.json();
+  } catch (e) { j = { error: 'net' }; }
+  if (j.code) {
+    const c = j.code.slice(0, 4) + '-' + j.code.slice(4), till = new Date(j.exp).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'Europe/Moscow' });
+    return send(env, chat, '🔑 ' + (j.again ? 'Ваш код ещё не использован:' : 'Ваш код:') + ' <code>' + c + '</code>\n\n' +
+      '<b>Как войти</b>\n' +
+      '• В браузере — нажмите кнопку ниже, календарь откроется и предложит войти.\n' +
+      '• В приложении для Android — Настройки → Подключения → «Доступ к серверу», вставьте код и отметьте согласие.\n\n' +
+      'Код одноразовый, действует до ' + till + '. Не пересылайте его: по нему войдёт тот, кто введёт первым. ' +
+      'Второе своё устройство подключается без нового кода: на первом нажмите «Войти на другом устройстве».',
+      [[link('🌐 Войти в календаре', APP + '#invite=' + j.code)], [cb('🏠 Меню', 'm')]]);
+  }
+  if (j.error === 'wait') {
+    const t = new Date(j.next).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow' });
+    return send(env, chat, '🔑 Ваш код уже использован. Новый можно получить после ' + t + ' (по Москве).\n\n' +
+      'Если нужно подключить ещё одно своё устройство, код не нужен: на уже подключённом откройте Настройки → Подключения → «Войти на другом устройстве».', back);
+  }
+  if (j.error === 'limit') return send(env, chat, '🔑 Коды на сегодня закончились. Попробуйте завтра или напишите автору.', back);
+  console.error('code', r && r.status, j.error);
+  return send(env, chat, '🔑 Не получилось выдать код: сервер не ответил. Попробуйте через несколько минут или напишите автору.', back);
+}
+
 async function forwardFeedback(env, m) {
   const chat = m.chat.id, kv = env.BOT_KV;
   if (!env.OWNER_CHAT_ID) return send(env, chat, 'Сейчас написать автору не получится, попробуйте позже.');
@@ -803,6 +849,8 @@ async function onCallback(env, q, ctx) {
     if (q.message.text && /My Calendar|Что нового/.test(q.message.text)) await show(env, chat, /Что нового/.test(q.message.text) ? await news(env, chat) : await menu(env, chat), mid);
   }
   else if (d === 'fb') await askFeedback(env, chat);
+  else if (d === 'code') await giveCode(env, chat);
+  else if (d === 'pdcode') { await env.BOT_KV.put('pdc:' + chat, String(Date.now())); await giveCode(env, chat); }
   else if (d === 'pdok') { await env.BOT_KV.put('pd:' + chat, String(Date.now())); await askFeedback(env, chat); }
   else if (owner && d === 'p:new') await askPost(env, chat);
   else if (owner && d === 'p:send') { await tg(env, 'editMessageReplyMarkup', { chat_id: chat, message_id: mid, reply_markup: { inline_keyboard: [] } }); await startBroadcast(env, chat, ctx); }

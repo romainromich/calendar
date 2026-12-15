@@ -273,6 +273,8 @@ async function handle(req, env) {
   const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (url.pathname === '/') return new Response('calendar-push ok', { headers: cors });
+  // Telegram-бот выдаёт коды приглашения: запрос идёт с сервера бота, без Origin, по общему секрету BOT_KEY
+  if (req.method === 'POST' && url.pathname === '/bot/invite') return botInvite(req, env, json);
   // /vapid читает сервис-воркер без страницы; остальное — только со страницы календаря
   const open = req.method === 'GET' && (url.pathname === '/due' || url.pathname === '/vapid');
   if (!open && (!origin || !ALLOWED.includes(origin))) return json({ error: 'origin' }, 403);
@@ -488,6 +490,35 @@ async function join(req, env, json) {
   return json({ token: tok, uid, name: u.name });
 }
 const hashes = (u) => (u.hs || []).concat(u.h ? [u.h] : []).filter((x, i, l) => l.indexOf(x) === i);
+
+/* Код приглашения через Telegram-бота.
+   Один человек (who — хэш номера чата, сам номер сюда не приходит) получает один одноразовый код:
+   пока код не использован, бот показывает тот же; новый — не чаще раза в сутки.
+   Всего не больше BOT_DAILY новых кодов в сутки (по умолчанию 30): защита лимитов Cloudflare. */
+async function botInvite(req, env, json) {
+  if (!env.BOT_KEY || !env.OWNER) return json({ error: 'off' }, 404);
+  if (!same((req.headers.get('X-Bot-Key') || '').trim(), String(env.BOT_KEY).trim())) return json({ error: 'key' }, 403);
+  const { raw, big } = await readBody(req, 512);
+  if (big) return json({ error: 'size' }, 413);
+  let b;
+  try { b = JSON.parse(raw); } catch (e) { return json({ error: 'json' }, 400); }
+  const whoId = String(b && b.who || '');
+  if (!/^[0-9a-f]{16,64}$/.test(whoId)) return json({ error: 'who' }, 400);
+  const a = await acl(env), now = Date.now(), DAY = 86400000;
+  const prev = await env.KV.get('bi:' + whoId, 'json');
+  if (prev && a.inv[prev.code] && a.inv[prev.code].exp > now) return json({ code: prev.code, exp: a.inv[prev.code].exp, again: true });
+  if (prev && now - prev.t < DAY) return json({ error: 'wait', next: prev.t + DAY }, 429);
+  const cap = Math.max(0, Math.round(+(env.BOT_DAILY == null ? 30 : env.BOT_DAILY)) || 0), dk = 'bic:' + today();
+  const used = +(await env.KV.get(dk)) || 0;
+  if (used >= cap) return json({ error: 'limit' }, 429);
+  for (const c of Object.keys(a.inv)) if (a.inv[c].exp < now) delete a.inv[c];
+  const code = inviteCode();
+  a.inv[code] = { label: 'Telegram', left: 1, t: now, exp: now + 14 * DAY, bot: true };
+  await saveAcl(env, a);
+  await env.KV.put(dk, String(used + 1), { expirationTtl: 2 * 86400 });
+  await env.KV.put('bi:' + whoId, JSON.stringify({ code, t: now }), { expirationTtl: 15 * 86400 });
+  return json({ code, exp: a.inv[code].exp });
+}
 
 /* Управление тестировщиками — только для владельца */
 async function admin(cmd, b, env, json) {
