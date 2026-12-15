@@ -2078,7 +2078,7 @@ set(0);
 <script>
 /* Сервис-воркер сайта (свежие страницы без заголовков кэша) и Яндекс Метрика только с согласия */
 (() => {
-  const YM = 0;   // номер счётчика Яндекс Метрики; 0 — Метрика выключена, вопрос про cookie не показывается
+  const YM = 115109658;   // номер счётчика Яндекс Метрики; 0 — Метрика выключена, вопрос про cookie не показывается
   const host = location.hostname.replace(/^www\./, ''), live = host === 'prosto-skazhite-kogda.ru';
   if (live && 'serviceWorker' in navigator) navigator.serviceWorker.register('/site-sw.js', { scope: '/' }).catch(() => {});
   if (!YM || !live) return;
