@@ -1222,6 +1222,7 @@ html[data-glass] .wk-chip{background:var(--glass) !important;border:1px solid va
 .at-wrap.empty:not(:focus-within)>input::-webkit-datetime-edit,.at-wrap.empty:not(:focus-within)>input::-webkit-datetime-edit-fields-wrapper{opacity:0}
 /* галочка согласия при входе по коду и ссылки на документы в настройках */
 .pd-check{align-items:flex-start;font-weight:400;font-size:13px;line-height:1.45;color:var(--mute)}
+dialog .pd-check{height:auto;min-height:44px;width:auto;padding:10px 14px 10px 12px;border-radius:14px}
 .pd-check input{flex:none;margin-top:2px}
 .pd-check a,.doc-links a,.ask-dlg a{color:var(--accent);text-underline-offset:2px}
 .doc-links{margin:0 0 8px;padding-left:18px;display:grid;gap:6px;font-size:14px}

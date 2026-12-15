@@ -820,7 +820,7 @@ html:not(.js) .sty-stage{display:none}
           <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 4v13M6 11l6 6 6-6"/><path d="M5 20h14"/></svg></span></a>
         <a class="btn ghost" href="https://prosto-skazhite-kogda.ru/app/">Открыть в браузере</a>
       </div>
-      <p class="cta-note" id="ctaNote">Файл 430&nbsp;КБ, напрямую, без Google&nbsp;Play. <a href="#install">Как&nbsp;установить</a></p>
+      <p class="cta-note" id="ctaNote">Файл 5&nbsp;МБ, напрямую, без Google&nbsp;Play. <a href="#install">Как&nbsp;установить</a></p>
       <div class="qr-pop" id="qrPop" role="dialog" aria-label="Скачать на телефон" hidden>
         <div class="qr-box" id="qrBox"></div>
         <div><b>Наведите камеру телефона</b><p>Откроется ссылка на&nbsp;файл. Шаги установки — в&nbsp;разделе «Установка».</p>
@@ -1159,7 +1159,7 @@ html:not(.js) .sty-stage{display:none}
       <article class="inst-card">
         <div class="inst-top">
           <span class="inst-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg></span>
-          <div><h3>Android</h3><p>Приложение, файл APK 430&nbsp;КБ<span id="apkDate"></span></p></div>
+          <div><h3>Android</h3><p>Приложение, файл APK 5&nbsp;МБ<span id="apkDate"></span></p></div>
         </div>
         <a class="btn primary" href="https://github.com/romainromich/calendar/releases/download/apk-latest/calendar.apk">Скачать для Android<span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 4v13M6 11l6 6 6-6"/><path d="M5 20h14"/></svg></span></a>
         <ol class="inst-steps">
@@ -1222,7 +1222,7 @@ html:not(.js) .sty-stage{display:none}
 </main>
 
 <div class="dock" id="dock" inert>
-  <span class="dock-t"><b>My Calendar</b><span id="dockSub">Бесплатно, 430&nbsp;КБ</span></span>
+  <span class="dock-t"><b>My Calendar</b><span id="dockSub">Бесплатно, 5&nbsp;МБ</span></span>
   <!-- та же пауза, что у главного экрана: анимации ниже по странице тоже можно остановить -->
   <button class="motion-btn dock-motion" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
   <a class="btn primary" id="dockBtn" href="#install">Скачать<span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 4v13M6 11l6 6 6-6"/><path d="M5 20h14"/></svg></span></a>
@@ -1282,7 +1282,7 @@ const hero = document.getElementById('hero');
     const pop = document.getElementById('qrPop'), box = document.getElementById('qrBox');
     apk.firstChild.textContent = 'Скачать на телефон';
     apk.setAttribute('aria-expanded', 'false'); apk.setAttribute('aria-controls', 'qrPop'); cta.append(pop);
-    note.innerHTML = 'Файл для Android, 430&nbsp;КБ, напрямую, без Google&nbsp;Play. <a href="#install">Как&nbsp;установить</a>';
+    note.innerHTML = 'Файл для Android, 5&nbsp;МБ, напрямую, без Google&nbsp;Play. <a href="#install">Как&nbsp;установить</a>';
     const target = /github\.io$/.test(location.hostname) ? location.origin + location.pathname + '#install' : APK;
     let loaded = null;
     const draw = () => loaded || (loaded = new Promise((ok, no) => {

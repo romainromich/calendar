@@ -31,6 +31,7 @@
     return { cb: cb, el: h('label', { class: 'check pd-check' }, cb,
       h('span', null, 'Я даю ', docLink('consent/', 'согласие на обработку персональных данных'), ' и принимаю ', docLink('terms/', 'пользовательское соглашение'), '. Как мы обращаемся с данными — в ', docLink('privacy/', 'политике'), '.')) };
   }
+  var pendingCode = '';   // код из ссылки-приглашения, если человек нажал «Не сейчас»
   var isInvite = function (s) { return /^[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}$/.test(s); };
   var fmtCode = function (c) { return c.slice(0, 4) + '-' + c.slice(4); };
   var link = function (c) { return location.origin + location.pathname + '#invite=' + c; };
@@ -91,14 +92,22 @@
 
   /* ---------- раздел настроек ---------- */
   function loginForm(err) {
-    var inp = h('input', { type: 'text', placeholder: 'например, K7M2-QX9P', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' });   // код владельца чувствителен к регистру; приглашения сервер сам переводит в заглавные
+    var inp = h('input', { type: 'text', placeholder: 'например, K7M2-QX9P', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', value: pendingCode });   // код владельца чувствителен к регистру; приглашения сервер сам переводит в заглавные
     var st = h('div', { class: 'small' + (err ? ' imp-err' : ' mute') }, err || '');
     var go = h('button', { type: 'button', class: 'btn primary' }, 'Войти');
-    var pd = consentBox(function (on) { go.disabled = !on; });
-    go.disabled = !pd.cb.checked;
+    var HINT = 'Чтобы войти, отметьте согласие выше.';
+    var sync = function (on) {
+      go.disabled = !on;
+      if (!on && !st.textContent) { st.className = 'small mute'; st.textContent = HINT; }
+      else if (on && st.textContent === HINT) st.textContent = '';
+    };
+    var pd = consentBox(sync);
+    sync(pd.cb.checked);
     go.onclick = function () {
       if (!pd.cb.checked) return;
+      if (!inp.value.trim()) { st.className = 'small imp-err'; st.textContent = 'Введите код'; inp.focus(); return; }
       markConsent();
+      pendingCode = '';
       go.disabled = true; st.className = 'small mute'; st.textContent = 'Проверяю…';
       enter(inp.value).catch(function (e) { st.className = 'small imp-err'; st.textContent = e.message; }).then(function () { go.disabled = false; });
     };
@@ -262,8 +271,13 @@
     if (!consented()) {
       return C.choose('Согласие на обработку данных',
         h('span', null, 'Push-уведомления, синхронизация и распознавание расписания работают через сервер. Чтобы войти по приглашению, нужно ваше ',
-          docLink('consent/', 'согласие на обработку персональных данных'), ' и ', docLink('terms/', 'пользовательское соглашение'), '.'),
-        [[false, 'Не сейчас'], [true, 'Согласен, войти', 'primary']]).then(function (ok) { if (ok === true) { markConsent(); go(); } });
+          docLink('consent/', 'согласие на обработку персональных данных'), ' и ', docLink('terms/', 'пользовательское соглашение'), '. Как мы обращаемся с данными — в ', docLink('privacy/', 'политике'), '.'),
+        [[false, 'Не сейчас'], [true, 'Согласен, войти', 'primary']]).then(function (ok) {
+          if (ok === true) { markConsent(); go(); return; }
+          // код не теряется: он уже вписан в поле входа
+          pendingCode = code;
+          C.toast('Код приглашения сохранён: войти можно в Настройках → Подключения → Доступ к серверу');
+        });
     }
     if (!C.srvToken()) return go();
     C.ask('Вы уже вошли на этом устройстве.', { title: 'Войти заново по приглашению ' + fmtCode(code.replace('-', '')) + '?', ok: 'Войти' }).then(function (ok) { if (ok) go(); });

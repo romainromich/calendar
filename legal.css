@@ -40,3 +40,5 @@ th{color:var(--ink);font-weight:600}
 @media (max-width:560px){
   td[data-l]:not(:first-child)::before{content:attr(data-l) ": ";color:var(--mute)}
 }
+p,li,td{text-wrap:pretty}
+h1,h2{text-wrap:balance}

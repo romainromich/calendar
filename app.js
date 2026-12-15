@@ -1619,10 +1619,17 @@
   var srDlg = $('#searchDialog');
   function renderSearch() {
     var q = $('#srIn').value.trim().toLowerCase(), box = $('#srList'), td = ymd(today());
+    // ё = е, и каждое слово ищется по основе: «физика» найдёт «по физике», «отчет» — «отчёт»
+    var norm = function (x) { return String(x || '').toLowerCase().replace(/ё/g, 'е'); };
+    var stems = norm(q).split(/\s+/).filter(Boolean).map(function (w) {
+      var b = w.replace(/(ами|ями|ого|его|ому|ему|ов|ев|ей|ой|ий|ый|ая|яя|ое|ее|ые|ие|ам|ям|ах|ях|ом|ем|ую|юю|а|я|о|е|ы|и|у|ю|ь)$/, '');
+      return b.length >= 3 ? b : w;
+    });
+    var hit = function (text) { text = norm(text); return stems.every(function (w) { return text.indexOf(w) >= 0; }); };
     // ищем по названию, заметке, месту или аудитории, преподавателю и виду занятия
-    var hay = function (m) { return [m.title, m.notes, m.place, m.teacher, m.kind].filter(Boolean).join(' ').toLowerCase(); };
-    var list = S.events.filter(function (m) { return !q || hay(m).indexOf(q) >= 0; }).slice(0, 300);
-    var tasks = q ? S.tasks.filter(function (t) { return t.title.toLowerCase().indexOf(q) >= 0; }).slice(0, 20) : [];
+    var hay = function (m) { return [m.title, m.notes, m.place, m.teacher, m.kind].filter(Boolean).join(' '); };
+    var list = S.events.filter(function (m) { return !q || hit(hay(m)); }).slice(0, 300);
+    var tasks = q ? S.tasks.filter(function (t) { return hit(t.title); }).slice(0, 20) : [];
     var rows = list.map(function (m) {
       var d = m.date;
       if (m.rep) for (var i = 0; i < 400; i++) { var k = shiftDate(td, i); if (occursOn(m, k)) { d = k; break; } }
@@ -1718,7 +1725,10 @@
     var r = quickParse(), snap = snapshot();
     S.events.push(mark({ id: uid(), title: r.title, date: r.date, start: r.start, end: r.end, cat: r.cat, notes: '', rep: r.rep, ex: [], place: r.place }));
     save(); q.value = ''; pop.hidden = true; setAnchor(parseYmd(r.date));
-    offerUndo(snap, '«' + r.title + '» добавлено');
+    // называем дату: фраза могла попасть не на тот день, который человек имел в виду
+    var dd = dayDiff(r.date, ymd(today())), pd = parseYmd(r.date);
+    var when = dd === 0 ? 'сегодня' : dd === 1 ? 'завтра' : DOW_SHORT[pd.getDay()].toLowerCase() + ' ' + pd.getDate() + ' ' + MON_SHORT[pd.getMonth()];
+    offerUndo(snap, '«' + r.title + '» добавлено на ' + when + (r.start != null && r.start !== '' ? ', ' + hm(r.start) : ''));
   }
   q.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { q.value = ''; q.blur(); }
