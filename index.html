@@ -612,6 +612,7 @@ html:not(.js) .fs-hint{display:none}
 .inst-trust a{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,236,220,.35);text-underline-offset:3px;transition:text-decoration-color .2s}
 .inst-trust a:hover{text-decoration-color:var(--fire-2)}
 .inst-priv{margin:8px 0 0;max-width:64ch;font-size:15.5px;line-height:1.6;color:var(--t-3);text-wrap:pretty}
+.inst-priv a{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(255,236,220,.35);text-underline-offset:3px}
 .inst-note{margin:0;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:rgba(255,106,26,.07);border:1px solid rgba(255,179,107,.2);
   font-size:14px;line-height:1.5;color:var(--t-1)}
 .inst-note svg{flex:none;width:20px;height:20px;margin-top:1px;color:var(--fire-2)}
@@ -692,6 +693,8 @@ html.paused .btn.primary:hover::before,html.paused .btn.primary:hover .ar,html.p
 .foot-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;font-size:14px;color:var(--t-2);transition:background .2s,color .2s}
 .foot-links a:hover{background:rgba(255,240,228,.06);color:var(--ink)}
 .foot-c{margin:0;font-size:13px;color:var(--t-2)}
+.foot-c a{display:inline-flex;align-items:center;min-height:44px;color:var(--t-2);text-decoration:underline;text-decoration-color:rgba(255,236,220,.3);text-underline-offset:3px}
+.foot-c a:hover{color:var(--ink)}
 @media (max-width:760px){
   .inst-grid{grid-template-columns:1fr}
   .inst-card{padding:22px}
@@ -1187,7 +1190,7 @@ html:not(.js) .sty-stage{display:none}
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>События хранятся на&nbsp;вашем устройстве</li>
       </ul>
       <h3 class="inst-priv-h">Что уходит в&nbsp;сеть</h3>
-      <p class="inst-priv">Голос распознаёт сам телефон или браузер: в&nbsp;Chrome и&nbsp;на&nbsp;Android это делает сервис Google. Скриншот расписания уходит на&nbsp;наш сервер в&nbsp;Cloudflare, его распознаёт нейросеть, картинку мы не&nbsp;храним. Копия событий в&nbsp;облаке появляется, только если вы включите синхронизацию.</p>
+      <p class="inst-priv">Голос распознаёт сам телефон или браузер: в&nbsp;Chrome и&nbsp;на&nbsp;Android это делает сервис Google. Скриншот расписания уходит на&nbsp;наш сервер в&nbsp;Cloudflare, его распознаёт нейросеть, картинку мы не&nbsp;храним. Копия событий в&nbsp;облаке появляется, только если вы включите синхронизацию, и&nbsp;хранится зашифрованной. Подробно&nbsp;— в&nbsp;<a href="privacy/">политике конфиденциальности</a>.</p>
     </div>
     <details class="inst-help">
       <summary><span>Если что-то не получилось</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
@@ -1212,7 +1215,7 @@ html:not(.js) .sty-stage{display:none}
         <a href="https://t.me/MyCalendarHelp_bot" rel="noopener">Техподдержка</a>
         <a href="#hero">Наверх ↑</a>
       </nav>
-      <p class="foot-c">© 2026 My Calendar</p>
+      <p class="foot-c">© 2026 My Calendar · <a href="privacy/">Конфиденциальность</a> · <a href="terms/">Соглашение</a></p>
     </div>
   </footer>
 </section>

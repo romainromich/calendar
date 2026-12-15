@@ -7,7 +7,12 @@
   var h = C.h;
   var BASE = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
   var SCOPE = 'https://www.googleapis.com/auth/calendar.events';
+  var SITE = 'https://prosto-skazhite-kogda.ru/app/';
   var TKEY = 'calendar.gtoken';
+  // Общий ключ входа (OAuth Client ID, «Веб-приложение») из Google Cloud владельца сайта.
+  // Пока он пустой, каждому нужен свой Client ID; когда заполнен, достаточно нажать «Войти через Google».
+  var APP_CID = '';
+  function cidOf() { return (S().settings.gClientId || APP_CID).trim(); }
   var TZ = 'UTC';
   try { TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { /* UTC */ }
   var DOW = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
@@ -28,7 +33,7 @@
     document.head.append(el);
   }
   function connect() {
-    var cid = S().settings.gClientId;
+    var cid = cidOf();
     if (!cid) { C.openSettings(); return; }
     if (window.CalNative) {                      // в приложении: нативное окно Google (в WebView вход запрещён)
       window.CalNative.googleToken(cid, SCOPE).then(function (t) {
@@ -40,7 +45,7 @@
       return;
     }
     if (location.protocol === 'file:') {
-      lastError = 'Вход через Google работает только по адресу http://localhost:8080, а не из файла.';
+      lastError = 'Вход через Google работает только на сайте ' + SITE + ', а не из файла.';
       updateCard(); return;
     }
     loadGis(function () {
@@ -326,7 +331,7 @@
   }
   function statusLine() {
     var s = S().settings;
-    if (!s.gClientId) return 'Не настроено: нужен Client ID.';
+    if (!cidOf()) return window.CalNative ? 'Скоро: вход через Google в приложении ещё настраивается.' : 'Не настроено: нужен Client ID.';
     if (busy) return 'Идёт синхронизация…';
     if (lastError) return lastError;
     if (!tokenOk()) return 'Нужно войти в аккаунт Google.';
@@ -336,11 +341,11 @@
   function updateCard() {
     var el = document.getElementById('gcard'), s = S().settings;
     var line = statusLine(), label, fn;
-    if (!s.gClientId) { label = 'Настроить'; fn = function () { C.openSettings(); }; }
+    if (!cidOf()) { label = 'Настроить'; fn = function () { C.openSettings(); }; }
     else if (!tokenOk()) { label = 'Войти через Google'; fn = connect; }
     else { label = 'Синхронизировать'; fn = function () { sync(); }; }
     // карточка в боковой панели — только у тех, кто подключал Google; остальным она ни к чему (настройка — в «Подключениях»)
-    if (el) { el.hidden = !s.gClientId; el.replaceChildren(h('b', null, 'Google Calendar'), h('div', { class: 'mute small' }, line), h('button', { type: 'button', class: 'btn wide', disabled: busy, onclick: fn }, label)); }
+    if (el) { el.hidden = !cidOf() || !(s.gClientId || S().g.linked || tokenOk()); el.replaceChildren(h('b', null, 'Google Calendar'), h('div', { class: 'mute small' }, line), h('button', { type: 'button', class: 'btn wide', disabled: busy, onclick: fn }, label)); }
     var st = document.getElementById('gStatus');
     if (st) st.textContent = line;
   }
@@ -349,25 +354,30 @@
     var s = S().settings;
     var cid = h('input', { type: 'text', value: s.gClientId || '', placeholder: '1234567890-abc….apps.googleusercontent.com', oninput: function () { s.gClientId = cid.value.trim(); C.save(); updateCard(); } });
     var auto = h('input', { type: 'checkbox', checked: s.gAuto !== false, onchange: function () { s.gAuto = auto.checked; C.save(); } });
-    var origin = location.protocol === 'file:' ? 'http://localhost:8080' : location.origin;
-    return h('div', { class: 'set-sec' }, h('h3', null, 'Google Calendar'),
-      h('p', { class: 'mute small', style: 'margin-top:0' }, 'Двусторонняя синхронизация с вашим Google Calendar. Нужен свой ключ доступа (Client ID) из Google Cloud — как его получить, описано ниже. Без него календарь работает как обычно.'),
+    var origin = location.protocol === 'file:' ? SITE : location.origin, app = !!window.CalNative;
+    var shared = !!APP_CID, ready = !!cidOf();
+    var howTo = h('details', null, h('summary', null, shared ? 'Свой Client ID (для разработчиков)' : 'Как получить Client ID'),
       h('label', { class: 'field' }, 'Client ID (OAuth, тип «Веб-приложение»)', cid),
-      h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px' },
+      app && !shared ? h('p', { class: 'small mute' }, 'В приложении вход через Google заработает, когда автор подключит общий ключ. Пока подключите Google на сайте ' + SITE + ': записи из приложения попадут туда через синхронизацию между устройствами.') :
+      h('ol', { class: 'small' },
+        h('li', null, 'Откройте console.cloud.google.com и создайте проект.'),
+        h('li', null, 'APIs & Services → Library → включите «Google Calendar API».'),
+        h('li', null, 'OAuth consent screen → тип External, добавьте свой Gmail в Test users.'),
+        h('li', null, 'Credentials → Create credentials → OAuth client ID → «Web application».'),
+        h('li', null, 'В «Authorized JavaScript origins» добавьте ' + origin + '.'),
+        h('li', null, 'Скопируйте Client ID в поле выше и нажмите «Войти через Google».')));
+    return h('div', { class: 'set-sec' }, h('h3', null, 'Google Calendar'),
+      h('p', { class: 'mute small', style: 'margin-top:0' }, shared ?
+        'Двусторонняя синхронизация с вашим Google Calendar: события появляются и здесь, и в Google. Войдите своим аккаунтом Google — больше ничего настраивать не нужно.' :
+        'Двусторонняя синхронизация с вашим Google Calendar. Пока для неё нужен свой ключ доступа (Client ID) из Google Cloud — как его получить, описано ниже. Без него календарь работает как обычно.'),
+      ready ? h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px' },
         h('button', { type: 'button', class: 'btn primary', onclick: connect }, 'Войти через Google'),
         h('button', { type: 'button', class: 'btn', onclick: function () { sync(); } }, 'Синхронизировать'),
-        h('button', { type: 'button', class: 'btn', onclick: disconnect }, 'Выйти')),
-      h('label', { class: 'check' }, auto, 'Синхронизировать автоматически (каждые 5 минут и после изменений)'),
+        h('button', { type: 'button', class: 'btn', onclick: disconnect }, 'Выйти')) : null,
+      ready ? h('label', { class: 'check' }, auto, 'Синхронизировать автоматически (каждые 5 минут и после изменений)') : null,
       h('div', { id: 'gStatus', class: 'small', style: 'margin-bottom:8px' }, statusLine()),
-      h('details', null, h('summary', null, 'Как получить Client ID'),
-        h('ol', { class: 'small' },
-          h('li', null, 'Откройте console.cloud.google.com и создайте проект.'),
-          h('li', null, 'APIs & Services → Library → включите «Google Calendar API».'),
-          h('li', null, 'OAuth consent screen → тип External, добавьте свой Gmail в Test users.'),
-          h('li', null, 'Credentials → Create credentials → OAuth client ID → «Web application».'),
-          h('li', null, 'В «Authorized JavaScript origins» добавьте ' + origin + '.'),
-          h('li', null, 'Скопируйте Client ID в поле выше и нажмите «Войти через Google».')),
-        h('p', { class: 'small mute' }, 'Вход работает только по адресу http://localhost:8080 (python -m http.server 8080 в папке приложения) или с вашего хостинга по https, но не из файла. Синхронизируется основной календарь. Если событие изменено в обоих местах, побеждает версия из приложения.')));
+      howTo,
+      h('p', { class: 'small mute' }, 'Синхронизируется основной календарь. Если событие изменено в обоих местах, побеждает версия из календаря.'));
   });
 
   window.CalSync = { sync: sync, doSync: doSync, parseRecurrence: parseRecurrence, toG: toG, rruleOf: rruleOf, setToken: function (t) { tok = t; }, updateCard: updateCard, instanceId: instanceId };

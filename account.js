@@ -20,6 +20,17 @@
       });
     }, function () { throw new Error('Сервер недоступен, проверьте интернет'); });
   }
+  /* Документы. Адреса полные: в Android-приложении страница открыта как https://localhost. */
+  var DOCS = 'https://prosto-skazhite-kogda.ru/', PD = 'calendar.pdConsent';
+  var docLink = function (path, text) { return h('a', { href: DOCS + path, target: '_blank', rel: 'noopener' }, text); };
+  var consented = function () { try { return !!localStorage.getItem(PD); } catch (e) { return false; } };
+  var markConsent = function () { try { localStorage.setItem(PD, new Date().toISOString()); } catch (e) { /* без отметки */ } };
+  // данные уходят на сервер только после входа по коду — согласие спрашиваем здесь, отдельным документом (152-ФЗ)
+  function consentBox(onchange) {
+    var cb = h('input', { type: 'checkbox', checked: consented(), onchange: function () { onchange(cb.checked); } });
+    return { cb: cb, el: h('label', { class: 'check pd-check' }, cb,
+      h('span', null, 'Я даю ', docLink('consent/', 'согласие на обработку персональных данных'), ' и принимаю ', docLink('terms/', 'пользовательское соглашение'), '. Как мы обращаемся с данными — в ', docLink('privacy/', 'политике'), '.')) };
+  }
   var isInvite = function (s) { return /^[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}$/.test(s); };
   var fmtCode = function (c) { return c.slice(0, 4) + '-' + c.slice(4); };
   var link = function (c) { return location.origin + location.pathname + '#invite=' + c; };
@@ -83,7 +94,11 @@
     var inp = h('input', { type: 'text', placeholder: 'например, K7M2-QX9P', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' });   // код владельца чувствителен к регистру; приглашения сервер сам переводит в заглавные
     var st = h('div', { class: 'small' + (err ? ' imp-err' : ' mute') }, err || '');
     var go = h('button', { type: 'button', class: 'btn primary' }, 'Войти');
+    var pd = consentBox(function (on) { go.disabled = !on; });
+    go.disabled = !pd.cb.checked;
     go.onclick = function () {
+      if (!pd.cb.checked) return;
+      markConsent();
       go.disabled = true; st.className = 'small mute'; st.textContent = 'Проверяю…';
       enter(inp.value).catch(function (e) { st.className = 'small imp-err'; st.textContent = e.message; }).then(function () { go.disabled = false; });
     };
@@ -91,6 +106,7 @@
     return [
       h('p', { class: 'mute small', style: 'margin-top:0' }, 'Push-уведомления, синхронизация между устройствами и распознавание расписания по скриншоту работают через сервер. Чтобы ими пользоваться, введите код приглашения, который вам прислали, или код входа, созданный на другом вашем устройстве.'),
       h('label', { class: 'field' }, 'Код приглашения или код входа', inp),
+      pd.el,
       h('div', { class: 'cs-row' }, go),
       st
     ];
@@ -220,6 +236,16 @@
   }
 
   C.extra.push(function () {
+    var when = (function () { try { return localStorage.getItem(PD); } catch (e) { return null; } })();
+    return h('div', { class: 'set-sec' }, h('h3', null, 'Документы'),
+      h('p', { class: 'mute small', style: 'margin-top:0' }, 'Записи календаря хранятся на этом устройстве. На сервер данные уходят, только если вы вошли по коду приглашения.'),
+      h('ul', { class: 'doc-links' },
+        h('li', null, docLink('privacy/', 'Политика обработки персональных данных')),
+        h('li', null, docLink('terms/', 'Пользовательское соглашение')),
+        h('li', null, docLink('consent/', 'Согласие на обработку персональных данных'))),
+      when ? h('p', { class: 'mute small' }, 'Согласие дано ' + new Date(when).toLocaleDateString('ru-RU') + '. Отозвать его и удалить данные с сервера: romainromich@yandex.ru') : null);
+  });
+  C.extra.push(function () {
     box = h('div');
     paint();
     refresh();
@@ -233,6 +259,12 @@
     history.replaceState(null, '', location.pathname + location.search);
     var code = m[1];
     var go = function () { enter(code).catch(function (e) { C.toast(e.message); }); };
+    if (!consented()) {
+      return C.choose('Согласие на обработку данных',
+        h('span', null, 'Push-уведомления, синхронизация и распознавание расписания работают через сервер. Чтобы войти по приглашению, нужно ваше ',
+          docLink('consent/', 'согласие на обработку персональных данных'), ' и ', docLink('terms/', 'пользовательское соглашение'), '.'),
+        [[false, 'Не сейчас'], [true, 'Согласен, войти', 'primary']]).then(function (ok) { if (ok === true) { markConsent(); go(); } });
+    }
     if (!C.srvToken()) return go();
     C.ask('Вы уже вошли на этом устройстве.', { title: 'Войти заново по приглашению ' + fmtCode(code.replace('-', '')) + '?', ok: 'Войти' }).then(function (ok) { if (ok) go(); });
   }

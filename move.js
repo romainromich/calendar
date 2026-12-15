@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var HOME = 'https://prosto-skazhite-kogda.ru/app/';
-  var KEYS = ['calendar.v1', 'calendar.cloud', 'calendar.cloud.base', 'calendar.srvtoken', 'calendar.gtoken', 'calendar.remindOff'];
+  var KEYS = ['calendar.v1', 'calendar.cloud', 'calendar.cloud.base', 'calendar.srvtoken', 'calendar.gtoken', 'calendar.remindOff', 'calendar.pdConsent'];
   var OUT = 'calendar.movedOut', IN = 'calendar.movedIn', LATER = 'calendar.moveLater';
   var ls; try { ls = window.localStorage; } catch (e) { return; }
   var home = new URL(HOME);

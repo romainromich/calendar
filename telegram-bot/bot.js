@@ -11,6 +11,7 @@
    fbn:<chat>:<день> — сколько вопросов человек отправил сегодня. */
 
 const APP = 'https://prosto-skazhite-kogda.ru/app/';      // календарь; в корне домена — презентация
+const DOCS = 'https://prosto-skazhite-kogda.ru/';         // privacy/, terms/, consent/
 const REPO = 'romainromich/calendar';
 const APK = 'https://github.com/' + REPO + '/releases/download/apk-latest/calendar.apk';
 const VERSION_JSON = 'https://github.com/' + REPO + '/releases/download/apk-latest/version.json';
@@ -459,7 +460,8 @@ const COMMANDS = [
   { command: 'faq', description: 'Частые вопросы' },
   { command: 'feedback', description: 'Написать автору' },
   { command: 'subscribe', description: 'Получать новости' },
-  { command: 'stop', description: 'Не получать новости' }
+  { command: 'stop', description: 'Не получать новости' },
+  { command: 'privacy', description: 'Конфиденциальность и правила' }
 ];
 const OWNER_COMMANDS = COMMANDS.concat([
   { command: 'post', description: 'Написать новость подписчикам' },
@@ -500,7 +502,7 @@ async function show(env, chat, scr, editId) {
 const subKey = (chat) => 's:' + chat;
 const isSub = async (env, chat) => !!(await env.BOT_KV.get(subKey(chat)));
 async function subscribe(env, from, chat) {
-  await env.BOT_KV.put(subKey(chat), JSON.stringify({ t: Date.now(), name: [from && from.first_name, from && from.last_name].filter(Boolean).join(' ').slice(0, 60) }));
+  await env.BOT_KV.put(subKey(chat), JSON.stringify({ t: Date.now() }));   // имя не храним: оно не нужно
 }
 async function countSubs(env) {
   let n = 0, cursor;
@@ -518,7 +520,8 @@ async function menu(env, chat) {
     text: '<b>My Calendar</b> — календарь для учёбы и жизни: пары, дедлайны, задачи и привычки в одной ленте.\n\n' +
       'Здесь инструкция по всем функциям, новости об обновлениях и связь с автором.\n' +
       'Можно просто написать, что ищете, — например, «голос», «числитель» или «напоминания».\n\n' +
-      (sub ? '🔔 Новости об обновлениях приходят сюда.' : '🔕 Новости об обновлениях выключены.'),
+      (sub ? '🔔 Новости об обновлениях приходят сюда.' : '🔕 Новости об обновлениях выключены.') +
+      '\n\n<a href="' + DOCS + 'privacy/">Конфиденциальность</a> · <a href="' + DOCS + 'terms/">Соглашение</a>',
     kb: [
       [cb('📖 Как пользоваться', 'g'), cb('📲 Установить', 'f:install')],
       [cb('🆕 Что нового', 'n'), cb('❓ Вопросы', 'q')],
@@ -616,7 +619,6 @@ async function onMessage(env, m, ctx) {
       const p = /^f_([a-z]+)$/.exec(arg), s = /^s_([a-z]+)$/.exec(arg);
       if (p && F[p[1]]) return show(env, chat, feature(env, p[1]));
       if (s) return show(env, chat, section(s[1]));
-      if (arg === 'fb') return askFeedback(env, chat);      // ссылка «Техподдержка» с сайта: ?start=fb
       if (fresh) await send(env, chat, 'Привет! Я помогу разобраться с календарём и буду присылать новости об обновлениях. Отключить новости можно в любой момент.');
       return show(env, chat, await menu(env, chat));
     }
@@ -628,6 +630,9 @@ async function onMessage(env, m, ctx) {
     if (cmd === '/subscribe') { await subscribe(env, m.from, chat); return send(env, chat, '🔔 Новости об обновлениях включены.'); }
     if (cmd === '/stop' || cmd === '/unsubscribe') { await kv.delete(subKey(chat)); return send(env, chat, '🔕 Новости выключены. Включить снова — /subscribe.'); }
     if (cmd === '/feedback') return askFeedback(env, chat);
+    if (cmd === '/privacy') return send(env, chat, '📄 <b>Документы My Calendar</b>\n\n' +
+      '<a href="' + DOCS + 'privacy/">Политика обработки персональных данных</a>\n<a href="' + DOCS + 'terms/">Пользовательское соглашение</a>\n<a href="' + DOCS + 'consent/">Согласие на обработку данных</a>\n\n' +
+      'Бот хранит только номер этого чата и отметку о подписке на новости. Удалить данные или отозвать согласие: romainromich@yandex.ru');
     if (cmd === '/id') return send(env, chat, 'Ваш id: <code>' + chat + '</code>');
     if (cmd === '/cancel') return send(env, chat, 'Отменено.', [[cb('🏠 Меню', 'm')]]);
     if (owner && cmd === '/post') return askPost(env, chat);
@@ -655,7 +660,13 @@ async function onMessage(env, m, ctx) {
 }
 
 /* ---------- вопросы автору ---------- */
+// сообщение автору — это персональные данные (имя, текст, вложения): сначала отдельное согласие (152-ФЗ), один раз
 async function askFeedback(env, chat) {
+  if (!(await env.BOT_KV.get('pd:' + chat))) {
+    return send(env, chat, '✉️ Чтобы написать автору, нужно ваше согласие: сообщение, ваше имя и имя пользователя в Telegram получит автор, чтобы ответить.\n\n' +
+      '<a href="' + DOCS + 'consent/">Текст согласия</a> · <a href="' + DOCS + 'privacy/">Политика конфиденциальности</a>',
+      [[cb('✅ Согласен', 'pdok')], [cb('Отмена', 'm')]]);
+  }
   await env.BOT_KV.put('st:' + chat, 'fb', { expirationTtl: 1800 });
   return send(env, chat, '✉️ Напишите вопрос, ошибку или идею одним сообщением — можно со скриншотом. Автор ответит здесь же.\n\nПередумали — /cancel.');
 }
@@ -792,6 +803,7 @@ async function onCallback(env, q, ctx) {
     if (q.message.text && /My Calendar|Что нового/.test(q.message.text)) await show(env, chat, /Что нового/.test(q.message.text) ? await news(env, chat) : await menu(env, chat), mid);
   }
   else if (d === 'fb') await askFeedback(env, chat);
+  else if (d === 'pdok') { await env.BOT_KV.put('pd:' + chat, String(Date.now())); await askFeedback(env, chat); }
   else if (owner && d === 'p:new') await askPost(env, chat);
   else if (owner && d === 'p:send') { await tg(env, 'editMessageReplyMarkup', { chat_id: chat, message_id: mid, reply_markup: { inline_keyboard: [] } }); await startBroadcast(env, chat, ctx); }
   else if (owner && d === 'p:cancel') { await env.BOT_KV.delete('draft'); await show(env, chat, { text: 'Новость не отправлена.', kb: [] }, mid); }

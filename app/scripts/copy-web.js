@@ -23,7 +23,8 @@ fs.rmSync(DST, { recursive: true, force: true });
 fs.mkdirSync(DST, { recursive: true });
 let n = 0;
 for (const f of fs.readdirSync(SRC, { withFileTypes: true })) {
-  if (!f.isFile() || !OK.test(f.name) || f.name === 'index.html') continue;
+  // index.html — презентация, yandex_*/google*.html — подтверждение сайта для поисковиков: в приложении не нужны
+  if (!f.isFile() || !OK.test(f.name) || f.name === 'index.html' || /^(yandex_|google)[\w.-]*\.html$/i.test(f.name)) continue;
   fs.copyFileSync(path.join(SRC, f.name), path.join(DST, f.name));
   n++;
 }
