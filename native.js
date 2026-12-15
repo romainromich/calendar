@@ -167,8 +167,11 @@
   };
 
   /* ---------- 3. голос ---------- */
+  // В WebView Android есть свой webkitSpeechRecognition, но он не получает микрофон и сразу отвечает
+  // «not-allowed». Поэтому в приложении всегда подменяем его распознаванием Android через плагин.
   var SRp = P.SpeechRecognition;
-  if (SRp && !window.SpeechRecognition && !window.webkitSpeechRecognition) {
+  N.micErr = '';
+  if (SRp) {
     var Rec = function () { this.lang = 'ru-RU'; this.interimResults = true; this.continuous = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = null; };
     Rec.prototype.start = function () {
       var self = this, last = '', ended = false, subs = [], usingPopup = false;
@@ -199,7 +202,7 @@
         });
       }
       SRp.requestPermissions().then(function (p) {
-        if (p.speechRecognition !== 'granted') return end('not-allowed');   // запрещено самому приложению
+        if (p.speechRecognition !== 'granted') { N.micErr = 'разрешение: ' + p.speechRecognition; return end('not-allowed'); }   // запрещено самому приложению
         return Promise.all([
           SRp.addListener('partialResults', function (d) { var m = d && d.matches && d.matches[0]; if (m) { last = m; emit(m, false); } }),
           SRp.addListener('listeningState', function (d) { if (d && d.status === 'stopped') setTimeout(function () { if (!usingPopup) end(); }, 150); })
@@ -215,11 +218,11 @@
           usingPopup = true;
           return popup();
         });
-      }).catch(function () { end('not-allowed'); });
+      }).catch(function (e) { N.micErr = String(e && e.message || e); end('not-allowed'); });
     };
     Rec.prototype.stop = function () { var self = this; SRp.stop().catch(function () {}).then(function () { setTimeout(function () { if (self._end) self._end(); }, 300); }); };
     Rec.prototype.abort = Rec.prototype.stop;
-    window.SpeechRecognition = Rec;
+    window.SpeechRecognition = window.webkitSpeechRecognition = Rec;
   }
   // экран приложения в настройках Android (свой плагин AppSettings в MainActivity): там включают микрофон
   N.openAppSettings = function () { return P.AppSettings ? P.AppSettings.open() : Promise.reject(new Error('нет модуля')); };
@@ -272,7 +275,7 @@
   function openOut(url) { location.href = url; }
 
   /* ---------- 7. переезд из Chrome или старой версии приложения ---------- */
-  var SITE = 'https://romainromich.github.io/calendar/', INTRO = 'calendar.appIntro';
+  var SITE = 'https://prosto-skazhite-kogda.ru/app/', INTRO = 'calendar.appIntro';
   function onlyDemo(c) {
     var real = function (a) { return (a || []).some(function (x) { return !x.demo; }); };
     return !real(c.S.events) && !real(c.S.tasks) && !real(c.S.habits);
@@ -313,6 +316,8 @@
       var d = r[1] && r[1].data;
       if (typeof d === 'string') d = JSON.parse(d);
       if (!d || !d.code || !d.url) throw new Error('нет данных о версии');
+      // скачиваем только с релизов этого репозитория — чужую ссылку из файла версии не открываем
+      if (!/^https:\/\/github\.com\/romainromich\/calendar\/releases\/download\/[\w.-]+\/[\w.-]+\.apk$/.test(String(d.url))) throw new Error('неожиданная ссылка на обновление');
       ls.setItem(UPD_AT, String(Date.now()));
       var mine = parseInt(r[0].build, 10) || 0;
       N.update = d.code > mine ? d : null;

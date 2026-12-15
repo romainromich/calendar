@@ -252,10 +252,9 @@
       h('div', { class: 'cs-row' },
         h('button', { type: 'button', class: 'btn primary', onclick: pickFile }, 'Загрузить заметки из таблицы…'),
         n ? h('button', { type: 'button', class: 'btn danger', onclick: function () {
-          if (!confirm('Удалить заметки из таблиц (' + n + ')? Можно будет отменить.')) return;
-          var snap = C.snapshot();
+          var snap = C.snapshot();                   // без вопроса: удаление отменяется кнопкой в подсказке
           S().events.filter(function (e) { return e.nimp; }).forEach(function (e) { C.dropMaster(e); });
-          C.save(); C.render(); C.offerUndo(snap, 'Заметки из таблиц удалены');
+          C.save(); C.render(); C.offerUndo(snap, 'Заметки из таблиц удалены (' + n + ')');
           C.openSettings();
         } }, 'Удалить загруженные') : null));
   });

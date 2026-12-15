@@ -241,9 +241,11 @@
       return h('div', { style: 'display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)' },
         h('div', { style: 'flex:1;min-width:0' }, h('div', null, stamp(sn.t) + ' · ' + sn.label), h('div', { class: 'mute small' }, c.events + ' соб., ' + c.tasks + ' задач, ' + c.habits + ' привычек')),
         h('button', { type: 'button', class: 'btn', onclick: function () {
-          if (!confirm('Вернуть данные к копии от ' + stamp(sn.t) + '? Текущие данные я сохраню отдельной копией.')) return;
-          var before = snapshot('перед откатом');
-          apply(sn.data, 'replace'); refreshAll(); undoToast('Данные возвращены к копии от ' + stamp(sn.t) + '.', before);
+          C.ask('Текущие данные я сохраню отдельной копией.', { title: 'Вернуть данные к копии от ' + stamp(sn.t) + '?', ok: 'Вернуть' }).then(function (ok) {
+            if (!ok) return;
+            var before = snapshot('перед откатом');
+            apply(sn.data, 'replace'); refreshAll(); undoToast('Данные возвращены к копии от ' + stamp(sn.t) + '.', before);
+          });
         } }, 'Вернуть'));
     })) : h('div', { class: 'mute small' }, 'Пока нет. Первая появится сама.'));
   }
@@ -274,9 +276,12 @@
 
   /* ---------- напоминание о копии ---------- */
   function remind() {
-    var s = S().settings, c = counts(S());
-    if (c.events + c.tasks < 5) return;
-    var last = s.lastBackup || 0, asked = s.lastRemind || 0, day = 86400000;
+    // считаем только свои записи (не демо) и ждём пару дней после первой: новичку в первые минуты не до копий
+    var s = S().settings, day = 86400000, own = function (a) { return (a || []).filter(function (x) { return !x.demo; }).length; };
+    var n = own(S().events) + own(S().tasks);
+    if (n && !s.firstReal) { s.firstReal = Date.now(); C.save(); }
+    if (n < 5 || !s.firstReal || Date.now() - s.firstReal < 3 * day) return;
+    var last = s.lastBackup || 0, asked = s.lastRemind || 0;
     if (Date.now() - Math.max(last, 0) < 21 * day || Date.now() - asked < 7 * day) return;
     s.lastRemind = Date.now(); C.save();
     var t = C.toast(last ? 'Копию в файл давно не сохраняли.' : 'Копию в файл ещё не сохраняли, а данные лежат только в браузере.', { title: 'Резервная копия', ms: 20000 });

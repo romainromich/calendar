@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<!-- календарь живёт в /app/, а его файлы (стили, скрипты, иконки) — в корне сайта рядом с презентацией -->
+<base href="../">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://*.workers.dev https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="move.js?v=109"></script>
+<script src="boot.js?v=109"></script>
+<script src="native.js?v=109"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Calendar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#08090C">
+<link rel="stylesheet" href="style.css?v=109">
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div class="sp-box"><svg class="sp-coin" viewBox="0 0 512 512"><defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c1,#86F7E6)"/><stop offset=".55" style="stop-color:var(--c2,#5EEAD4)"/><stop offset="1" style="stop-color:var(--c3,#36CBB4)"/></linearGradient></defs><circle cx="256" cy="256" r="196" fill="url(#spg)"/><g transform="translate(256 256) scale(.72) translate(-286 -261)" fill="none" stroke="#0B0E13" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><path class="sp-m" pathLength="1" d="M100 320V240A40 40 0 0 1 180 240V320M180 240A40 40 0 0 1 260 240V320"/><path class="sp-c" pathLength="1" d="M422.4 302.4A60 60 0 1 1 422.4 217.6"/><circle class="sp-halo" cx="470" cy="320" r="22" style="fill:var(--sd,#5B3FD0)" stroke="none"/><circle class="sp-dot" cx="470" cy="320" r="22" style="fill:var(--sd,#5B3FD0)" stroke="none"/></g></svg><div class="sp-info"><b class="sp-date"></b><div class="sp-lines"><span class="sp-l"></span><span class="sp-l"></span></div></div></div><b class="sp-wm">My Calendar</b></div>
+<script src="splash.js?v=109"></script>
+<div id="app" data-tab="cal">
+<div id="scrim"></div>
+
+<aside id="side">
+  <div class="sheet-head"><i class="grabber" aria-hidden="true"></i><b>Ещё</b><button type="button" id="sheetSearch" class="btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg> Поиск</button></div>
+  <div class="brand"><div class="logo" id="logo">1</div><div class="brand-name">My Calendar</div></div>
+  <button type="button" class="btn primary wide" id="newEvent" title="Новое событие (N)" aria-keyshortcuts="N">+ Новое событие</button>
+  <nav id="tabSwitch" aria-label="Разделы">
+    <button type="button" data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Календарь</span></button>
+    <button type="button" data-tab="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg><span>Задачи</span></button>
+    <button type="button" data-tab="habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 00-4 4M7 21l-3-3 3-3M4 18h12a4 4 0 004-4"/></svg><span>Привычки</span></button>
+  </nav>
+
+  <section class="mini-sec">
+    <div class="mini-head">
+      <b id="miniTitle"></b>
+      <span>
+        <button type="button" class="icon-btn sm" id="miniPrev" aria-label="Предыдущий месяц">‹</button>
+        <button type="button" class="icon-btn sm" id="miniNext" aria-label="Следующий месяц">›</button>
+      </span>
+    </div>
+    <div id="mini"></div>
+  </section>
+
+  <section class="cats-sec">
+    <div class="sec-title"><b>Календари</b><span class="mute">фильтр</span></div>
+    <div id="cats"></div>
+  </section>
+
+  <div class="grow"></div>
+
+  <section class="card" id="gcard">
+    <div class="g-row"><b>Google Calendar</b></div>
+    <div class="mute small">Синхронизация не подключена.</div>
+  </section>
+  <button type="button" class="btn wide" id="themeToggle"><span class="tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg></span><b>Тема</b><small id="themeName"></small></button>
+  <button type="button" class="btn wide" id="openReview"><span class="tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><b>Итоги недели</b><small>сводка и планы</small></button>
+  <button type="button" class="btn wide" id="openSettings"><span class="tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><b>Настройки</b><small>вид, уведомления, данные</small></button>
+</aside>
+
+<main id="center">
+  <header id="topbar">
+    <button type="button" class="icon-btn" id="menuBtn" aria-label="Меню">☰</button>
+    <div class="nav">
+      <button type="button" class="icon-btn" id="prev" aria-label="Назад" title="Назад (←)">‹</button>
+      <button type="button" class="btn" id="today" title="Сегодня (T)" aria-keyshortcuts="T">Сегодня</button>
+      <button type="button" class="icon-btn" id="next" aria-label="Вперёд" title="Вперёд (→)">›</button>
+    </div>
+    <h1 id="title"></h1>
+    <span class="mute small" id="weekNo"></span>
+    <div class="grow"></div>
+    <button type="button" class="icon-btn" id="searchBtn" aria-label="Поиск по событиям" title="Поиск (/)" aria-keyshortcuts="/">⌕</button>
+    <div class="seg" role="group" aria-label="Вид" id="seg"></div>
+    <div class="quick">
+      <label for="quick" class="sr">Быстрый ввод события</label>
+      <input id="quick" type="text" autocomplete="off" enterkeyhint="done" placeholder="Добавить: завтра 15:00" title="Быстрый ввод события (Ctrl K)">
+      <kbd>Ctrl K</kbd>
+      <div id="quickPop" hidden></div>
+    </div>
+  </header>
+  <div id="demoBar" class="demo-bar" role="region" aria-label="Демонстрационное расписание" hidden></div>
+  <div id="view"></div>
+</main>
+
+<aside id="right">
+  <section id="secDeadlines">
+    <div class="sec-title"><h2>Ближайшие дедлайны</h2><span class="mute small">45 дней</span></div>
+    <div id="deadlines"></div>
+  </section>
+
+  <section id="secTasks">
+    <div class="sec-title"><h2>Задачи</h2><span class="mute small" id="taskCount"></span></div>
+    <form id="taskForm" class="add-row">
+      <label for="taskIn" class="sr">Новая задача</label>
+      <input id="taskIn" type="text" placeholder="Новая задача" autocomplete="off">
+      <label for="taskDue" class="sr">Срок</label>
+      <input id="taskDue" type="date">
+      <label for="taskDur" class="sr">Длительность: сколько времени займёт</label>
+      <select id="taskDur"></select>
+      <button class="btn" type="submit" aria-label="Добавить задачу">+</button>
+    </form>
+    <div id="tasks"></div>
+  </section>
+
+  <section id="secHabits">
+    <div class="sec-title"><h2>Привычки</h2><span class="mute small">сегодня</span></div>
+    <form id="habitForm" class="add-row">
+      <label for="habitIn" class="sr">Новая привычка</label>
+      <input id="habitIn" type="text" placeholder="Новая привычка" autocomplete="off">
+      <label for="habitAt" class="sr">Во сколько (необязательно)</label>
+      <span class="at-wrap empty" data-ph="во сколько?"><input id="habitAt" type="time" title="Во сколько: время в линии дня (необязательно)"></span>
+      <button class="btn" type="submit" aria-label="Добавить привычку">+</button>
+    </form>
+    <div id="habits"></div>
+  </section>
+
+  <section id="secLoad">
+    <div class="sec-title"><h2>Нагрузка недели</h2></div>
+    <div id="load"></div>
+  </section>
+</aside>
+
+<nav id="bottomNav" aria-label="Разделы">
+  <button type="button" data-tab="cal" data-view="day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>День</span></button>
+  <button type="button" data-tab="cal" data-view="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18M6 5v5M10 5v5M14 5v5M18 5v5M4 10v9h16v-9"/></svg><span>Неделя</span></button>
+  <button type="button" data-tab="cal" data-view="month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16M4 14h16M9 4v16M15 4v16"/></svg><span>Месяц</span></button>
+  <button type="button" data-tab="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg><span>Задачи</span></button>
+  <button type="button" data-tab="habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 00-4 4M7 21l-3-3 3-3M4 18h12a4 4 0 004-4"/></svg><span>Привычки</span></button>
+</nav>
+<button type="button" id="fab" aria-label="Новое событие"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<dialog id="evDialog">
+  <form id="evForm" method="dialog">
+    <div class="dlg-head">
+      <h2 id="evHeading" tabindex="-1" autofocus>Событие</h2>
+      <button type="button" id="evBack" aria-label="Закрыть без сохранения"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="evRo" class="note" hidden>Это событие повторяется по правилу, которое календарь пока не умеет редактировать. Оно загружено из Google только для просмотра; изменить его можно в самом Google Calendar.</div>
+    <label class="field">Название<input id="evTitle" type="text" required autocomplete="off"></label>
+    <div class="typeseg" id="evType" role="radiogroup" aria-label="Тип события">
+      <button type="button" role="radio" data-v="0">Событие</button>
+      <button type="button" role="radio" data-v="1">Занятие</button>
+    </div>
+    <div class="row3" id="evLessonRow" hidden>
+      <label class="field">Вид<select id="evKind"></select></label>
+      <label class="field">Аудитория<input id="evRoom" type="text" autocomplete="off" placeholder="3204"></label>
+      <label class="field">Преподаватель<input id="evTeacher" type="text" autocomplete="off" list="evTeacherList" placeholder="Иванова А. П."><datalist id="evTeacherList"></datalist></label>
+    </div>
+    <div class="checks">
+      <label class="check"><input id="evAllDay" type="checkbox"> Весь день</label>
+      <label class="check" title="Контрольная, коллоквиум, экзамен: показывается в «Ближайших дедлайнах» с флажком ⚑, к нему можно поставить подготовку"><input id="evKey" type="checkbox"> ⚑ Нужна подготовка</label>
+    </div>
+    <div class="row3">
+      <label class="field">Дата<input id="evDate" type="date" required></label>
+      <label class="field" id="evStartWrap">Начало<input id="evStart" type="time" required></label>
+      <label class="field" id="evEndWrap">Конец<input id="evEnd" type="time" required></label>
+    </div>
+    <div id="evTimeHint" class="ev-hint" aria-live="polite" hidden></div>
+    <div class="row2">
+      <label class="field">Календарь<select id="evCat"></select></label>
+      <label class="field">Повтор<select id="evRep"></select></label>
+    </div>
+    <label class="field" id="evUntilWrap">Повторять до (необязательно)<input id="evUntil" type="date"></label>
+    <div id="evDays" class="daysrow" hidden></div>
+    <details id="evMore" class="ev-more">
+      <summary><span>Ещё</span><small id="evMoreHint">напоминание, место, заметка, Obsidian</small></summary>
+      <div class="ev-more-body">
+        <label class="field">Напоминание<select id="evRem"></select></label>
+        <div class="row2">
+          <label class="field" id="evPlaceWrap">Место<input id="evPlace" type="text" autocomplete="off" placeholder="Корпус, адрес"></label>
+          <label class="field">Дорога<select id="evTravel"></select></label>
+        </div>
+        <label class="field">Доп. информация / заметка<textarea id="evNotes" rows="2" placeholder="Что важно знать к этому событию"></textarea></label>
+        <label class="field" id="evObsWrap">Заметка в Obsidian (путь внутри хранилища)
+          <span class="inline">
+            <input id="evObs" type="text" placeholder="МИЭТ/Сессия/Матан">
+            <button type="button" class="btn" id="evObsOpen">Открыть</button>
+            <button type="button" class="btn" id="evObsNew">Создать</button>
+          </span>
+          <button type="button" class="linkbtn" id="evObsSync" hidden title="Допишет в конец заметки дату, время и место из события">Дописать актуальные данные в заметку</button>
+        </label>
+      </div>
+    </details>
+    <div class="dlg-actions">
+      <button type="button" class="btn danger" id="evDelete">Удалить</button>
+      <button type="button" class="btn" id="evPrep" style="display:none">Подготовка</button>
+      <span class="grow"></span>
+      <button type="button" class="btn" id="evCancel">Отмена</button>
+      <button type="submit" class="btn primary" id="evSave">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="scopeDialog">
+  <h2 id="scopeHeading">Повторяющееся событие</h2>
+  <div id="scopeList" class="scope-list"></div>
+  <div class="dlg-actions"><span class="grow"></span><button type="button" class="btn" id="scopeCancel">Отмена</button></div>
+</dialog>
+
+<dialog id="searchDialog">
+  <label for="srIn" class="sr">Поиск по событиям и задачам</label>
+  <input id="srIn" type="search" placeholder="События, задачи, аудитории, преподаватели" autocomplete="off" class="search-in">
+  <div id="srList" class="sr-list"></div>
+  <div class="dlg-actions"><span class="mute small">Esc — закрыть</span><span class="grow"></span><button type="button" class="btn" id="srClose">Закрыть</button></div>
+</dialog>
+
+<dialog id="setDialog" class="wide-dlg">
+  <div id="setBody"></div>
+</dialog>
+
+
+<script src="parse.js?v=109"></script>
+<script src="app.js?v=109"></script>
+<script src="bg.js?v=109"></script>
+<script src="select.js?v=109"></script>
+<script src="time.js?v=109"></script>
+<script src="date.js?v=109"></script>
+<script src="account.js?v=109"></script>
+<script src="notify.js?v=109"></script>
+<script src="sync.js?v=109"></script>
+<script src="push.js?v=109"></script>
+<script src="backup.js?v=109"></script>
+<script src="cloudsync.js?v=109"></script>
+<script src="prep.js?v=109"></script>
+<script src="voice.js?v=109"></script>
+<script src="review.js?v=109"></script>
+<script src="offline.js?v=109"></script>
+<script src="focus.js?v=109"></script>
+<script src="schedimport.js?v=109"></script>
+<script src="daynotes.js?v=109"></script>
+</body>
+</html>

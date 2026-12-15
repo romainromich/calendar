@@ -56,7 +56,10 @@
     if (window.CalCloud && window.CalCloud._on && window.CalCloud._on()) window.CalCloud.run();
   }
   function logout() {
-    if (!confirm('Выйти? Push-уведомления, синхронизация и распознавание расписания перестанут работать на этом устройстве, пока вы снова не войдёте. Данные календаря останутся.')) return;
+    C.ask('Push-уведомления, синхронизация и распознавание расписания перестанут работать на этом устройстве, пока вы снова не войдёте. Данные календаря останутся.', { title: 'Выйти с сервера?', ok: 'Выйти', danger: true })
+      .then(function (ok) { if (ok) doLogout(); });
+  }
+  function doLogout() {
     // токен удаляется и на сервере; если сервер недоступен — всё равно выходим на устройстве
     var done = function () {
       C.srvToken('');
@@ -136,7 +139,7 @@
           navigator.share ? h('button', { type: 'button', class: 'btn', onclick: function () { navigator.share({ text: 'Вход в My Calendar: ' + url }).catch(function () { /* отменили */ }); } }, 'Отправить…') : null),
         h('p', { class: 'mute small' }, 'Код одноразовый. Синхронизацию данных между устройствами включите отдельно: Настройки → Синхронизация устройств.')));
       tick(); timer = setInterval(tick, 1000);
-    }, function (e) { out.replaceChildren(h('p', { class: 'small imp-err' }, e.message + (e.status === 404 ? ' (обновите код воркера)' : ''))); });
+    }, function (e) { out.replaceChildren(h('p', { class: 'small imp-err' }, (e.status === 404 ? 'Сервер пока не умеет это делать: нужна его новая версия.' : e.message))); });
   }
 
   /* ---------- владелец: приглашения и тестировщики ---------- */
@@ -169,8 +172,10 @@
       h('h4', { style: 'margin:14px 0 6px' }, 'Ваши другие устройства'),
       h('p', { class: 'mute small', style: 'margin-top:0' }, 'Устройства, где вы вошли кодом «Войти на другом устройстве». Если какое-то потеряно — отключите все и войдите заново там, где нужно. Вход кодом владельца это не затрагивает.'),
       h('div', { class: 'cs-row' }, h('button', { type: 'button', class: 'btn danger', onclick: function () {
-        if (!confirm('Отключить все ваши устройства, вошедшие по коду входа?')) return;
-        post('/admin/owner-logout').then(function (j) { C.toast('Отключено устройств: ' + (j.n || 0)); }, function (e) { C.toast(e.message + (e.status === 404 ? ' (обновите код воркера)' : '')); });
+        C.ask('Вход кодом владельца это не затронет.', { title: 'Отключить все ваши устройства, вошедшие по коду входа?', ok: 'Отключить', danger: true }).then(function (ok) {
+          if (!ok) return;
+          post('/admin/owner-logout').then(function (j) { C.toast('Отключено устройств: ' + (j.n || 0)); }, function (e) { C.toast(e.status === 404 ? 'Сервер пока не умеет это делать: нужна новая версия сервера.' : e.message); });
+        });
       } }, 'Отключить мои другие устройства')));
     loadUsers(list);
     return wrap;
@@ -193,8 +198,10 @@
           h('b', null, u.name),
           h('span', { class: 'mute small' }, 'с ' + dt(u.t) + ' · картинок сегодня: ' + u.ai + ' из ' + j.limit + ' · вошёл на устройствах: ' + (u.logins || 1) + ' · с push: ' + u.devices),
           h('button', { type: 'button', class: 'btn danger', onclick: function () {
-            if (!confirm('Отключить «' + u.name + '» от сервера? У этого человека перестанут работать push, синхронизация и распознавание. Его данные на устройстве останутся.')) return;
-            post('/admin/revoke', { uid: u.uid }).then(function () { C.toast('Отключено'); loadUsers(list); }, function (e) { C.toast(e.message); });
+            C.ask('У этого человека перестанут работать push, синхронизация и распознавание. Его данные на устройстве останутся.', { title: 'Отключить «' + u.name + '» от сервера?', ok: 'Отключить', danger: true }).then(function (ok) {
+              if (!ok) return;
+              post('/admin/revoke', { uid: u.uid }).then(function () { C.toast('Отключено'); loadUsers(list); }, function (e) { C.toast(e.message); });
+            });
           } }, 'Отключить')));
       });
       if (!j.users.length) rows.push(h('p', { class: 'mute small' }, 'Пока никого: создайте приглашение выше.'));
@@ -209,7 +216,7 @@
         });
       }
       list.replaceChildren.apply(list, rows);
-    }, function (e) { list.replaceChildren(h('p', { class: 'small imp-err' }, 'Список не загрузился: ' + e.message + (e.status === 404 ? ' (обновите код воркера)' : ''))); });
+    }, function (e) { list.replaceChildren(h('p', { class: 'small imp-err' }, 'Список не загрузился: ' + (e.status === 404 ? 'Сервер пока не умеет это делать: нужна его новая версия.' : e.message))); });
   }
 
   C.extra.push(function () {
@@ -225,8 +232,9 @@
     if (!m) return;
     history.replaceState(null, '', location.pathname + location.search);
     var code = m[1];
-    if (C.srvToken() && !confirm('Вы уже вошли на этом устройстве. Войти заново по приглашению ' + fmtCode(code.replace('-', '')) + '?')) return;
-    enter(code).catch(function (e) { C.toast(e.message); });
+    var go = function () { enter(code).catch(function (e) { C.toast(e.message); }); };
+    if (!C.srvToken()) return go();
+    C.ask('Вы уже вошли на этом устройстве.', { title: 'Войти заново по приглашению ' + fmtCode(code.replace('-', '')) + '?', ok: 'Войти' }).then(function (ok) { if (ok) go(); });
   }
   window.addEventListener('hashchange', fromLink);
   setTimeout(fromLink, 600);

@@ -13,7 +13,9 @@ const SRC = process.env.CALENDAR_SITE ||
 const DST = path.resolve(__dirname, '..', 'www');
 const OK = /\.(html|css|js|png|svg|webmanifest|json|ico)$/i;
 
-if (!fs.existsSync(path.join(SRC, 'index.html'))) {
+// в корне сайта index.html — презентация; страница календаря лежит в app/index.html
+const PAGE = path.join(SRC, 'app', 'index.html');
+if (!fs.existsSync(PAGE)) {
   console.error('Не найден сайт: ' + SRC);
   process.exit(1);
 }
@@ -21,8 +23,11 @@ fs.rmSync(DST, { recursive: true, force: true });
 fs.mkdirSync(DST, { recursive: true });
 let n = 0;
 for (const f of fs.readdirSync(SRC, { withFileTypes: true })) {
-  if (!f.isFile() || !OK.test(f.name)) continue;
+  if (!f.isFile() || !OK.test(f.name) || f.name === 'index.html') continue;
   fs.copyFileSync(path.join(SRC, f.name), path.join(DST, f.name));
   n++;
 }
+// <base href="../"> внутри приложения безвреден: выше корня адрес не поднимается
+fs.copyFileSync(PAGE, path.join(DST, 'index.html'));
+n++;
 console.log('Скопировано файлов: ' + n + ' → ' + DST);

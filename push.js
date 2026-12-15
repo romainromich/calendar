@@ -98,7 +98,7 @@
     }).then(function (reg) {
       reg0 = reg; step = 'ключ сервера (' + base() + '/vapid)';
       return fetch(base() + '/vapid');
-    }).then(function (r) { if (!r.ok) throw new Error('сервер ответил HTTP ' + r.status); return r.json(); }).then(function (j) {
+    }).then(function (r) { if (!r.ok) throw new Error('сервер уведомлений не ответил (ошибка ' + r.status + '), попробуйте позже'); return r.json(); }).then(function (j) {
       step = 'подписка Chrome на push-сервис Google';
       return reg0.pushManager.getSubscription().then(function (old) { return old ? old.unsubscribe() : null; }).then(function () {
         return reg0.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toBytes(j.key) });
@@ -145,14 +145,16 @@
     test.onclick = function () {
       if (!isOn()) { setStatus('Сначала включите push.'); return; }
       setStatus('Отправляю проверочное уведомление…');
-      post('/test', { id: myId() }).then(function (r) { setStatus(r.ok ? 'Отправлено, уведомление должно прийти через несколько секунд.' : 'Сервер уведомлений ответил ошибкой: ' + r.status); })
+      post('/test', { id: myId() }).then(function (r) { setStatus(r.ok ? 'Отправлено, уведомление должно прийти через несколько секунд.' : 'Проверка не прошла (ошибка ' + r.status + '). Выключите и снова включите push.'); })
         .catch(function (e) { setStatus('Не удалось: ' + e.message); });
     };
     return h('div', { class: 'set-sec' }, h('h3', null, 'Push-уведомления (при закрытом приложении)'),
-      h('p', { class: 'mute small', style: 'margin-top:0' }, 'Напоминания придут на это устройство, даже когда календарь закрыт. Включайте отдельно на телефоне и на компьютере. Нужен адрес https (не файл).'),
+      h('p', { class: 'mute small', style: 'margin-top:0' }, 'Напоминания придут на это устройство, даже когда календарь закрыт. Включайте отдельно на телефоне и на компьютере.'),
       h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, onoff, test),
       statusEl,
-      h('label', { class: 'field' }, 'Адрес сервера уведомлений', url));
+      // адрес своего сервера нужен только тем, кто поднял его сам
+      h('details', { class: 'dev-more' }, h('summary', null, 'Для разработчика'),
+        h('label', { class: 'field' }, 'Адрес сервера уведомлений', url)));
   });
 
   window.CalPush = { enable: enable, disable: disable, sync: sync, buildItems: buildItems };

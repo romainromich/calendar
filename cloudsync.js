@@ -50,7 +50,7 @@
   /* ---------- сеть ---------- */
   function get(id) {
     return fetch(base() + '/data?id=' + id, { cache: 'no-store' }).then(function (r) {
-      if (!r.ok) throw new Error('Сервер ответил ' + r.status);
+      if (!r.ok) throw new Error('сервер синхронизации не ответил (ошибка ' + r.status + '), попробуйте позже');
       return r.json();
     });
   }
@@ -177,8 +177,10 @@
       });
   }
   function disable() {
-    if (!confirm('Отключить синхронизацию на этом устройстве? Данные останутся и здесь, и в облаке.')) return;
-    cfg = {}; write(LS_KEY, null); write(LS_BASE, null); rebuild();
+    C.ask('Данные останутся и здесь, и в облаке.', { title: 'Отключить синхронизацию на этом устройстве?', ok: 'Отключить', danger: true }).then(function (ok) {
+      if (!ok) return;
+      cfg = {}; write(LS_KEY, null); write(LS_BASE, null); rebuild();
+    });
   }
 
   /* ---------- интерфейс в настройках ---------- */

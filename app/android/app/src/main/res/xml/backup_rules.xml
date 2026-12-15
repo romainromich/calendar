@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Резервная копия Android (до Android 12): только копия календаря из нативного хранилища.
+     Хранилище WebView с ключами входа (сервер, Google, синхронизация) не копируется —
+     на новом телефоне календарь восстановится, а войти нужно заново. -->
+<full-backup-content>
+    <include domain="sharedpref" path="CapacitorStorage.xml" />
+</full-backup-content>

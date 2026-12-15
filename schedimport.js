@@ -124,6 +124,7 @@
       img.src = url;
     });
   }
+  var NO_AI = 'Распознавание скриншотов сейчас недоступно. Загрузите таблицу Excel, CSV или файл .ics — они разбираются без сервера.';
   function recognize(img, onStep) {
     return Promise.resolve().then(function () {
       var i = 0, lastErr = null;
@@ -136,13 +137,13 @@
           .then(function (j) {
             if (j._status === 401) throw Object.assign(new Error(C.srvToken() ? 'Код доступа больше не действует: войдите заново (Настройки → Доступ к серверу)' : 'Чтобы распознавать скриншоты, войдите по коду приглашения: Настройки → Доступ к серверу'), { fatal: true });
             if (j.error === 'limit' || j.error === 'quota') throw Object.assign(new Error(j.message), { fatal: true });
-            if (j._status === 404) throw Object.assign(new Error('На сервере старая версия: обновите код воркера'), { fatal: true });
-            if (j.error === 'no-ai') throw Object.assign(new Error('К серверу не подключён Workers AI'), { fatal: true });
-            if (j._status !== 200) { lastErr = new Error(j.message || j.error || 'Сервер ответил ' + j._status); return next(); }
+            // технические подробности — в консоль, человеку — что делать дальше
+            if (j._status === 404 || j.error === 'no-ai') { console.warn('ai/schedule', j._status, j.error); throw Object.assign(new Error(NO_AI), { fatal: true }); }
+            if (j._status !== 200) { console.warn('ai/schedule', j._status, j.error, j.message); lastErr = new Error(j.message || 'Сервер не смог распознать картинку. Попробуйте ещё раз чуть позже.'); return next(); }
             var list = parseAnswer(j.text);
             if (!list.length) { lastErr = new Error('Нейросеть не нашла занятий на картинке'); return next(); }
             return list;
-          }, function (e) { if (e.fatal) throw e; lastErr = /fetch/i.test(e.message) ? new Error('Сервер недоступен') : e; return next(); });
+          }, function (e) { if (e.fatal) throw e; lastErr = /fetch/i.test(e.message) ? new Error('Нет связи с сервером распознавания. Проверьте интернет или загрузите Excel, CSV или .ics.') : e; return next(); });
       }
       return next();
     });
@@ -532,25 +533,29 @@
       if (imgs.length > 1 || (imgs.length === 1 && fs.length === 1)) loadImages(imgs, status); else load(fs[0], status);
     });
     var pick = function (accept, multi) { return function () { file.accept = accept; file.multiple = !!multi; file.click(); }; };
+    var hasCode = !!C.srvToken();
     dlg.replaceChildren(
       head('Импорт расписания', 'Выберите, откуда взять пары. Перед добавлением всё можно проверить и поправить.'),
       h('div', { class: 'imp-src' },
-        h('button', { type: 'button', class: 'imp-card', onclick: pick('image/*', true) }, h('b', null, 'Скриншоты или фото'),
-          h('span', { class: 'mute small' }, 'Один или несколько: куски длинной таблицы склеятся сами, отдельные дни объединятся. Распознаёт нейросеть, до полутора минут на картинку.')),
+        h('button', { type: 'button', class: 'imp-card rec', onclick: hasCode ? pick('image/*', true) : function () { stepNeedCode(pick, file, status); } },
+          h('b', null, 'Скриншоты или фото', h('em', { class: 'imp-badge' }, hasCode ? 'проще всего' : 'нужен код')),
+          h('span', { class: 'mute small' }, hasCode
+            ? 'Один или несколько: куски длинной таблицы склеятся сами, отдельные дни объединятся. Распознаёт нейросеть, до полутора минут на картинку.'
+            : 'Распознаёт нейросеть на сервере автора, поэтому нужен код приглашения. Без кода подойдут таблица или файл календаря.')),
         h('button', { type: 'button', class: 'imp-card', onclick: pick('.xlsx,.csv,text/csv') }, h('b', null, 'Таблица Excel или CSV'),
           h('span', { class: 'mute small' }, 'Строка — одно занятие: день, время, предмет, аудитория… Разбирается сразу, без интернета.')),
         h('button', { type: 'button', class: 'imp-card', onclick: pick('.ics,text/calendar') }, h('b', null, 'Файл календаря .ics'),
           h('span', { class: 'mute small' }, 'Выгрузка из приложения расписания или из другого календаря.')),
         window.CalNotes ? h('button', { type: 'button', class: 'imp-card', onclick: function () { close(); window.CalNotes.pickFile(); } }, h('b', null, 'Заметки по дням из таблицы'),
           h('span', { class: 'mute small' }, 'Таблица-календарь: строка с числами, под ней дела на день. Каждая клетка станет плашкой на свой день, без времени.')) : null),
-      h('div', { class: 'imp-tpl' },
-        h('b', null, 'Не распознаётся? Сделайте файл по шаблону'),
+      h('details', { class: 'imp-tpl', open: !hasCode || !!err || undefined },
+        h('summary', null, h('b', null, 'Не распознаётся или нет кода? Сделайте файл по шаблону')),
         h('ol', { class: 'mute small' },
           h('li', null, 'Нажмите «Скопировать запрос для нейросети».'),
           h('li', null, 'Вставьте его в ChatGPT, Claude или другую нейросеть и приложите своё расписание или план: текст, фото, файл.'),
           h('li', null, 'Загрузите файл, который она вернёт, кнопкой «Таблица Excel или CSV» выше, или скопируйте ответ и нажмите «Вставить ответ нейросети».')),
         h('div', { class: 'imp-tpl-act' },
-          h('button', { type: 'button', class: 'btn primary', onclick: function (e) {
+          h('button', { type: 'button', class: 'btn', onclick: function (e) {
             var b = e.currentTarget, txt = aiPrompt();
             copyText(txt).then(function () { b.textContent = 'Запрос скопирован ✓'; setTimeout(function () { b.textContent = 'Скопировать запрос для нейросети'; }, 2500); },
               function () { status.replaceChildren(h('textarea', { rows: 8, class: 'imp-paste', readonly: true }, txt)); });
@@ -559,6 +564,23 @@
           h('button', { type: 'button', class: 'btn', onclick: function () { saveText('шаблон-календаря.csv', tplCsv()).catch(function () {}); } }, 'Скачать шаблон'))),
       file, status,
       h('div', { class: 'dlg-actions' }, h('button', { type: 'button', class: 'btn', onclick: close }, 'Закрыть')));
+  }
+  // скриншоты без кода приглашения: объясняем до выбора файлов и предлагаем пути без сервера
+  function stepNeedCode(pick, file, status) {
+    dlg.replaceChildren(
+      head('Для скриншотов нужен код приглашения', 'Картинки распознаёт нейросеть на сервере автора, а он открыт только по коду. Попросите код у автора — или загрузите расписание без сервера.'),
+      h('div', { class: 'imp-src' },
+        h('button', { type: 'button', class: 'imp-card', onclick: pick('.xlsx,.csv,text/csv') }, h('b', null, 'Таблица Excel или CSV'),
+          h('span', { class: 'mute small' }, 'Строка — одно занятие. Разбирается сразу, без интернета.')),
+        h('button', { type: 'button', class: 'imp-card', onclick: pick('.ics,text/calendar') }, h('b', null, 'Файл календаря .ics'),
+          h('span', { class: 'mute small' }, 'Выгрузка из приложения расписания или другого календаря.')),
+        h('button', { type: 'button', class: 'imp-card', onclick: function () { stepSource(); setTimeout(function () { var d = dlg.querySelector('.imp-tpl'); if (d) { d.open = true; d.scrollIntoView({ block: 'nearest' }); } }, 0); } },
+          h('b', null, 'Сделать таблицу нейросетью'), h('span', { class: 'mute small' }, 'Скопируйте запрос, приложите в ChatGPT или Claude своё расписание и загрузите ответ.'))),
+      file, status,
+      h('div', { class: 'dlg-actions' },
+        h('button', { type: 'button', class: 'btn', onclick: function () { stepSource(); } }, 'Назад'),
+        h('span', { class: 'grow' }),
+        h('button', { type: 'button', class: 'btn primary', onclick: function () { close(); C.openSettings('Доступ к серверу'); } }, 'У меня есть код')));
   }
   function load(f, status) {
     var name = f.name.toLowerCase(), t0 = Date.now(), timer = null;
@@ -775,10 +797,9 @@
       h('div', { class: 'cs-row' },
         h('button', { type: 'button', class: 'btn primary', onclick: function () { open(); } }, 'Импортировать расписание…'),
         n ? h('button', { type: 'button', class: 'btn danger', onclick: function () {
-          if (!confirm('Удалить все импортированные занятия (' + n + ')? Можно будет отменить.')) return;
-          var snap = C.snapshot();
+          var snap = C.snapshot();                   // без вопроса: удаление отменяется кнопкой в подсказке
           S().events.filter(function (e) { return e.imp; }).forEach(function (e) { C.dropMaster(e); });
-          C.save(); C.render(); C.offerUndo(snap, 'Импортированные занятия удалены');
+          C.save(); C.render(); C.offerUndo(snap, 'Импортированные занятия удалены (' + n + ')');
           C.openSettings();
         } }, 'Удалить импортированное') : null));
   });

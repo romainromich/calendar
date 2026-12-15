@@ -17,7 +17,7 @@ h1,h2{margin:0}
 h1{font-size:1.3em;white-space:nowrap}
 h2{font-size:1.08em}
 .mute{color:var(--mute)}
-.small{font-size:.92em}
+.small{font-size:max(12px,.92em)}
 .grow{flex:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -144,7 +144,7 @@ input,select,textarea{border:1px solid var(--line);border-radius:8px;background:
 .item .t.done{text-decoration:line-through;color:var(--mute)}
 .item .x{border:0;background:transparent;color:var(--mute);padding:0 4px;opacity:0}
 .item:hover .x,.item:focus-within .x{opacity:1}
-.habit{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+.habit{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:12px;margin-bottom:6px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .habit.on{background:var(--accentSoft)}
 .habit .t{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty{color:var(--mute);padding:6px 4px}
@@ -152,7 +152,7 @@ input,select,textarea{border:1px solid var(--line);border-radius:8px;background:
 .bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
 .bars i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--accent);opacity:.55}
 .bars i.cur{opacity:1}
-.bars span{font-size:.8em;color:var(--mute)}
+.bars span{font-size:max(11px,.8em);color:var(--mute)}
 
 /* диалоги */
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(520px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -267,8 +267,8 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
   #right{position:static;height:auto;display:flex;flex-direction:column;border:0;min-height:60vh}
   #app[data-tab=cal] #right{display:none}
   #app[data-tab=tasks] #center,#app[data-tab=habits] #center{display:none}
-  #app[data-tab=tasks] #secHabits,#app[data-tab=tasks] #secLoad{display:none}
-  #app[data-tab=habits] #secTasks,#app[data-tab=habits] #secDeadlines{display:none}
+  #app[data-tab=tasks] #secHabits{display:none}
+  #app[data-tab=habits] #secTasks,#app[data-tab=habits] #secDeadlines,#app[data-tab=habits] #secLoad{display:none}
   #topbar{gap:8px;padding:8px 10px}
   #topbar h1{font-size:1.05em}
   #weekNo{display:none}
@@ -292,7 +292,7 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
   .dh .top{flex-direction:column;align-items:center;gap:0;font-size:.85em}
   .dh .num{font-size:1.25em}
   .dh .load{display:none}
-  .ev{padding:2px 3px;border-radius:5px;font-size:.72em;line-height:1.15}
+  .ev{padding:2px 3px;border-radius:5px;font-size:11px;line-height:1.15}
   .ev b{white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:manual;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
   .ev span{display:none}
   dialog,dialog.wide-dlg{width:96vw;padding:14px;max-height:92vh;overflow:auto}
@@ -536,7 +536,20 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
   #right>section{flex:1 1 260px;min-width:0}
   /* неделя целиком влезает в колонку: на ПК лишнее обрезается (overflow-x:clip), и вс пропадало */
   .wk-in{min-width:0}
+  /* Задачи и Привычки не прячутся под календарём: переключатель в боковой панели, как нижнее меню на телефоне */
+  #side>#tabSwitch{display:grid}
+  #app[data-tab=tasks] #center,#app[data-tab=habits] #center{display:none}
+  #app[data-tab=tasks] #right,#app[data-tab=habits] #right{grid-column:2;grid-row:1;flex-direction:column;flex-wrap:nowrap}
+  #app[data-tab=tasks] #right>section,#app[data-tab=habits] #right>section{flex:none;width:100%}
+  #app[data-tab=tasks] #secHabits{display:none}
+  #app[data-tab=habits] #secTasks,#app[data-tab=habits] #secDeadlines,#app[data-tab=habits] #secLoad{display:none}
 }
+#tabSwitch{display:none;grid-template-columns:1fr;gap:2px;padding:3px;border:1px solid var(--line);border-radius:19px;background:color-mix(in srgb,var(--panel) 70%,transparent)}
+#tabSwitch button{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border:0;border-radius:16px;background:transparent;color:var(--mute);font-size:13px;font-weight:600;min-width:0;text-align:left}
+#tabSwitch button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabSwitch svg{width:18px;height:18px}
+#tabSwitch button:hover{color:var(--ink)}
+#tabSwitch button[aria-current=page]{background:var(--accent);color:var(--onaccent);font-weight:700}
 @media(min-width:761px) and (max-width:900px){
   .wk .ev{padding:4px 5px}
   .wk .ev b{letter-spacing:-.03em}
@@ -636,7 +649,7 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 .tl-hab.late .ck{border-color:var(--accent)}
 .tl-row.hab .dot{width:10px;height:10px;opacity:.6}
 
-#habitForm input[type=time]{flex:0 0 96px;min-width:0}
+#habitForm .at-wrap{flex:0 0 110px;min-width:0}
 
 /* итоги недели */
 #reviewDialog .dlg-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
@@ -743,10 +756,11 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 .hb-bot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .hweek{display:flex;gap:3px}
 .hweek .hd{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;padding:0;width:20px;cursor:pointer;color:var(--mute)}
-.hweek .hd i{display:block;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line)}
-.hweek .hd.on i{background:var(--accent);border-color:var(--accent)}
+.hweek .hd i{display:block;width:16px;height:16px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--mute) 70%,transparent)}   /* контур ≥3:1 к фону: пустой день видно */
+.hweek .hd.on i{background:var(--accent);border-color:var(--accent);position:relative}
+.hweek .hd.on i::after{content:"";position:absolute;left:4.5px;top:2px;width:4px;height:7px;border:solid var(--onaccent,#0b0d10);border-width:0 2px 2px 0;transform:rotate(45deg)}   /* галочка: отмечено не только цветом */
 .hweek .hd.td i{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
-.hweek .hd span{font-size:9.5px;line-height:1}
+.hweek .hd span{font-size:11px;line-height:1}
 .hab-at-wrap{position:relative;flex:none}
 .hab-at-in{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 .hab-at.set{color:var(--ink)}
@@ -764,7 +778,7 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 /* нагрузка недели: подписи часов, без пустоты */
 .bars{height:auto;min-height:0}
 .bars>div{height:auto;justify-content:flex-end}
-.bars em{font-style:normal;font-size:10.5px;color:var(--mute);min-height:13px;font-variant-numeric:tabular-nums}
+.bars em{font-style:normal;font-size:11px;color:var(--mute);min-height:13px;font-variant-numeric:tabular-nums}
 .bars i.zero{opacity:.25}
 .load-sum{margin-top:8px}
 /* месяц на телефоне: точки и список дня */
@@ -859,8 +873,8 @@ dialog#setDialog{width:min(920px,95vw);padding-top:0}
 @container (min-width:300px){.quick kbd{display:block}.quick input#quick{padding-right:104px}}
 /* сенсорный экран: мелкие кнопки остаются такими же на вид, но зона нажатия — около 44 px */
 @media(pointer:coarse){
-  .chk,.item .x,.hweek .hd,.dh .num,.durchip{position:relative}
-  .chk::after,.item .x::after,.dh .num::after{content:"";position:absolute;inset:-11px}
+  .chk,.item .x,.hb-x,.hweek .hd,.dh .num,.durchip{position:relative}
+  .chk::after,.item .x::after,.hb-x::after,.dh .num::after{content:"";position:absolute;inset:-11px}
   .hweek .hd::after{content:"";position:absolute;inset:-9px -2px}
   .durchip::after{content:"";position:absolute;inset:-9px -3px}
   .quick .mic::after{content:"";position:absolute;inset:-4px}
@@ -917,7 +931,13 @@ dialog#setDialog{width:min(920px,95vw);padding-top:0}
 .imp-paste{width:100%;box-sizing:border-box;min-height:160px;font:13px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,var(--panel));color:var(--ink);resize:vertical;margin:8px 0}
 .imp-card{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:14px;background:transparent;color:inherit;font:inherit;cursor:pointer}
 .imp-card:hover{border-color:var(--accent)}
-.imp-card b{font-size:1.02em}
+.imp-card b{font-size:1.02em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.imp-card.rec{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.imp-badge{font-style:normal;font-size:11.5px;font-weight:700;height:20px;line-height:20px;padding:0 8px;border-radius:10px;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accentInk)}
+.imp-tpl>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:32px}
+.imp-tpl>summary::-webkit-details-marker{display:none}
+.imp-tpl>summary::after{content:"";width:8px;height:8px;margin-left:auto;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.imp-tpl[open]>summary::after{transform:rotate(-135deg) translateY(-3px)}
 .imp-status{min-height:24px;margin:12px 0 4px}
 .imp-err{color:#E03131}
 .imp-busy::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border:2px solid var(--accent);border-right-color:transparent;border-radius:50%;vertical-align:-1px;animation:impSpin .8s linear infinite}
@@ -953,7 +973,7 @@ dialog.imp-dlg{width:min(1080px,96vw)}
 .acc-inv{margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
 /* подсказка про демо: на компьютере — одна узкая строка */
 .demo-bar{display:flex;align-items:center;gap:8px;margin:8px 16px 0;padding:6px 6px 6px 14px;border-radius:12px;
-  background:var(--accentSoft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+  background:var(--accentSoft);border:0}   /* полоса-уведомление, не карточка: только оттенок, без рамки */
 .demo-bar[hidden]{display:none}
 .demo-txt{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
 .demo-txt b{color:var(--ink);font-weight:600}
@@ -1119,3 +1139,84 @@ html[data-bg] .col.today,html[data-glass] .col.today{background-color:color-mix(
   html[data-bg] .wk-allday,html[data-bg] .wk-head{background:color-mix(in srgb,var(--bg) 45%,transparent) !important}
 }
 html[data-glass] .wk-chip{background:var(--glass) !important;border:1px solid var(--glass-edge) !important;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+/* переезд на новый адрес */
+#moveBanner{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:95;width:min(560px,calc(100% - 20px));display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 14px;border-radius:14px;background:var(--panel);color:var(--ink);border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 10px 32px rgba(0,0,0,.35)}
+#moveBanner>div:first-child{flex:1 1 260px;display:flex;flex-direction:column;gap:2px;line-height:1.35}
+#moveBanner span{color:var(--mute);font-size:12.5px}
+#moveBanner span:nth-child(2){color:var(--accentText);font-weight:600}
+#moveBanner .mv-act{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ===== правки по проверке дизайна (v107) ===== */
+/* скрытая карточка Google не должна оживать из-за display:flex у .card */
+#gcard[hidden]{display:none!important}
+/* своё окно подтверждения вместо confirm() */
+.ask-dlg{width:min(440px,calc(100vw - 32px))}
+.ask-dlg h2{margin-bottom:8px}
+.ask-dlg p{margin:0 0 18px;line-height:1.45}
+.ask-act{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.ask-act .btn{min-height:44px;padding:0 18px}
+.btn.danger.solid{background:#E03131;border-color:#E03131;color:#fff;font-weight:600}
+.btn.danger.solid:hover{background:#C92A2A}
+@media(max-width:760px){.ask-act{flex-direction:column-reverse}.ask-act .btn{width:100%}}
+/* подсказки в полях: цвет приглушённого текста темы вместо серого браузера (контраст ≥4.5:1) */
+::placeholder{color:var(--mute);opacity:1}
+@media(min-width:761px){
+  /* боковая панель на невысоком экране прокручивается, а не сплющивает кнопки */
+  #side>*{flex-shrink:0}
+  /* кнопки формы события всегда видны, даже когда «Ещё» раскрыто */
+  #evDialog .dlg-actions{position:sticky;bottom:-22px;z-index:2;margin:0 -22px -22px;padding:16px 22px 22px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--panel) 96%,transparent) 30%)}
+}
+@media(min-width:1181px){
+  /* переключатель «День · Неделя · Месяц» не ездит между видами: поле ввода не забирает свободное место */
+  #topbar .quick{flex:0 1 240px}
+}
+@media(max-width:760px){
+  /* заголовок дня не заезжает под «Сегодня» и на длинных месяцах («14 сентября») */
+  #app[data-view=day] #topbar h1{font-size:clamp(24px,7.6vw,32px)}
+  #topbar h1 span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+}
+.wk-chip svg{color:var(--mute);flex:none}
+.sr-task{width:14px;flex:none;text-align:center;color:var(--accentInk);font-weight:700}
+/* поле времени привычки: подпись поверх пустого «--:--» */
+.at-wrap{position:relative;display:inline-flex}
+.at-wrap>input{width:100%}
+.at-wrap.empty:not(:focus-within)>input{color:transparent}
+.at-wrap.empty:not(:focus-within)::after{content:attr(data-ph);position:absolute;left:1px;right:1px;top:1px;bottom:1px;display:flex;align-items:center;padding-left:11px;border-radius:7px;background:var(--bg);color:var(--mute);pointer-events:none;font-size:.95em;white-space:nowrap}
+.qp-act{display:flex;align-items:center;gap:10px;margin-top:8px}
+.qp-act .btn{min-height:40px;padding:0 18px;flex:none}
+/* группы настроек */
+.set-group{scroll-margin-top:64px}
+.set-group+.set-group{margin-top:22px}
+.set-gtitle{font-size:19px;font-weight:800;letter-spacing:-.3px;color:var(--ink);padding:16px 0 4px;border-bottom:1px solid var(--line)}
+.set-group .set-sec:first-of-type{border-top:0}
+.set-group .set-sec h3{font-size:15px}
+@media(max-width:760px){.set-group{scroll-margin-top:110px}}
+.dev-more{margin-top:10px}
+.dev-more>summary{cursor:pointer;color:var(--mute);font-size:.92em;min-height:32px;display:flex;align-items:center}
+.dev-more[open]>summary{margin-bottom:8px}
+/* строка над полосой дней: значок недели, на телефоне — со стрелками */
+.wk-row{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.wk-row .wk-chip{margin-left:0}
+.wk-arr{display:none}
+@media(max-width:760px){
+  .wk-row{justify-content:space-between;margin-bottom:8px}
+  .wk-row .wk-chip{margin:0}
+  .wk-arr{display:flex;align-items:center;justify-content:center;width:44px;height:34px;border-radius:17px;background:var(--panel);font-size:20px}
+}
+/* вкладка «Задачи» (телефон, планшет): задачи со сроком уже есть в списке — в дедлайнах их не повторяем */
+@media(max-width:1180px){
+  #app[data-tab=tasks] .dl-row.dl-task{display:none}
+  #app[data-tab=tasks] #secDeadlines:not(:has(.dl-row:not(.dl-task))){display:none}
+  #app[data-tab=tasks] #secDeadlines{flex:0 0 auto;min-height:0}
+}
+/* компьютер: задачи со сроком и так видны в «Задачах» рядом */
+@media(min-width:1181px){
+  #secDeadlines .dl-row.dl-task{display:none}
+}
+
+/* форма привычки — одна строка: название, «во сколько?», «+» */
+#right #habitForm,#habitForm{flex-wrap:nowrap}
+#habitForm input[type=text]{flex:1 1 0;min-width:0}
+#habitForm .btn{order:3;flex:none}
+#habitForm .at-wrap{flex:0 0 112px}
+.at-wrap.empty:not(:focus-within)>input::-webkit-datetime-edit,.at-wrap.empty:not(:focus-within)>input::-webkit-datetime-edit-fields-wrapper{opacity:0}

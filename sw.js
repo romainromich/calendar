@@ -1,7 +1,8 @@
-const V = '105';
+const V = '109';
 const CACHE = 'calendar-v' + V;
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './badge-96.png']
-  .concat(['style.css', 'parse.js', 'app.js', 'notify.js', 'sync.js', 'push.js', 'backup.js', 'prep.js', 'voice.js', 'review.js', 'offline.js', 'focus.js', 'cloudsync.js', 'boot.js', 'native.js', 'splash.js', 'schedimport.js', 'daynotes.js', 'account.js', 'select.js', 'time.js', 'date.js', 'bg.js'].map((f) => './' + f + '?v=' + V));
+// страница календаря — в app/, а в корне теперь презентация
+const FILES = ['./app/', './app/index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './badge-96.png']
+  .concat(['style.css', 'parse.js', 'app.js', 'notify.js', 'sync.js', 'push.js', 'backup.js', 'prep.js', 'voice.js', 'review.js', 'offline.js', 'focus.js', 'cloudsync.js', 'boot.js', 'native.js', 'splash.js', 'schedimport.js', 'daynotes.js', 'move.js', 'account.js', 'select.js', 'time.js', 'date.js', 'bg.js'].map((f) => './' + f + '?v=' + V));
 // по одному файлу: если какого-то нет (ещё не загружен на GitHub), остальное всё равно сохранится и сайт откроется без сети
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(FILES.map((f) => c.add(new Request(f, { cache: 'reload' })).catch(() => {})))));
@@ -20,7 +21,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   const fromCache = () => caches.match(req)
     .then((r) => r || caches.match(req, { ignoreSearch: true }))
-    .then((r) => r || (req.mode === 'navigate' ? caches.match('./index.html').then((x) => x || caches.match('./')) : undefined));
+    .then((r) => r || (req.mode === 'navigate' ? caches.match('./app/index.html').then((x) => x || caches.match('./app/')) : undefined));
   const keep = (r) => { if (r && r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return r; };
   if (url.searchParams.has('v')) {
     e.respondWith(caches.match(req).then((r) => r || fetch(req).then(keep).catch(() => fromCache())));

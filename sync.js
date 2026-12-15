@@ -35,8 +35,7 @@
         tok = t;
         try { localStorage.setItem(TKEY, JSON.stringify(tok)); } catch (e) { /* не критично */ }
         lastError = '';
-        firstLink();
-        sync('login');
+        firstLink().then(function () { sync('login'); }, function () { /* отменили */ });
       }, function (e) { lastError = /cancel/i.test(String(e && e.message)) ? 'Вход отменён.' : 'Ошибка входа: ' + (e && e.message || e); updateCard(); });
       return;
     }
@@ -52,24 +51,27 @@
           tok = { t: r.access_token, exp: Date.now() + (r.expires_in || 3600) * 1000 };
           try { localStorage.setItem(TKEY, JSON.stringify(tok)); } catch (e) { /* не критично */ }
           lastError = '';
-          firstLink();
-          sync('login');
+          firstLink().then(function () { sync('login'); }, function () { /* отменили */ });
         },
         error_callback: function () { lastError = 'Вход отменён.'; updateCard(); }
       });
       client.requestAccessToken({ prompt: S().g.linked ? '' : 'consent' });
     });
   }
+  // первый вход: спросить, отправлять ли уже записанные события в Google (три понятные кнопки вместо «ОК/Отмена»)
   function firstLink() {
     var s = S();
-    if (s.g.linked) return;
+    if (s.g.linked) return Promise.resolve();
     var local = s.events.filter(function (e) { return !e.gid && !e.ro; });
-    if (local.length) {
-      var send = confirm('В календаре уже есть события (' + local.length + ', включая примеры). Отправить их в Google Calendar?\n\nОК — отправить.\nОтмена — оставить только здесь, из Google загрузятся только его события.');
-      if (!send) local.forEach(function (e) { e.nosync = true; });
-    }
-    s.g.linked = true;
-    saving = true; C.save(); saving = false;
+    var q = local.length ? C.choose('Отправить события в Google Calendar?',
+      'В календаре уже есть события (' + local.length + ', включая примеры). Из Google в любом случае загрузятся его события.',
+      [['here', 'Только здесь'], ['send', 'Отправить в Google', 'primary']]) : Promise.resolve('send');
+    return q.then(function (v) {
+      if (v === null) { lastError = 'Подключение отменено.'; tok = null; localStorage.removeItem(TKEY); updateCard(); throw new Error('cancel'); }
+      if (v === 'here') local.forEach(function (e) { e.nosync = true; });
+      s.g.linked = true;
+      saving = true; C.save(); saving = false;
+    });
   }
   function disconnect() {
     if (window.CalNative) window.CalNative.googleLogout();
@@ -87,7 +89,7 @@
       if (r.status === 401) { tok = null; localStorage.removeItem(TKEY); throw new Error('auth'); }
       if (r.status === 204) return null;
       return r.json().catch(function () { return null; }).then(function (j) {
-        if (!r.ok) { var er = new Error((j && j.error && j.error.message) || ('HTTP ' + r.status)); er.status = r.status; throw er; }
+        if (!r.ok) { var er = new Error((j && j.error && j.error.message) || ('Google не ответил (ошибка ' + r.status + ')')); er.status = r.status; throw er; }
         return j;
       });
     });
@@ -337,7 +339,8 @@
     if (!s.gClientId) { label = 'Настроить'; fn = function () { C.openSettings(); }; }
     else if (!tokenOk()) { label = 'Войти через Google'; fn = connect; }
     else { label = 'Синхронизировать'; fn = function () { sync(); }; }
-    if (el) el.replaceChildren(h('b', null, 'Google Calendar'), h('div', { class: 'mute small' }, line), h('button', { type: 'button', class: 'btn wide', disabled: busy, onclick: fn }, label));
+    // карточка в боковой панели — только у тех, кто подключал Google; остальным она ни к чему (настройка — в «Подключениях»)
+    if (el) { el.hidden = !s.gClientId; el.replaceChildren(h('b', null, 'Google Calendar'), h('div', { class: 'mute small' }, line), h('button', { type: 'button', class: 'btn wide', disabled: busy, onclick: fn }, label)); }
     var st = document.getElementById('gStatus');
     if (st) st.textContent = line;
   }
@@ -348,6 +351,7 @@
     var auto = h('input', { type: 'checkbox', checked: s.gAuto !== false, onchange: function () { s.gAuto = auto.checked; C.save(); } });
     var origin = location.protocol === 'file:' ? 'http://localhost:8080' : location.origin;
     return h('div', { class: 'set-sec' }, h('h3', null, 'Google Calendar'),
+      h('p', { class: 'mute small', style: 'margin-top:0' }, 'Двусторонняя синхронизация с вашим Google Calendar. Нужен свой ключ доступа (Client ID) из Google Cloud — как его получить, описано ниже. Без него календарь работает как обычно.'),
       h('label', { class: 'field' }, 'Client ID (OAuth, тип «Веб-приложение»)', cid),
       h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px' },
         h('button', { type: 'button', class: 'btn primary', onclick: connect }, 'Войти через Google'),

@@ -79,6 +79,16 @@
     return w.indexOf('пон') === 0 ? 1 : w.indexOf('вт') === 0 ? 2 : w.indexOf('сред') === 0 ? 3 : w.indexOf('чет') === 0 ? 4 : w.indexOf('пят') === 0 ? 5 : w.indexOf('суб') === 0 ? 6 : 0;
   }
   function round5(m) { return Math.ceil(m / 5) * 5; }
+  // время начала по умолчанию: в будущий день — 9:00; сегодня — ближайший целый час,
+  // после 21:00 — завтра в 9:00 (если день не назвали явно; «сегодня» вечером — не позже 23:00)
+  function defaultStart(date, today, nowM, dateGiven) {
+    var key = ymd(today);
+    if (date !== key) return { date: date, start: 9 * 60 };
+    var next = Math.floor(nowM / 60) * 60 + 60;
+    if (next <= 21 * 60) return { date: date, start: Math.max(next, 9 * 60) };
+    if (!dateGiven) return { date: ymd(addDays(today, 1)), start: 9 * 60 };
+    return { date: date, start: Math.min(next, 23 * 60) };
+  }
 
   function parseQuick(text, now, cats, defaultCat, opts) {
     text = opts && opts.spoken ? normalizeSpoken(text) : normalizeTyped(text);
@@ -203,10 +213,18 @@
       }
       else if (!res.hasTime) { res.start = Math.min(dueAt, 24 * 60 - 1); res.hasTime = true; res.deadline = true; duration = duration || 15; }
     }
+    if (!res.hasTime) {
+      // без времени: не ставим в уже прошедшие 9:00 — ближайший целый час, а поздно вечером — завтра в 9:00
+      var dflt = defaultStart(res.date, today, nowM, res.hasDate);
+      res.date = dflt.date; res.start = dflt.start;
+    }
     if (explicitEnd != null && explicitEnd > res.start) res.end = explicitEnd;
     else res.end = res.start + (duration || 60);
     if (res.end > res.start + 16 * 60) res.end = res.start + 16 * 60;
     if (res.deadline && res.end > 24 * 60) res.end = 24 * 60;          // срок в 23:59 не переходит на завтра
+
+    // ---- аудитория или кабинет: «ауд 3204», «ауд. 1102а», «аудитория 3204», «каб. 12» → поле «место»
+    take(new RegExp(L + '(ауд(?:итори[яиюе])?|каб(?:инет[ае]?)?)\\.?\\s*(\\d[\\dа-яa-z/-]*)' + R, 'iu'), function (m) { res.place = (/^к/i.test(m[1]) ? 'каб. ' : 'ауд. ') + m[2]; });
 
     // ---- категория
     var tag = null;
@@ -235,7 +253,7 @@
     return res;
   }
 
-  var api = { parseQuick: parseQuick, normalizeSpoken: normalizeSpoken, normalizeTyped: normalizeTyped, ymd: ymd, addDays: addDays, pad: pad };
+  var api = { parseQuick: parseQuick, defaultStart: defaultStart, normalizeSpoken: normalizeSpoken, normalizeTyped: normalizeTyped, ymd: ymd, addDays: addDays, pad: pad };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CalParse = api;
 })(typeof window !== 'undefined' ? window : this);

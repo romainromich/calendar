@@ -11,8 +11,8 @@
    ai:<uid>:<день> — сколько картинок распознано; aih:<uid>:<хэш картинки> — эта картинка уже посчитана;
    d:<id> — зашифрованные данные синхронизации (с uid владельца записи); dq:<uid> — какие d:<id> принадлежат человеку. */
 // сайт и Android-приложение (Capacitor открывает страницу как https://localhost)
-const ALLOWED = ['https://romainromich.github.io', 'https://localhost'];
-const SUBJECT = 'https://romainromich.github.io/calendar/';
+const ALLOWED = ['https://prosto-skazhite-kogda.ru', 'https://www.prosto-skazhite-kogda.ru', 'https://romainromich-calendar-7779.twc1.net', 'https://romainromich.github.io', 'https://localhost'];
+const SUBJECT = 'https://prosto-skazhite-kogda.ru/';
 const WINDOW = 15 * 60 * 1000;      // опоздавшие больше чем на 15 минут не отправляются
 const MAX_ITEMS = 150;
 const MAX_DEVICES = 6;              // устройств с push на одного человека
@@ -122,7 +122,7 @@ const ownerGen = (env) => sha('gen:' + env.OWNER);
 async function who(req, env) {
   if (!env.OWNER) return null;
   const t = req.headers.get(TOKEN_HDR) || '';
-  if (same(t, env.OWNER)) return OWNER_USER;
+  if (same(t.trim(), env.OWNER.trim())) return OWNER_USER;   // лишний пробел или перевод строки при вставке секрета не мешает
   if (!/^[0-9a-f]{48}$/.test(t)) return null;
   const h = await sha(t), c = users.get(h);
   let u;
@@ -429,7 +429,7 @@ async function handle(req, env) {
     return json({ ok: true, at: it.at });
   }
   if (url.pathname === '/test') {
-    await addDue(env, id, [{ title: 'Календарь', body: 'Push-уведомления работают', t: Date.now() }]);
+    await addDue(env, id, [{ title: 'My Calendar', body: 'Push-уведомления работают', t: Date.now() }]);
     const st = await sendPush(u.sub, await vapid(env));
     return json({ ok: st >= 200 && st < 300, status: st });
   }

@@ -77,7 +77,7 @@
       })) : null,
       st.nextTasks.length ? h('div', { class: 'mute small', style: 'margin-top:6px' }, 'Задачи со сроком: ' + st.nextTasks.map(function (t) { return t.title; }).join(', ')) : null,
       h('div', { class: 'dlg-actions', style: 'flex-wrap:wrap;margin-top:14px' },
-        h('button', { type: 'button', class: 'btn', onclick: function () { writeObsidian(); } }, 'Записать расписание в Obsidian'),
+        C.obsEnabled() ? h('button', { type: 'button', class: 'btn', onclick: function () { writeObsidian(); } }, 'Записать расписание в Obsidian') : null,
         h('span', { class: 'grow' }),
         h('button', { type: 'button', class: 'btn primary', onclick: close }, 'Закрыть'))
     ].filter(Boolean);
@@ -137,7 +137,7 @@
     var inp = h('input', { type: 'text', value: S().settings.obsWeekNote || '', placeholder: 'Календарь/Неделя', style: 'width:100%', onchange: function () { S().settings.obsWeekNote = inp.value.trim() || undefined; C.save(); } });
     return h('div', { class: 'set-sec' }, h('h3', null, 'Итоги недели'),
       h('label', { class: 'check' }, chk, 'В воскресенье после 12:00 показывать итоги недели'),
-      h('label', { class: 'field', style: 'margin-top:8px' }, 'Заметка с расписанием в Obsidian (путь внутри хранилища)', inp));
+      C.obsEnabled() ? h('label', { class: 'field', style: 'margin-top:8px' }, 'Заметка с расписанием в Obsidian (путь внутри хранилища)', inp) : null);
   });
 
   function maybeAuto() {

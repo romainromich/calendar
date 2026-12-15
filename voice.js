@@ -30,11 +30,11 @@
     var d = C.parseYmd(r.date), when = C.DOW_SHORT[d.getDay()] + ', ' + d.getDate() + ' ' + C.MON_GEN[d.getMonth()] + (r.hasTime ? ', ' + C.hm(r.start) + '–' + C.hm(r.end) : '');
     if (!r.hasTime) {                                  // без времени не угадываем: открываем форму с тем, что поняли
       C.setAnchor(d);
-      C.openEvent(null, { title: r.title, date: r.date, start: r.start, end: r.end, cat: r.cat });
+      C.openEvent(null, { title: r.title, date: r.date, start: r.start, end: r.end, cat: r.cat, place: r.place });
       C.toast('Услышал: «' + text + '». Времени не было, поставьте его в форме.');
       return;
     }
-    var ev = C.mark({ id: C.uid(), title: r.title, date: r.date, start: r.start, end: r.end, cat: r.cat, notes: '', rep: r.rep, ex: [] });
+    var ev = C.mark({ id: C.uid(), title: r.title, date: r.date, start: r.start, end: r.end, cat: r.cat, notes: '', rep: r.rep, ex: [], place: r.place });
     S.events.push(ev); C.save(); C.setAnchor(d);
     var t = C.toast(r.title + ' · ' + when, { title: 'Добавил по голосу', ms: 15000 });
     var row = h('div', { style: 'display:flex;gap:8px;margin-top:8px' },
@@ -62,6 +62,7 @@
       h('h2', { id: 'micT' }, 'Нужен доступ к микрофону'),
       h('p', { class: 'mute', style: 'margin:0 0 10px' }, (NT ? 'Сейчас Android не даёт календарю микрофон.' : 'Сейчас браузер не даёт сайту микрофон.') + ' Календарь слушает, только пока горит кнопка микрофона, и превращает фразу в событие. Чтобы включить:'),
       ol, act);
+    if (NT && NT.micErr) dlg.insertBefore(h('p', { class: 'mute small', style: 'margin:0 0 12px;opacity:.7' }, 'Ответ Android: ' + NT.micErr), act);
     document.body.append(dlg);
     dlg.showModal();
   }
@@ -83,9 +84,11 @@
       shown = true;
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { micHelp(); return; }
       var m = e.error === 'no-speech' ? 'Не расслышал. Нажмите на микрофон и повторите.' :
-        e.error === 'network' ? 'Нет сети: распознавание речи работает через интернет.' :
+        e.error === 'network' ? (navigator.onLine === false || window.CalNative ? 'Нет сети: распознавание речи работает через интернет.' :
+          'Браузер не достучался до службы распознавания речи (в Chrome это серверы Google, из России они часто недоступны). Надиктуйте в строку ввода голосовым вводом системы: Win+H на компьютере или микрофон на клавиатуре телефона.') :
         e.error === 'service-unavailable' ? 'На телефоне нет службы распознавания речи. Установите или включите приложение «Google» и повторите.' :
-        e.error === 'audio-capture' ? 'Микрофон занят или служба распознавания не ответила. Закройте другие приложения с микрофоном и повторите.' :
+        e.error === 'audio-capture' ? (window.CalNative ? 'Служба распознавания не получила микрофон. Разрешите его приложению «Google»: Настройки → Приложения → Google → Разрешения → Микрофон.' :
+          'Микрофон занят или служба распознавания не ответила. Закройте другие приложения с микрофоном и повторите.') :
         e.error === 'aborted' ? '' : 'Не получилось распознать речь (' + e.error + ').';
       if (m) C.toast(m);
     };
