@@ -6,7 +6,7 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var box = document.querySelector('.quick'), input = document.getElementById('quick');
   if (!SR || !box || !input) return;
-  var h = C.h, rec = null, listening = false, finalText = '', gotAny = false;
+  var h = C.h, rec = null, listening = false, finalText = '', gotAny = false, guard = 0, cap = 0;
   var placeholder = input.placeholder;
 
   var btn = h('button', { type: 'button', class: 'mic', id: 'micBtn', 'aria-label': 'Голосовой ввод события', title: 'Сказать событие голосом' });
@@ -16,6 +16,7 @@
 
   function ui(on) {
     listening = on;
+    clearTimeout(guard); clearTimeout(cap);
     btn.classList.toggle('on', on);
     input.placeholder = on ? 'Слушаю… «завтра в три линал» или «заметка на пятницу взять зачётку»' : placeholder;
   }
@@ -67,11 +68,12 @@
     dlg.showModal();
   }
   function start() {
-    var shown = false;
-    rec = new SR();
+    var shown = false, over = false, me;
+    rec = me = new SR();
     rec.lang = 'ru-RU'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
     finalText = ''; gotAny = false;
     rec.onresult = function (e) {
+      if (over) return;
       var interim = '';
       for (var i = e.resultIndex; i < e.results.length; i++) {
         if (e.results[i].isFinal) finalText += e.results[i][0].transcript + ' ';
@@ -81,7 +83,9 @@
       input.value = (finalText + interim).trim();
     };
     rec.onerror = function (e) {
+      if (over) return;                                  // запись уже закрыта: поздние ответы службы не показываем
       shown = true;
+      if (me._manual && (e.error === 'no-speech' || e.error === 'aborted')) return;   // сами выключили, ничего не сказав, — это отмена
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { micHelp(); return; }
       var m = e.error === 'no-speech' ? 'Не расслышал. Нажмите на микрофон и повторите.' :
         e.error === 'network' ? (navigator.onLine === false || window.CalNative ? 'Нет сети: распознавание речи работает через интернет.' :
@@ -93,14 +97,27 @@
       if (m) C.toast(m);
     };
     rec.onend = function () {
+      if (over) return;                                  // конец приходит один раз, даже если служба пришлёт его повторно
+      over = true;
+      if (rec === me) rec = null;
       ui(false);
-      if (shown) { input.value = ''; return; }
-      done(finalText || input.value);
+      var said = String(finalText || input.value || '').trim();
+      if (shown || (!said && me._manual)) { input.value = ''; return; }
+      done(said);
     };
-    try { rec.start(); ui(true); } catch (e) { ui(false); C.toast('Не удалось включить микрофон.'); }
+    try { rec.start(); ui(true); cap = setTimeout(stop, 30000); } catch (e) { rec = null; ui(false); C.toast('Не удалось включить микрофон.'); }   // дольше 30 с не слушаем
+  }
+  // Повторное нажатие всегда выключает кнопку: если служба распознавания не завершилась сама, закрываем запись за неё
+  function stop() {
+    var r = rec;
+    if (!r) { ui(false); return; }
+    r._manual = true;
+    try { r.stop(); } catch (e) { /* уже остановлен */ }
+    clearTimeout(guard);
+    guard = setTimeout(function () { if (rec === r && r.onend) r.onend(); }, 2000);
   }
   btn.addEventListener('click', function () {
-    if (listening && rec) { try { rec.stop(); } catch (e) { /* уже остановлен */ } return; }
+    if (listening) { stop(); return; }
     start();
   });
 })();

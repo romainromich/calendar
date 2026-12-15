@@ -209,7 +209,7 @@
         ]).then(function (hs) {
           subs = hs;
           return SRp.start({ language: lang, maxResults: 1, partialResults: true, popup: false });
-        }).then(function (r) { var m = r && r.matches && r.matches[0]; if (m) { last = m; end(); } }, function (e) {
+        }).then(function (r) { var m = r && r.matches && r.matches[0]; if (m) last = m; end(); }, function (e) {   // без текста тоже завершаем
           var msg = String(e && e.message || e);
           if (/no match|no speech/i.test(msg)) return end('no-speech');
           if (last) return end();
@@ -220,7 +220,11 @@
         });
       }).catch(function (e) { N.micErr = String(e && e.message || e); end('not-allowed'); });
     };
-    Rec.prototype.stop = function () { var self = this; SRp.stop().catch(function () {}).then(function () { setTimeout(function () { if (self._end) self._end(); }, 300); }); };
+    // «Стоп» не ждёт службу распознавания бесконечно: зависшая служба не отвечает на stop(), а кнопка должна выключиться
+    Rec.prototype.stop = function () {
+      var self = this, fin = function () { if (self._end) self._end(); }, t = setTimeout(fin, 1200);
+      try { SRp.stop().catch(function () {}).then(function () { setTimeout(function () { clearTimeout(t); fin(); }, 300); }); } catch (e) { clearTimeout(t); fin(); }
+    };
     Rec.prototype.abort = Rec.prototype.stop;
     window.SpeechRecognition = window.webkitSpeechRecognition = Rec;
   }
