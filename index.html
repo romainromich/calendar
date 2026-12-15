@@ -666,6 +666,18 @@ html:not(.js) .fs-hint{display:none}
 .toast.on{transform:translate(-50%,0)}
 .toast:empty{visibility:hidden}
 .toast a{color:var(--fire-2);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+/* согласие на cookie Яндекс Метрики: пока вопрос открыт, нижняя панель скачивания спрятана */
+.ck{position:fixed;z-index:42;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));margin:0 auto;max-width:600px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;
+  padding:16px 18px;border-radius:20px;background:rgba(28,20,15,.97);border:1px solid rgba(255,236,220,.14);box-shadow:0 24px 60px -20px #000;font-size:14.5px;line-height:1.45}
+.ck[hidden]{display:none}
+.ck p{margin:0;flex:1 1 280px;color:var(--ink);text-wrap:pretty}
+.ck a{color:var(--fire-2);text-decoration:underline;text-underline-offset:3px}
+.ck-b{display:flex;gap:8px;flex:none}
+.ck button{min-height:44px;padding:0 20px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer;border:1px solid rgba(255,236,220,.22);background:rgba(255,240,228,.04);color:var(--ink)}
+.ck button.yes{background:var(--fire);color:#1a0a02;border-color:transparent}
+.ck button:hover{filter:brightness(1.08)}
+html.ck-on .dock{visibility:hidden}
+@media (max-width:480px){.ck-b{flex:1 1 100%}.ck-b button{flex:1}}
 html[data-os=ios] .inst-grid .inst-card:nth-child(2){order:-1}
 @media (max-width:560px){
   .dock{left:16px;right:16px;transform:translateY(calc(100% + 40px));justify-content:space-between}
@@ -1215,7 +1227,7 @@ html:not(.js) .sty-stage{display:none}
         <a href="https://t.me/MyCalendarHelp_bot" rel="noopener">Техподдержка</a>
         <a href="#hero">Наверх ↑</a>
       </nav>
-      <p class="foot-c">© 2026 My Calendar · <a href="privacy/">Конфиденциальность</a> · <a href="terms/">Соглашение</a></p>
+      <p class="foot-c">© 2026 My Calendar · <a href="privacy/">Конфиденциальность</a> · <a href="terms/">Соглашение</a><span id="ckOpenW" hidden> · <a href="#cookies" id="ckOpen">Настройки cookie</a></span></p>
     </div>
   </footer>
 </section>
@@ -2057,6 +2069,51 @@ set(0);
   modes.forEach(m => m.addEventListener('click', () => { stop(); day = +m.dataset.m; apply(); }));
   if (auto) new IntersectionObserver(es => { seen = es[0].isIntersecting; seen ? auto() : clearInterval(timer); }, {threshold:.35}).observe(stage);
   apply();
+})();
+</script>
+<div class="ck" id="ck" role="dialog" aria-labelledby="ckT" hidden>
+  <p id="ckT">Можно мы посчитаем посещения? Яндекс Метрика ставит cookie и показывает нам, откуда приходят посетители и что они нажимают. Без вашего согласия она не включается. <a href="privacy/#cookie">Подробнее</a></p>
+  <div class="ck-b"><button type="button" id="ckNo">Отказаться</button><button type="button" class="yes" id="ckYes">Разрешить</button></div>
+</div>
+<script>
+/* Сервис-воркер сайта (свежие страницы без заголовков кэша) и Яндекс Метрика только с согласия */
+(() => {
+  const YM = 0;   // номер счётчика Яндекс Метрики; 0 — Метрика выключена, вопрос про cookie не показывается
+  const host = location.hostname.replace(/^www\./, ''), live = host === 'prosto-skazhite-kogda.ru';
+  if (live && 'serviceWorker' in navigator) navigator.serviceWorker.register('/site-sw.js', { scope: '/' }).catch(() => {});
+  if (!YM || !live) return;
+  const KEY = 'site.metrika', box = document.getElementById('ck'), root = document.documentElement;
+  const read = () => { try { return localStorage.getItem(KEY); } catch (e) { return '0'; } };
+  const load = () => {
+    if (window.ym) return;
+    (function (m, e, t, r, i, k, a) { m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); }; m[i].l = 1 * new Date();
+      k = e.createElement(t); a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a); })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=' + YM, 'ym');
+    ym(YM, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false });
+  };
+  const show = (on) => { box.hidden = !on; root.classList.toggle('ck-on', on); if (on) document.getElementById('ckYes').focus({ preventScroll: true }); };
+  const decide = (v) => {
+    try { localStorage.setItem(KEY, v); } catch (e) { /* без памяти спросим снова */ }
+    show(false);
+    if (v === '1') return load();
+    // отказ: стираем cookie Метрики; если она уже работала на этой странице — перезагрузка её останавливает
+    document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => /^_ym/.test(n)).forEach((n) => {
+      document.cookie = n + '=; Max-Age=0; path=/'; document.cookie = n + '=; Max-Age=0; path=/; domain=.' + host;
+    });
+    if (window.ym) location.reload();
+  };
+  document.getElementById('ckYes').addEventListener('click', () => decide('1'));
+  document.getElementById('ckNo').addEventListener('click', () => decide('0'));
+  document.getElementById('ckOpenW').hidden = false;
+  document.getElementById('ckOpen').addEventListener('click', (e) => { e.preventDefault(); show(true); });
+  // цели: скачали APK, открыли календарь, перешли в бота
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || !window.ym) return;
+    const g = /\.apk(\?|$)/.test(a.href) ? 'apk' : /\/app\/?(#|\?|$)/.test(a.href) ? 'open_app' : /t\.me\//.test(a.href) ? 'bot' : '';
+    if (g) ym(YM, 'reachGoal', g);
+  }, true);
+  const v = read();
+  if (v === '1') load(); else if (v !== '0') show(true);
 })();
 </script>
 </body>
