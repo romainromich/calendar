@@ -675,6 +675,14 @@ async function askFeedback(env, chat) {
   await env.BOT_KV.put('st:' + chat, 'fb', { expirationTtl: 1800 });
   return send(env, chat, '✉️ Напишите вопрос, ошибку или идею одним сообщением — можно со скриншотом. Автор ответит здесь же.\n\nПередумали — /cancel.');
 }
+let notes = [];   // время последних сообщений от сервера: защита от потока
+function sameKey(a, b) {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
 /* ---------- код приглашения ---------- */
 // сервер календаря выдаёт одноразовый код; номер чата туда не уходит — только хэш с секретом BOT_KEY
 async function chatHash(env, chat) {
@@ -693,7 +701,9 @@ async function giveCode(env, chat) {
   }
   let r, j = {};
   try {
-    r = await fetch(PUSH + '/bot/invite', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Bot-Key': String(env.BOT_KEY).trim() }, body: JSON.stringify({ who: await chatHash(env, chat) }) });
+    const init = { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Bot-Key': String(env.BOT_KEY).trim() }, body: JSON.stringify({ who: await chatHash(env, chat) }) };
+    // привязка PUSH (Service binding): воркер к воркеру того же аккаунта Cloudflare напрямую по адресу может не пустить (ошибка 1042)
+    r = env.PUSH ? await env.PUSH.fetch(new Request(PUSH + '/bot/invite', init)) : await fetch(PUSH + '/bot/invite', init);
     j = await r.json();
   } catch (e) { j = { error: 'net' }; }
   if (j.code) {
@@ -882,6 +892,20 @@ export default {
         else if (u.callback_query) await onCallback(env, u.callback_query, ctx);
       } catch (e) { console.error('update', e && e.stack || e); }
       return new Response('ok');                     // всегда 200, иначе Telegram будет повторять то же сообщение
+    }
+    // сообщение владельцу от сервера календаря: лимиты, квоты (по общему секрету BOT_KEY)
+    if (req.method === 'POST' && url.pathname === '/notify') {
+      const k = req.headers.get('X-Bot-Key') || '';
+      if (!env.BOT_KEY || !sameKey(k.trim(), String(env.BOT_KEY).trim())) return new Response('forbidden', { status: 403 });
+      if (!env.OWNER_CHAT_ID) return new Response('no owner', { status: 503 });
+      let b = {};
+      try { b = await req.json(); } catch (e) { return new Response('json', { status: 400 }); }
+      const now = Date.now();
+      notes = notes.filter((t) => now - t < 3600000);
+      if (notes.length >= 20) return new Response('rate', { status: 429 });   // не больше 20 сообщений в час
+      notes.push(now);
+      await send(env, env.OWNER_CHAT_ID, '⚠️ <b>Сервер календаря</b>\n\n' + esc(String(b.text || '').slice(0, 1000)));
+      return new Response('ok');
     }
     if (url.pathname === '/setup') {
       if (!env.WEBHOOK_SECRET || url.searchParams.get('key') !== env.WEBHOOK_SECRET) return new Response('forbidden', { status: 403 });

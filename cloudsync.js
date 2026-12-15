@@ -111,7 +111,15 @@
 
   /* ---------- цикл синхронизации ---------- */
   function setStatus(t, err) { lastErr = err ? t : ''; cfg.last = err ? cfg.last : Date.now(); paint(t); }
-  function run() {
+  /* Отправка в облако: сама — не чаще раза в час (у сервера лимит записей в сутки), чаще — кнопкой «Синхронизировать сейчас».
+     Получать изменения с других устройств можно всегда: чтение лимит не тратит. Владельца сервера лимит не касается. */
+  var HOUR = 3600000;
+  function isOwner() { var me = window.CalAccount && window.CalAccount.me(); return !!(me && me.owner); }
+  function canUpload(manual) { return manual || isOwner() || !cfg.up || Date.now() - cfg.up >= HOUR; }
+  function hm(t) { var d = new Date(t); return d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+  var waiting = false;   // есть изменения, которые ждут отправки
+  function run(manual) {
+    manual = manual === true;
     if (!on()) return Promise.resolve();
     if (busy) { again = true; return Promise.resolve(); }
     if (!navigator.onLine) { paint('Нет сети: синхронизирую, когда появится'); return Promise.resolve(); }
@@ -132,17 +140,32 @@
           else merged = merge(local, remote, baseDoc.data || remote);
           if (!same(merged, local)) apply(merged);
           if (remote && same(merged, remote)) { write(LS_BASE, { rev: srv.rev, data: merged }); return 'ok'; }
+          if (!canUpload(manual)) {
+            // отправим позже; полученное с других устройств уже применено, облако запоминаем как новую основу
+            if (remote) write(LS_BASE, { rev: srv.rev, data: remote });
+            return 'wait';
+          }
           return seal(key, merged).then(function (ct) { return put(id, srv.rev, ct); }).then(function (res) {
             if (res._status === 409 && tries < 4) return step();
-            if (res._status !== 200) throw new Error(res._status === 401 ? 'нет доступа к серверу: войдите по коду приглашения (Настройки → Доступ к серверу)' : res.message && (res.error === 'owner' || res.error === 'limit') ? res.message : res._status === 429 ? 'слишком много запросов, попробую позже' : res.error === 'size' ? 'Данных слишком много для сервера' : 'Сервер ответил ' + res._status);
+            if (res._status !== 200) throw new Error(res._status === 401 ? 'нет доступа к серверу: войдите по коду приглашения (Настройки → Доступ к серверу)' : res.message && (res.error === 'owner' || res.error === 'limit' || res.error === 'wlimit') ? res.message : res._status === 429 ? 'слишком много запросов, попробую позже' : res.error === 'size' ? 'Данных слишком много для сервера' : 'Сервер ответил ' + res._status);
             write(LS_BASE, { rev: res.rev, data: merged });
+            cfg.up = Date.now(); cfg.left = res.left == null ? null : res.left;
             return 'ok';
           });
         });
       });
     }
     return idOf(key).then(function (x) { id = x; return step(); })
-      .then(function () { setStatus('Синхронизировано'); write(LS_KEY, cfg); })
+      .then(function (r) {
+        waiting = r === 'wait';
+        if (waiting) {
+          var at = cfg.up + HOUR;
+          paint('Изменения сохранены на устройстве: отправлю в ' + hm(at) + ' или нажмите «Синхронизировать сейчас»');
+          later(Math.max(1000, at - Date.now() + 1000));
+          return;
+        }
+        setStatus('Синхронизировано'); write(LS_KEY, cfg);
+      })
       .catch(function (e) {
         var msg = e && e.name === 'OperationError' ? 'Ключ не подходит к данным в облаке' : (e && e.message) || 'ошибка';
         if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) msg = 'Сервер недоступен';
@@ -168,7 +191,7 @@
         return open(key, srv.data).then(function (d) { apply(d); write(LS_BASE, { rev: srv.rev, data: pick(S()) }); });
       });
     } else write(LS_BASE, null);
-    return go.then(function () { write(LS_KEY, cfg); return run(); }).then(function () { rebuild(); })
+    return go.then(function () { write(LS_KEY, cfg); return run(true); }).then(function () { rebuild(); })
       .catch(function (e) {
         cfg = prev; write(LS_KEY, cfg.key ? cfg : null);
         var msg = e && e.name === 'OperationError' ? 'Ключ не подходит' : (e && e.message) || 'ошибка';
@@ -190,7 +213,11 @@
     var m = Math.round((Date.now() - t) / 60000);
     return m < 1 ? 'только что' : m < 60 ? m + ' мин назад' : new Date(t).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   }
-  function paint(t) { if (statusEl) statusEl.textContent = t + (cfg.last && !lastErr && t === 'Синхронизировано' ? ' · ' + ago(cfg.last) : ''); }
+  function paint(t) {
+    if (!statusEl) return;
+    var ok = cfg.last && !lastErr && t === 'Синхронизировано';
+    statusEl.textContent = t + (ok ? ' · ' + ago(cfg.last) : '') + (ok && cfg.left != null && !isOwner() ? ' · осталось на сегодня: ' + cfg.left : '');
+  }
   function rebuild() { if (box) box.replaceChildren.apply(box, body()); }
   function body() {
     statusEl = h('div', { class: 'mute small', role: 'status' });
@@ -208,13 +235,14 @@
     paint(lastErr || (cfg.last ? 'Синхронизировано' : 'Ещё не синхронизировано'));
     return [
       h('p', { class: 'mute small', style: 'margin-top:0' }, 'Включено. Чтобы подключить другое устройство, откройте там Настройки → Синхронизация и введите этот ключ. Храните его как пароль: с ним можно прочитать календарь.'),
+      isOwner() ? null : h('p', { class: 'mute small' }, 'Изменения с других устройств приходят сразу, а свои отправляются сами раз в час. Нужно быстрее — нажмите «Синхронизировать сейчас». На сервере до 40 отправок в сутки.'),
       h('div', { class: 'cs-row' }, keyEl,
         h('button', { type: 'button', class: 'btn', onclick: function () {
           (navigator.clipboard ? navigator.clipboard.writeText(cfg.key) : Promise.reject()).then(function () { C.toast('Ключ скопирован'); }, function () { C.toast('Скопируйте ключ вручную: ' + cfg.key); });
         } }, 'Копировать')),
       statusEl,
       h('div', { class: 'cs-row' },
-        h('button', { type: 'button', class: 'btn', onclick: function () { paint('Синхронизирую…'); run(); } }, 'Синхронизировать сейчас'),
+        h('button', { type: 'button', class: 'btn', onclick: function () { paint('Синхронизирую…'); run(true); } }, 'Синхронизировать сейчас'),
         h('button', { type: 'button', class: 'btn danger', onclick: disable }, 'Отключить'))
     ];
   }

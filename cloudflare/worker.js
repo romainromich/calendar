@@ -149,7 +149,42 @@ const today = () => new Date().toISOString().slice(0, 10);   // сутки по 
 async function aiUsed(env, uid) { return +(await env.KV.get('ai:' + uid + ':' + today())) || 0; }
 // дневной лимит тестировщика: переменная AI_USER_LIMIT, 0 — распознавание для тестировщиков выключено
 const aiLimit = (env) => { const v = String(env.AI_USER_LIMIT ?? '').trim(); return v === '' || isNaN(+v) ? AI_USER_DAY : Math.max(0, Math.round(+v)); };
-const aiBusy = new Set();            // один запрос распознавания на человека за раз (в пределах экземпляра воркера)
+// людям, получившим код в Telegram-боте, — меньше распознаваний (BOT_AI_LIMIT, по умолчанию 5)
+const aiLimitFor = (env, me) => {
+  const all = aiLimit(env);
+  if (!me.bot) return all;
+  const v = String(env.BOT_AI_LIMIT ?? '').trim(), b = v === '' || isNaN(+v) ? 5 : Math.max(0, Math.round(+v));
+  return Math.min(all, b);
+};
+// сколько раз в сутки человек может записать синхронизацию и обновить расписание push (владельца не касается)
+const syncLimit = (env) => { const v = String(env.USER_SYNCS ?? '').trim(); return v === '' || isNaN(+v) ? 40 : Math.max(1, Math.round(+v)); };
+const schedLimit = (env) => { const v = String(env.USER_SCHEDULES ?? '').trim(); return v === '' || isNaN(+v) ? 60 : Math.max(1, Math.round(+v)); };
+const dayCount = (w) => (w && w.d === today() ? w.n : 0);
+
+/* Сообщения владельцу в Telegram через бота: упёрлись в лимит, кончилась квота.
+   Каждое — не чаще раза в сутки на ключ. Если хранилище само упёрлось в лимит, помним только в памяти. */
+const alerted = new Set();
+async function alertOwner(env, key, text) {
+  if (!env.BOT_KEY) return;
+  const k = key + ':' + today();
+  if (alerted.has(k)) return;
+  alerted.add(k);
+  if (alerted.size > 500) alerted.clear();
+  try {
+    if (await env.KV.get('al:' + k)) return;
+    await env.KV.put('al:' + k, '1', { expirationTtl: 2 * 86400 });
+  } catch (e) { /* хранилище недоступно — всё равно сообщаем */ }
+  const init = { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Bot-Key': String(env.BOT_KEY).trim() }, body: JSON.stringify({ text }) };
+  try {
+    // привязка BOT (Service binding) работает всегда; запасной путь через интернет Cloudflare может не пустить (ошибка 1042)
+    if (env.BOT) await env.BOT.fetch(new Request(BOT_URL + '/notify', init));
+    else await fetch(BOT_URL + '/notify', init);
+  } catch (e) { console.error('alert', String(e && e.message || e)); }
+}
+const BOT_URL = 'https://calendar-bot.efremovr449.workers.dev';
+const whoName = (me) => '«' + (me.name || 'без имени') + '» (' + me.uid + ')';
+const aiBusy = new Set();
+const subsToday = new Map();            // один запрос распознавания на человека за раз (в пределах экземпляра воркера)
 async function acl(env) { const a = (await env.KV.get('acl', 'json')) || {}; a.users = a.users || {}; a.inv = a.inv || {}; return a; }
 const saveAcl = (env, a) => env.KV.put('acl', JSON.stringify(a));
 const joins = new Map();
@@ -307,13 +342,18 @@ async function handle(req, env) {
     try { b = JSON.parse(raw); } catch (e) { return json({ error: 'json' }, 400); }
     const bad = aiBad(env, b);
     if (bad) return json({ error: bad[0], message: bad[2] }, bad[1]);
-    const lim = me.owner ? Infinity : aiLimit(env), used = await aiUsed(env, me.uid);
+    const lim = me.owner ? Infinity : aiLimitFor(env, me), used = await aiUsed(env, me.uid);
     if (lim === 0) return json({ error: 'limit', message: 'Распознавание скриншотов на этом сервере сейчас выключено. Excel, CSV и .ics можно загружать как обычно.' }, 429);
+    if (used >= lim && lim > 0) await alertOwner(env, 'ai:' + me.uid, '🖼 ' + whoName(me) + ' распознал(а) ' + used + ' скриншотов из ' + lim + ' и упёрся(-лась) в дневной лимит.');
     if (used >= lim) return json({ error: 'limit', message: 'Сегодня вы уже распознали ' + used + ' картинок из ' + lim + '. Лимит обновится в 03:00 по Москве; Excel, CSV и .ics можно загружать без ограничений.' }, 429);
     if (aiBusy.has(me.uid)) return json({ error: 'busy', message: 'Предыдущая картинка ещё распознаётся' }, 429);
     aiBusy.add(me.uid);
     try {
       const res = await aiSchedule(env, b, json);
+      if (res.status !== 200) {
+        const e = await res.clone().json().catch(() => ({}));
+        if (e.error === 'quota') await alertOwner(env, 'aiquota', '🧠 Кончилась дневная квота нейросети Workers AI: распознавание скриншотов не работает у всех до 03:00 по Москве.');
+      }
       // списываем только за удачный ответ и один раз за картинку: запасная модель на ту же картинку бесплатна
       if (res.status === 200) {
         const ih = 'aih:' + me.uid + ':' + await sha(b.image);
@@ -342,6 +382,17 @@ async function handle(req, env) {
     if (typeof b.data !== 'string' || typeof b.rev !== 'number') return json({ error: 'body' }, 400);
     if (b.rev !== cur.rev) return json({ error: 'conflict', rev: cur.rev, data: cur.data, t: cur.t }, 409);   // кто-то успел раньше: клиент сольёт и повторит
     const o = cur.o || me.uid;
+    // дневной лимит записей на человека: счётчик хранится в самих записях, сумма по всем его ключам
+    let usedW = dayCount(cur.w), limW = Infinity;
+    if (!me.owner) {
+      limW = syncLimit(env);
+      const ids = ((await env.KV.get('dq:' + o, 'json')) || []).filter((x) => x !== id);
+      for (const x of ids) { const r = await env.KV.get('d:' + x, 'json'); usedW += dayCount(r && r.w); }
+      if (usedW >= limW) {
+        await alertOwner(env, 'sync:' + o, '🔄 ' + whoName(me) + ' сделал(а) ' + usedW + ' синхронизаций за сутки и упёрся(-лась) в лимит ' + limW + '. Если это похоже на злоупотребление, отключите: Настройки → Подключения → Доступ к серверу.');
+        return json({ error: 'wlimit', message: 'На сегодня синхронизаций больше нет (лимит ' + limW + ' в сутки). Изменения сохранены на устройстве и уйдут после 03:00 по Москве.' }, 429);
+      }
+    }
     if (!cur.o) {
       const mine = (await env.KV.get('dq:' + o, 'json')) || [];
       if (!mine.includes(id)) {
@@ -349,9 +400,9 @@ async function handle(req, env) {
         await env.KV.put('dq:' + o, JSON.stringify(mine.concat(id)));
       }
     }
-    const next = { rev: cur.rev + 1, data: b.data, t: Date.now(), o };
+    const next = { rev: cur.rev + 1, data: b.data, t: Date.now(), o, w: { d: today(), n: dayCount(cur.w) + 1 } };
     await env.KV.put(k, JSON.stringify(next));
-    return json({ rev: next.rev, t: next.t });
+    return json({ rev: next.rev, t: next.t, left: limW === Infinity ? null : Math.max(0, limW - usedW - 1) });
   }
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   const { raw, big } = await readBody(req, MAX_BODY);
@@ -362,7 +413,7 @@ async function handle(req, env) {
 
   if (url.pathname === '/me') {
     // limit: 0 у владельца — без лимита; off — распознавание для тестировщиков выключено
-    const lim = me.owner ? 0 : aiLimit(env);
+    const lim = me.owner ? 0 : aiLimitFor(env, me);
     return json({ uid: me.uid, name: me.name, owner: !!me.owner, ai: { used: await aiUsed(env, me.uid), limit: lim, off: !me.owner && lim === 0 } });
   }
   if (url.pathname === '/logout') {
@@ -393,12 +444,24 @@ async function handle(req, env) {
     const keys = sub.keys || {};
     if (typeof keys.p256dh !== 'string' || typeof keys.auth !== 'string' || keys.p256dh.length > 200 || keys.auth.length > 100) return json({ error: 'keys' }, 400);
     const id = await sha(sub.endpoint);
+    const old = await env.KV.get('sub:' + id, 'json');
+    // та же подписка ещё раз — ничего не записываем
+    if (old && idx[id] && idx[id].uid === me.uid && old.sub && old.sub.keys && old.sub.keys.p256dh === keys.p256dh && old.sub.keys.auth === keys.auth) return json({ id });
+    // новых устройств с push — не больше 10 в сутки на человека (счётчик в памяти: грубая защита от потока записей)
+    if (!me.owner) {
+      const sk = me.uid + ':' + today(), n = (subsToday.get(sk) || 0) + 1;
+      subsToday.set(sk, n);
+      if (subsToday.size > 2000) subsToday.clear();
+      if (n > 10) {
+        await alertOwner(env, 'subs:' + me.uid, '📱 ' + whoName(me) + ' подписал(а) больше 10 устройств на push за сутки.');
+        return json({ error: 'wlimit', message: 'Слишком много подключений push за сутки, попробуйте завтра' }, 429);
+      }
+    }
     if (!idx[id]) {
       const mine = Object.keys(idx).filter((k) => idx[k].uid === me.uid).sort((a, b) => idx[a].t - idx[b].t);
       if (mine.length >= MAX_DEVICES) { delete idx[mine[0]]; await dropDevice(env, mine[0]); }   // самое старое устройство уступает место
       if (Object.keys(idx).length >= MAX_SUBS) return json({ error: 'limit', message: 'На сервере слишком много устройств' }, 429);
     }
-    const old = await env.KV.get('sub:' + id, 'json');
     await env.KV.put('sub:' + id, JSON.stringify({ sub: { endpoint: sub.endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth } }, sch: (old && old.sch) || [] }));
     if (!idx[id] || idx[id].uid !== me.uid) { idx[id] = { uid: me.uid, t: Date.now() }; await saveIdx(env, idx); }
     return json({ id });
@@ -419,12 +482,23 @@ async function handle(req, env) {
     // отложенные кнопкой «Отложить» напоминания приложение не знает — сохраняем их сами
     (u.sch || []).forEach((i) => { if (i.k.startsWith('snz|') && i.at > now - WINDOW && !fired[i.k]) items.push(i); });
     items.sort((a, b) => a.at - b.at);
-    if (JSON.stringify(items) !== JSON.stringify(u.sch || [])) { u.sch = items; await env.KV.put('sub:' + id, JSON.stringify(u)); }
+    if (JSON.stringify(items) !== JSON.stringify(u.sch || [])) {
+      const n = dayCount(u.wq);
+      if (!me.owner && n >= schedLimit(env)) {
+        await alertOwner(env, 'sched:' + me.uid, '🔔 ' + whoName(me) + ' обновил(а) расписание напоминаний ' + n + ' раз за сутки на одном устройстве и упёрся(-лась) в лимит.');
+        return json({ error: 'wlimit', message: 'На сегодня обновлений напоминаний больше нет: уже отправленные напоминания придут, новые — после 03:00 по Москве.' }, 429);
+      }
+      u.sch = items; u.wq = { d: today(), n: n + 1 };
+      await env.KV.put('sub:' + id, JSON.stringify(u));
+    }
     return json({ ok: true, n: items.length });
   }
   if (url.pathname === '/snooze') {
     const i = body.item, now = Date.now();
     if (!i || typeof i.at !== 'number' || i.at < now || i.at > now + 3 * 3600000) return json({ error: 'item' }, 400);
+    const n = dayCount(u.wq);
+    if (!me.owner && n >= schedLimit(env)) return json({ error: 'wlimit', message: 'На сегодня отложить больше не получится' }, 429);
+    u.wq = { d: today(), n: n + 1 };
     const it = item(Object.assign({}, i, { k: 'snz|' + String(i.k || '').slice(0, 100) + '|' + now }));
     u.sch = (u.sch || []).filter((x) => !(x.k.startsWith('snz|') && x.at < now - WINDOW)).concat(it).sort((a, b) => a.at - b.at).slice(-MAX_ITEMS);
     await env.KV.put('sub:' + id, JSON.stringify(u));
@@ -469,7 +543,7 @@ async function join(req, env, json) {
     if (!ln || ln.exp < Date.now()) return bad();
     await env.KV.delete('lnk:' + code);
     if (ln.uid === 'owner' && !env.OWNER) return bad();
-    const u = ln.uid === 'owner' ? { uid: 'owner', name: 'Владелец', owner: true, gen: await ownerGen(env), t: Date.now() } : a.users[ln.uid] && { uid: ln.uid, name: a.users[ln.uid].name, t: Date.now() };
+    const u = ln.uid === 'owner' ? { uid: 'owner', name: 'Владелец', owner: true, gen: await ownerGen(env), t: Date.now() } : a.users[ln.uid] && Object.assign({ uid: ln.uid, name: a.users[ln.uid].name, t: Date.now() }, a.users[ln.uid].bot ? { bot: true } : {});
     if (!u) return bad();
     await env.KV.put('u:' + h, JSON.stringify(u));
     // список входов ограничен 20; вытесненный токен удаляем, иначе «Отключить» до него не дотянется
@@ -483,8 +557,10 @@ async function join(req, env, json) {
   if (inv.left <= 0 || inv.exp < Date.now()) return bad();
   const uid = hex(5);
   const u = { uid, name: inv.label || 'Тестировщик', t: Date.now() };
+  if (inv.bot) u.bot = true;   // код из Telegram-бота: свои лимиты
   await env.KV.put('u:' + h, JSON.stringify(u));
   a.users[uid] = { name: u.name, t: u.t, hs: [h] };
+  if (inv.bot) a.users[uid].bot = true;
   if (--inv.left <= 0) delete a.inv[code];
   await saveAcl(env, a);
   return json({ token: tok, uid, name: u.name });
@@ -510,7 +586,10 @@ async function botInvite(req, env, json) {
   if (prev && now - prev.t < DAY) return json({ error: 'wait', next: prev.t + DAY }, 429);
   const cap = Math.max(0, Math.round(+(env.BOT_DAILY == null ? 30 : env.BOT_DAILY)) || 0), dk = 'bic:' + today();
   const used = +(await env.KV.get(dk)) || 0;
-  if (used >= cap) return json({ error: 'limit' }, 429);
+  if (used >= cap) {
+    await alertOwner(env, 'codes', '🔑 Бот выдал все коды на сегодня (' + cap + '). Новые — после 03:00 по Москве; поднять лимит можно переменной BOT_DAILY.');
+    return json({ error: 'limit' }, 429);
+  }
   for (const c of Object.keys(a.inv)) if (a.inv[c].exp < now) delete a.inv[c];
   const code = inviteCode();
   a.inv[code] = { label: 'Telegram', left: 1, t: now, exp: now + 14 * DAY, bot: true };
@@ -575,8 +654,14 @@ export default {
   async fetch(req, env) {
     try { return await handle(req, env); } catch (e) {
       console.error('handle', e && e.stack || e);          // подробности — в логах воркера, наружу только общее
+      if (/KV|limit|quota|exceeded|429/i.test(String(e && e.message || e))) await alertOwner(env, 'kv', '💾 Хранилище Cloudflare KV отказало в записи: похоже, кончился дневной лимит (на бесплатном тарифе 1000 записей в сутки). Синхронизация и push не работают до 03:00 по Москве.\n\n' + String(e && e.message || e).slice(0, 200));
       return new Response(JSON.stringify({ error: 'server' }), { status: 500, headers: { ...corsFor(req), 'Content-Type': 'application/json' } });
     }
   },
-  async scheduled(event, env, ctx) { ctx.waitUntil(tick(env)); }
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(tick(env).catch(async (e) => {
+      console.error('tick', e && e.stack || e);
+      if (/KV|limit|quota|exceeded|429/i.test(String(e && e.message || e))) await alertOwner(env, 'kv', '💾 Хранилище Cloudflare KV отказало в записи во время рассылки напоминаний: похоже, кончился дневной лимит. Push не работает до 03:00 по Москве.');
+    }));
+  }
 };
