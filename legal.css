@@ -41,4 +41,11 @@ th{color:var(--ink);font-weight:600}
   td[data-l]:not(:first-child)::before{content:attr(data-l) ": ";color:var(--mute)}
 }
 p,li,td{text-wrap:pretty}
+/* Узкий экран и крупный системный шрифт (Samsung, приложение): длинные слова переносятся с дефисом,
+   а почта, адреса и @имя бота — в любом месте, чтобы страница не уезжала вбок */
+body{overflow-wrap:break-word}
+p,li,td,.note,h1,h2{hyphens:auto;-webkit-hyphens:auto}
+a{overflow-wrap:anywhere}
+.top nav a{overflow-wrap:normal;hyphens:auto;-webkit-hyphens:auto;min-width:0}
+.top,.doc,.bottom,main{min-width:0}
 h1,h2{text-wrap:balance}
