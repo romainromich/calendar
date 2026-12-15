@@ -616,6 +616,7 @@ async function onMessage(env, m, ctx) {
       const p = /^f_([a-z]+)$/.exec(arg), s = /^s_([a-z]+)$/.exec(arg);
       if (p && F[p[1]]) return show(env, chat, feature(env, p[1]));
       if (s) return show(env, chat, section(s[1]));
+      if (arg === 'fb') return askFeedback(env, chat);      // ссылка «Техподдержка» с сайта: ?start=fb
       if (fresh) await send(env, chat, 'Привет! Я помогу разобраться с календарём и буду присылать новости об обновлениях. Отключить новости можно в любой момент.');
       return show(env, chat, await menu(env, chat));
     }
