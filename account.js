@@ -280,7 +280,8 @@
           C.toast('Код приглашения сохранён: войти можно в Настройках → Подключения → Доступ к серверу');
         });
     }
-    if (!C.srvToken()) return go();
+    // ссылку могли прислать в чате: без вопроса не входим даже тому, кто уже давал согласие
+    if (!C.srvToken()) return C.ask('Push-уведомления, синхронизация и распознавание расписания заработают через сервер.', { title: 'Войти по приглашению ' + fmtCode(code.replace('-', '')) + '?', ok: 'Войти' }).then(function (ok) { if (ok) go(); else { pendingCode = code; } });
     C.ask('Вы уже вошли на этом устройстве.', { title: 'Войти заново по приглашению ' + fmtCode(code.replace('-', '')) + '?', ok: 'Войти' }).then(function (ok) { if (ok) go(); });
   }
   window.addEventListener('hashchange', fromLink);

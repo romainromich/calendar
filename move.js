@@ -7,6 +7,9 @@
   var HOME = 'https://prosto-skazhite-kogda.ru/app/';
   var KEYS = ['calendar.v1', 'calendar.cloud', 'calendar.cloud.base', 'calendar.srvtoken', 'calendar.gtoken', 'calendar.remindOff', 'calendar.pdConsent'];
   var OUT = 'calendar.movedOut', IN = 'calendar.movedIn', LATER = 'calendar.moveLater';
+  // Перенос принимается только при переходе со старых адресов. Ссылку #move=… может собрать кто угодно
+  // и вложить в неё свой ключ сервера и синхронизации: открытая из чата, она не должна ничего менять.
+  var OLD = ['https://romainromich.github.io', 'https://romainromich-calendar-7779.twc1.net'];
   var ls; try { ls = window.localStorage; } catch (e) { return; }
   var home = new URL(HOME);
 
@@ -24,7 +27,10 @@
   if (m) {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* старый браузер */ }
     try {
+      var from = ''; try { from = new URL(document.referrer).origin; } catch (e) { /* перехода не было */ }
+      if (OLD.indexOf(from) < 0) throw new Error('foreign');
       var pack = JSON.parse(dec(m[1]));
+      if (pack.from && OLD.indexOf(pack.from) < 0) throw new Error('foreign');
       if (!pack || pack.app !== 'calendar' || !pack.keys) throw new Error('bad');
       var go = !hasReal(ls.getItem('calendar.v1')) ||
         confirm('На этом адресе уже есть записи. Заменить их данными со старого сайта?\n\nОтмена — оставить как есть.');
@@ -38,7 +44,7 @@
         try { sessionStorage.setItem(IN, '1'); } catch (e) { /* нет */ }
       }
     } catch (e) {
-      try { sessionStorage.setItem(IN, 'err'); } catch (e2) { /* нет */ }
+      try { sessionStorage.setItem(IN, e && e.message === 'foreign' ? 'foreign' : 'err'); } catch (e2) { /* нет */ }
     }
   }
 
@@ -48,7 +54,7 @@
     var flag; try { flag = sessionStorage.getItem(IN); sessionStorage.removeItem(IN); } catch (e) { flag = null; }
     if (flag) setTimeout(function () {
       var C = window.Cal;
-      if (C && C.toast) C.toast(flag === 'err' ? 'Не получилось перенести данные. Скачайте резервную копию на старом сайте и загрузите её здесь.' : 'Данные перенесены. Добавьте этот адрес на главный экран вместо старого.');
+      if (C && C.toast) C.toast(flag === 'foreign' ? 'Ссылка переноса открыта не со старого сайта календаря, поэтому записи не тронуты.' : flag === 'err' ? 'Не получилось перенести данные. Скачайте резервную копию на старом сайте и загрузите её здесь.' : 'Данные перенесены. Добавьте этот адрес на главный экран вместо старого.');
     }, 600);
     banner();
   });
