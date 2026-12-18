@@ -25,7 +25,7 @@
     "@capgo/capacitor-social-login": "^9.0.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "^9.1.1"
+    "@capacitor/cli": "^9.2.0"
   },
   "private": true
 }
