@@ -22,7 +22,7 @@
     "@capacitor/preferences": "^9.0.2",
     "@capacitor/share": "^9.0.2",
     "@capacitor/status-bar": "^9.0.2",
-    "@capgo/capacitor-social-login": "^9.0.2"
+    "@capgo/capacitor-social-login": "^9.0.3"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.1.1"
