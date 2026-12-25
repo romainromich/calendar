@@ -51,7 +51,8 @@
 
     function btn(cls, text, on, label) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = cls; b.textContent = text;
+      b.type = 'button'; b.className = cls;
+      if (text.charAt(0) === '<') b.innerHTML = text; else b.textContent = text;
       if (label) b.setAttribute('aria-label', label);
       b.addEventListener('click', on);
       return b;
@@ -72,7 +73,8 @@
         mode === 'days' ? 'Выбрать месяц и год' : 'Вернуться к дням');
       title.append(Object.assign(document.createElement('span'), { className: 'dp-caret', textContent: mode === 'days' ? '▾' : '▴' }));
       var step = function (d) { return function () { if (mode === 'days') view = new Date(view.getFullYear(), view.getMonth() + d, 1); else view = new Date(view.getFullYear() + d, view.getMonth(), 1); paint(); }; };
-      head.append(title, btn('dp-nav', '‹', step(-1), mode === 'days' ? 'Предыдущий месяц' : 'Предыдущий год'), btn('dp-nav', '›', step(1), mode === 'days' ? 'Следующий месяц' : 'Следующий год'));
+      var arrow = function (d) { return '<svg class="gl" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+      head.append(title, btn('dp-nav', arrow('M14.5 6l-6 6 6 6'), step(-1), mode === 'days' ? 'Предыдущий месяц' : 'Предыдущий год'), btn('dp-nav', arrow('M9.5 6l6 6-6 6'), step(1), mode === 'days' ? 'Следующий месяц' : 'Следующий год'));
       el.append(head);
 
       if (mode === 'months') {

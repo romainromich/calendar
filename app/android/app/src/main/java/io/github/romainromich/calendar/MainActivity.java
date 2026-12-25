@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(AppSettingsPlugin.class);   // свой мини-плагин: открыть настройки приложения
         registerPlugin(AppIconPlugin.class);       // свой мини-плагин: значок на рабочем столе в цвет темы
+        registerPlugin(CalWidgetPlugin.class);     // свой мини-плагин: события для виджетов и нажатия на них
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

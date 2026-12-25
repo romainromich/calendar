@@ -23,8 +23,12 @@
   /* Документы. Адреса полные: в Android-приложении страница открыта как https://localhost. */
   var DOCS = 'https://prosto-skazhite-kogda.ru/', PD = 'calendar.pdConsent';
   var docLink = function (path, text) { return h('a', { href: DOCS + path, target: '_blank', rel: 'noopener' }, text); };
-  var consented = function () { try { return !!localStorage.getItem(PD); } catch (e) { return false; } };
-  var markConsent = function () { try { localStorage.setItem(PD, new Date().toISOString()); } catch (e) { /* без отметки */ } };
+  // Номер редакции согласия: увеличивайте, когда в consent/ добавляются новые данные. 2 — тексты сообщений от календаря
+  // (привычки, задачи, итоги недели). Отметка: «дата|номер»; у давших согласие по первой редакции номера нет.
+  var PDV = 2;
+  var consented = function () { try { return (+String(localStorage.getItem(PD) || '').split('|')[1] || 0) >= PDV; } catch (e) { return false; } };
+  var markConsent = function () { try { localStorage.setItem(PD, new Date().toISOString() + '|' + PDV); } catch (e) { /* без отметки */ } };
+  window.CalConsent = { ok: consented, mark: markConsent, link: docLink };
   // данные уходят на сервер только после входа по коду — согласие спрашиваем здесь, отдельным документом (152-ФЗ)
   function consentBox(onchange) {
     var cb = h('input', { type: 'checkbox', checked: consented(), onchange: function () { onchange(cb.checked); } });

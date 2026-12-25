@@ -8,7 +8,8 @@
    5) вход в Google нативным окном (в WebView Google вход запрещает);
    6) кнопка «Назад» закрывает окна и меню, а не приложение; цвет строки состояния — как у темы;
    7) при первом запуске — подсказка, как перенести данные из Chrome или старой версии приложения;
-   8) проверка обновлений: GitHub кладёт рядом с APK файл version.json, приложение сравнивает номер сборки. */
+   8) проверка обновлений: GitHub кладёт рядом с APK файл version.json, приложение сравнивает номер сборки;
+   9) виджеты рабочего стола: отдаём им готовый список событий и открываем то, на что в них нажали. */
 (function () {
   'use strict';
   var Cap = window.Capacitor;
@@ -25,7 +26,7 @@
   var pending = {}, flushT = null, ready = false;
   function queue(k, v) {
     pending[k] = v;
-    if (k === MAIN) planReminders();
+    if (k === MAIN) { planReminders(); planWidget(); }
     if (!ready) return;                          // пока не проверили, что восстанавливать нечего, — ничего не пишем
     clearTimeout(flushT); flushT = setTimeout(flush, 400);
   }
@@ -60,7 +61,7 @@
   }
 
   /* ---------- 2. напоминания ---------- */
-  var LN = P.LocalNotifications, CHANNEL = 'reminders', ACTIONS = 'cal-rem', DAYS = 7, MAX = 60;
+  var LN = P.LocalNotifications, CHANNEL = 'reminders', ACTIONS = 'cal-rem', NUDGES = 'nudges', ACT_OPEN = 'cal-open', DAYS = 7, MAX = 60;
   function nid(s) { var x = 0; for (var i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0; return (Math.abs(x) % 2000000000) + 1; }
   function C() { return window.Cal; }
   // Напоминания в приложении — настройка телефона, а не данных: включены по умолчанию, и резервная копия
@@ -96,10 +97,14 @@
       });
     }
     list.sort(function (a, b) { return a.at - b.at; });
-    return list.slice(0, MAX);
+    list = list.slice(0, MAX);
+    // сообщения от календаря (nudge.js) — сверх напоминаний, чтобы не вытеснять их
+    return window.CalNudge ? list.concat(window.CalNudge.ahead(DAYS)) : list;
   }
   function toNotif(it, extra) {
-    return { id: nid(it.k + (extra || '')), title: it.title, body: it.body, channelId: CHANNEL, actionTypeId: ACTIONS,
+    var quiet = it.kind && it.kind !== 'habit';     // «что завтра», отсчёт и итоги — тише напоминаний, «Отложить» им ни к чему
+    return { id: nid(it.k + (extra || '')), title: it.title, body: it.body, channelId: quiet ? NUDGES : CHANNEL, actionTypeId: quiet ? ACT_OPEN : ACTIONS,
+      largeBody: it.kind ? it.body : undefined,
       schedule: { at: new Date(it.at), allowWhileIdle: true }, smallIcon: 'ic_stat_cal', iconColor: accent(),
       group: 'calendar', extra: { cal: 1, k: it.k, date: it.date, id: it.id, title: it.title, body: it.body, snz: extra ? 1 : 0 } };
   }
@@ -124,7 +129,9 @@
   }
   if (LN) {
     LN.createChannel({ id: CHANNEL, name: 'Напоминания', description: 'О начале событий и «пора выходить»', importance: 5, visibility: 1, vibration: true, lights: true, lightColor: '#5EEAD4' }).catch(function () {});
-    LN.registerActionTypes({ types: [{ id: ACTIONS, actions: [{ id: 'snooze', title: 'Отложить на 10 мин' }, { id: 'open', title: 'Открыть' }] }] }).catch(function () {});
+    LN.createChannel({ id: NUDGES, name: 'Сообщения от календаря', description: 'Что завтра, отсчёт до экзаменов, итоги недели', importance: 3, visibility: 1 }).catch(function () {});
+    LN.registerActionTypes({ types: [{ id: ACTIONS, actions: [{ id: 'snooze', title: 'Отложить на 10 мин' }, { id: 'open', title: 'Открыть' }] },
+      { id: ACT_OPEN, actions: [{ id: 'open', title: 'Открыть' }] }] }).catch(function () {});
     LN.addListener('localNotificationActionPerformed', function (a) {
       var x = (a.notification && a.notification.extra) || {};
       if (a.actionId === 'snooze') {
@@ -132,6 +139,8 @@
         return;
       }
       if (x.upd) { openOut(x.upd); return; }       // уведомление об обновлении — скачать APK
+      // сообщение от календаря открывает своё: привычки, итоги, день; при холодном запуске nudge.js ещё не загружен
+      if (/(?:^|\|)n\|/.test(x.k || '')) { if (window.CalNudge) window.CalNudge.open(x.k); else N.openK = x.k; return; }
       // «Открыть» или нажатие на само уведомление: показать день события
       var c = C();
       if (c && x.date) { try { c.setAnchor(c.parseYmd(x.date)); c.render(); } catch (e) { /* не критично */ } }
@@ -272,6 +281,7 @@
       if (!s.isActive) return;
       var c = C(); if (c && c.render) c.render();
       planReminders();
+      planWidget();
       checkUpdate(false).catch(function () {});
     });
   }
@@ -325,7 +335,7 @@
       ls.setItem(UPD_AT, String(Date.now()));
       var mine = parseInt(r[0].build, 10) || 0;
       N.update = d.code > mine ? d : null;
-      if (N.update) announce(N.update, manual);
+      if (N.update) { announce(N.update, manual); tease(N.update, parseInt(r[0].version, 10) || 0); }
       return N.update;
     });
   }
@@ -346,6 +356,26 @@
     }).catch(function () {});
   }
   if (LN) LN.createChannel({ id: 'updates', name: 'Обновления приложения', description: 'Когда выходит новая версия', importance: 3, visibility: 1 }).catch(function () {});
+  // Назавтра в 18:30, если новую версию так и не поставили, — подкол про саму новинку (тексты в news.json на сайте).
+  // Один раз на сборку; после установки снимаем. Без согласия на подколы приходит обычный текст на «вы».
+  var TEASE = 78, TEASED = 'calendar.updTeased', NEWS = 'https://prosto-skazhite-kogda.ru/news.json';
+  function tease(d, mine) {
+    if (!LN || !Http || +ls.getItem(TEASED) >= d.code || !window.CalNudge) return;
+    Promise.all([Http.get({ url: NEWS, responseType: 'json' }), LN.checkPermissions()]).then(function (r) {
+      var n = r[0] && r[0].data;
+      if (typeof n === 'string') n = JSON.parse(n);
+      var t = n && n.v > mine && r[1].display === 'granted' ? window.CalNudge.newsText(n) : null;
+      if (!t) return null;                       // про эту сборку рассказывать нечего
+      var at = new Date(); at.setDate(at.getDate() + 1); at.setHours(18, 30, 0, 0);
+      return LN.schedule({ notifications: [{ id: TEASE, title: t.title, body: t.body + '\nНажмите, чтобы обновить.', largeBody: t.body + '\nНажмите, чтобы обновить.',
+        channelId: 'updates', smallIcon: 'ic_stat_cal', iconColor: accent(), schedule: { at: at }, extra: { upd: d.url } }] }).then(function () { ls.setItem(TEASED, String(d.code)); });
+    }).catch(function () { /* нет сети — попробуем при следующей проверке */ });
+  }
+  function untease() {
+    var code = +ls.getItem(TEASED) || 0;
+    if (!LN || !code) return;
+    N.appInfo().then(function (i) { if ((parseInt(i.build, 10) || 0) >= code) LN.cancel({ notifications: [{ id: TEASE }] }).catch(function () {}); }).catch(function () {});
+  }
   function updateSection() {
     var c = C(), h = c.h;
     var line = h('div', { class: 'small', style: 'margin:8px 0' }, 'Версия: …');
@@ -362,6 +392,74 @@
       h('p', { class: 'mute small', style: 'margin-top:0' }, 'Новые версии выходят на GitHub. Приложение проверяет их само и присылает уведомление; поставить можно поверх текущей, данные сохранятся.'),
       line, btn);
   }
+  /* ---------- 9. виджеты рабочего стола ---------- */
+  // Виджеты рисует Android (CalWidget.java), а что в какой день — считаем здесь: повторы, отмены и скрытые
+  // календари уже умеет eventsOn. Вперёд — полгода с запасом, чтобы виджет жил, даже если приложение не открывают.
+  var CW = P.CalWidget, W_BACK = 7, W_FWD = 200, W_STEP = 20, widT = null, widRun = 0, widWait = false;
+  function planWidget() {
+    if (!CW) return;
+    widWait = true;
+    clearTimeout(widT); widT = setTimeout(function () { sendWidget(false); }, 1200);
+  }
+  function widgetDay(c, key) {
+    return c.eventsOn(key).filter(function (e) { return !e._m.demo; }).map(function (e) {
+      var o = { i: String(e._m.id), s: e.start || 0, e: e.end || 0, t: String(e.title || '').slice(0, 80) };
+      if (e.place) o.p = c.remNote(e).body.split(' · ').pop().slice(0, 60);    // «3204» → «ауд. 3204»
+      if (c.isKey(e)) o.k = 1;
+      if (e.allDay) o.a = 1;
+      if (e._cont) o.c = 1;
+      return o;
+    });
+  }
+  // порциями, чтобы не подвешивать страницу; atOnce — приложение сворачивают, потом нам времени не дадут
+  function sendWidget(atOnce) {
+    var c = C();
+    if (!CW || !c || !c.S) return;
+    clearTimeout(widT); widWait = false;
+    var run = ++widRun, now = new Date(), base = new Date(now.getFullYear(), now.getMonth(), now.getDate()), i = -W_BACK, days = {};
+    (function step() {
+      if (run !== widRun) return;               // начали считать заново — старый счёт бросаем
+      for (var n = 0; i <= W_FWD && (atOnce || n < W_STEP); i++, n++) {
+        var key = c.ymd(c.addDays(base, i)), l = widgetDay(c, key);
+        if (l.length) days[key] = l;
+      }
+      if (i <= W_FWD) { setTimeout(step, 0); return; }
+      CW.update({ json: JSON.stringify({ ws: c.S.settings.weekStart === 0 ? 0 : 1, to: c.ymd(c.addDays(base, W_FWD)), days: days }) }).catch(function () { /* старая сборка без виджетов */ });
+    })();
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden && widWait) sendWidget(true); });
+
+  // нажали на виджет: «date|2026-12-25», «month|…», «new|…», «event|2026-12-25|id»
+  var wantOpen = null, domReady = false, touched = false;
+  // окно события, которое открыли и не трогали, при новом нажатии на виджет закрываем; если в нём уже что-то делали — не перебиваем
+  ['input', 'change', 'pointerdown', 'keydown'].forEach(function (n) {
+    document.addEventListener(n, function (e) { if (e.target.closest && e.target.closest('dialog')) touched = true; }, true);
+  });
+  document.addEventListener('close', function () { touched = !!document.querySelector('dialog[open]') && touched; }, true);
+  function openFromWidget() {
+    var c = C();
+    if (!wantOpen || !domReady || !c || !c.S) return;
+    var a = wantOpen.split('|'), kind = a[0], key = a[1] || '', busy = document.querySelector('dialog[open]');
+    wantOpen = null;
+    if (!/^\d{4}-\d\d-\d\d$/.test(key)) return;
+    var sp = document.getElementById('splash'); if (sp) sp.click();          // заставку пропускаем: человек уже знает, куда идёт
+    if (kind === 'date' || kind === 'month') {
+      var v = kind === 'date' ? 'day' : 'month';
+      if (c.S.settings.view !== v) { c.S.settings.view = v; c.save(); }
+    }
+    var now = c.ymd(new Date());
+    if (kind === 'month' && key.slice(0, 7) === now.slice(0, 7)) key = now;      // текущий месяц открываем на сегодня, а не на 1-м числе
+    c.setAnchor(c.parseYmd(key));
+    if (busy && !touched && busy.querySelector('#evTitle') && document.querySelectorAll('dialog[open]').length === 1) { busy.close(); busy = null; }
+    if (busy) return;                           // открыто окно с вводом — не перебиваем
+    if (kind === 'new') c.openEvent(null, { date: key });
+    if (kind === 'event') {
+      var id = a.slice(2).join('|'), e = c.eventsOn(key, true).filter(function (x) { return String(x._m.id) === id; })[0];
+      if (e) c.openEvent(e);
+    }
+  }
+  if (CW) CW.addListener('open', function (d) { wantOpen = String(d && d.act || ''); openFromWidget(); });
+
   var SB = P.StatusBar;
   function paintBar() {
     var m = document.querySelector('meta[name=theme-color]'), col = m && m.getAttribute('content');
@@ -375,6 +473,9 @@
     if (m) new MutationObserver(paintBar).observe(m, { attributes: true, attributeFilter: ['content'] });
     paintBar();
     planReminders();
+    planWidget();
+    domReady = true; openFromWidget();
+    untease();
     var c = C();
     if (c && c.extra) c.extra.push(updateSection);
     // после заставки «Подпись и ваш день» (~3 с + 0,45 с затухание) и демо-подсказки

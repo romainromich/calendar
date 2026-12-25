@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_date_month">Дата и месяц</string>
+    <string name="widget_date_month_about">Крупно сегодняшнее число, ближайшее событие и месяц</string>
+    <string name="widget_month_big">Календарь</string>
+    <string name="widget_month_big_about">Месяц целиком: стрелки, текущая неделя, ближайшее событие</string>
+    <string name="widget_agenda">Дата и дела</string>
+    <string name="widget_agenda_about">Что идёт сейчас и что дальше</string>
+    <string name="widget_date">Дата</string>
+    <string name="widget_date_about">Сегодняшнее число и сколько осталось событий</string>
+    <string name="widget_month">Месяц</string>
+    <string name="widget_month_about">Маленький календарь месяца</string>
+    <string name="widget_tiles">Стекляшки</string>
+    <string name="widget_tiles_about">Дата, сейчас, дальше и неделя на отдельных стёклах</string>
+    <!-- настройки виджета: сквозь окно видны обои, образец лежит прямо на них -->
+    <style name="WidgetSettings" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="colorAccent">#0FA98F</item>
+    </style>
+</resources>

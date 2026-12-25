@@ -34,7 +34,7 @@ html{-webkit-tap-highlight-color:transparent}
   #right{grid-column:1 / -1;position:static;height:auto;border-left:0;border-top:1px solid var(--line);flex-direction:row;flex-wrap:wrap}
   #right>section{flex:1 1 260px}
 }
-@media(max-width:760px){
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   #app{grid-template-columns:1fr}
   #side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
 }
@@ -62,6 +62,10 @@ html{-webkit-tap-highlight-color:transparent}
 .sec-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 
 .mini-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.mini-title{border:0;background:none;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-align:left}
+.mini-title .dp-caret,.mini-foot{display:none}
+#mini.months{grid-template-columns:repeat(3,minmax(0,1fr))}
+#mini.months button{padding:12px 0}
 #mini{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px 0;text-align:center}
 #mini .dow{font-size:.85em;color:var(--mute);padding-bottom:2px}
 #mini button{border:0;background:transparent;padding:5px 0;font-size:.92em;font-variant-numeric:tabular-nums}
@@ -257,7 +261,7 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
 #menuBtn,#bottomNav,#fab,#scrim{display:none}
 @media (pointer:coarse){.rz{display:none}}
 
-@media(max-width:760px){
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   body{font-size:max(var(--fs),14px)}
   #app{display:block;padding-bottom:76px}
   #side{position:fixed;left:0;top:0;bottom:0;width:290px;max-width:86vw;height:100%;z-index:30;transform:translateX(-100%);transition:transform .2s;border-right:1px solid var(--line)}
@@ -303,7 +307,7 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
 }
 
 /* ===== Дизайн H: мобильный экран «День» с линией времени ===== */
-@media(max-width:760px){
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   body{background:var(--bg)}
   body::before,body::after{content:"";position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(56px)}
   body::before{left:-90px;top:120px;width:260px;height:260px;background:var(--accent);opacity:calc(.09*var(--glow,1))}
@@ -430,7 +434,7 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
 }
 
 /* ===== Дизайн H: компьютер ===== */
-@media(min-width:761px){
+@media(min-width:761px) and (min-height:500.02px),(min-width:761px) and (pointer:fine),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px){
   body{background:var(--bg)}
   body::before,body::after{content:"";position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(90px)}
   body::before{left:-100px;top:60px;width:540px;height:540px;background:var(--accent);opacity:calc(.17*var(--glow,1))}
@@ -528,7 +532,7 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
   .empty.big{padding:28px 8px;text-align:center;line-height:1.6}
 }
 /* планшет: две колонки, правая панель — лентой под календарём */
-@media(min-width:761px) and (max-width:1180px){
+@media(min-width:761px) and (min-height:500.02px) and (max-width:1180px),(min-width:761px) and (pointer:fine) and (max-width:1180px),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px) and (max-width:1180px){
   #app{grid-template-columns:220px minmax(0,1fr)}
   /* не липнут: иначе лента правой панели наезжает на них при прокрутке (правило для #center ниже в файле) */
   #app>#side,#app>#center{position:relative;top:auto}
@@ -550,7 +554,7 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
 #tabSwitch svg{width:18px;height:18px}
 #tabSwitch button:hover{color:var(--ink)}
 #tabSwitch button[aria-current=page]{background:var(--accent);color:var(--onaccent);font-weight:700}
-@media(min-width:761px) and (max-width:900px){
+@media(min-width:761px) and (min-height:500.02px) and (max-width:900px),(min-width:761px) and (pointer:fine) and (max-width:900px),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px) and (max-width:900px){
   .wk .ev{padding:4px 5px}
   .wk .ev b{letter-spacing:-.03em}
 }
@@ -586,7 +590,7 @@ dialog[open].nope{animation:dlgNope .36s ease}
 @media(prefers-reduced-motion:reduce){dialog[open].nope{animation:none;outline:2px solid var(--accent);outline-offset:2px}}
 @keyframes sheetUp{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
 dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
-@media(max-width:760px){
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   dialog[open],dialog.wide-dlg[open]{margin:auto;width:calc(100vw - 24px);max-width:none;max-height:calc(100vh - 48px);border-radius:32px;padding:20px 16px 16px;box-sizing:border-box}
   dialog .row2{grid-template-columns:1fr 1fr}
   #evDialog .dlg-actions{position:sticky;bottom:-16px;background:linear-gradient(to bottom,transparent,var(--panel) 36%);padding:18px 0 4px;margin-bottom:-4px}
@@ -599,7 +603,7 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 .plancard.on .mute{color:var(--ink);opacity:.8}
 
 /* телефон: без горизонтальной прокрутки в диалогах */
-@media(max-width:760px){
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   dialog{overflow-x:hidden}
   dialog *{min-width:0}
   .cat-edit{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
@@ -611,7 +615,7 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 
 /* стрелка выхода в окне события (телефон) */
 #evBack{display:none}
-@media(max-width:760px){
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   #evDialog .dlg-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
   #evDialog .dlg-head h2{margin:0;flex:1}
   #evBack{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,transparent);color:var(--ink);padding:0;margin-right:-2px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -624,7 +628,7 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 .tmeta{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
 .durchip{appearance:none;-webkit-appearance:none;height:22px;padding:0 10px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--mute);font:inherit;font-size:12px;cursor:pointer}
 .durchip:hover,.durchip:focus-visible{color:var(--ink);border-color:var(--accent)}
-@media(max-width:760px){ .durchip{height:26px;border-radius:13px;font-size:12.5px} }
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){ .durchip{height:26px;border-radius:13px;font-size:12.5px} }
 .add-row input[type=text]{flex:1 1 60%}
 #right .add-row input[type=text]{flex:1 1 60%;min-width:0}
 #right .add-row input[type=date],.add-row input[type=date]{order:3;flex:1 1 44%;min-width:0}
@@ -636,7 +640,7 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 .quick .mic:hover{color:var(--ink);background:var(--hover)}
 .quick .mic.on{background:var(--accent);color:var(--onaccent);animation:micPulse 1.2s ease-in-out infinite}
 @keyframes micPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 50%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
-@media(max-width:760px){.quick .mic{width:36px;height:36px;right:5px}}
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){.quick .mic{width:36px;height:36px;right:5px}}
 
 /* привычки в линии дня */
 .tl-hab{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--panel) 55%,transparent);color:var(--ink);padding:9px 12px;font:inherit;cursor:pointer}
@@ -671,7 +675,7 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 
 /* телефон: шторка «Ещё» из четырёх плиток вместо списка календарей */
 .cat-vis{display:none}
-@media(max-width:760px){
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   #side .cats-sec{display:none}
   #openReview{order:1}#side #gcard{order:2}#themeToggle{order:3}#openSettings{order:4}
   #side #gcard{padding:12px;display:flex;flex-direction:column;gap:4px}
@@ -686,16 +690,16 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 #offlinePill{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid color-mix(in srgb,#F59E0B 70%,transparent);box-shadow:0 6px 24px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none;white-space:nowrap}
 #offlinePill[hidden]{display:none}
 #offlinePill i{width:8px;height:8px;border-radius:50%;background:#F59E0B}
-@media(min-width:761px){#offlinePill{bottom:18px}}
+@media(min-width:761px) and (min-height:500.02px),(min-width:761px) and (pointer:fine),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px){#offlinePill{bottom:18px}}
 #offlinePill{bottom:calc(96px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);isolation:isolate}
 #offlinePill::before{content:"";position:absolute;inset:-26px -48px;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.7) 0%,rgba(0,0,0,.45) 45%,transparent 75%);pointer-events:none}
 .offline #toasts{bottom:150px}
-@media(min-width:761px){#offlinePill{bottom:18px}.offline #toasts{bottom:70px}}
+@media(min-width:761px) and (min-height:500.02px),(min-width:761px) and (pointer:fine),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px){#offlinePill{bottom:18px}.offline #toasts{bottom:70px}}
 
 /* барабан дня */
 .tl>.tl-row{transform-origin:left center;will-change:transform,opacity}
 #fadeTop,#fadeBot{display:none;position:fixed;left:0;right:0;pointer-events:none;z-index:14}
-@media(max-width:760px){
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   .drum #fadeTop,.drum #fadeBot{display:block}
   #fadeTop{top:0;height:56px;background:linear-gradient(var(--bg),transparent)}
   #fadeBot{bottom:0;height:150px;background:linear-gradient(transparent,var(--bg) 80%)}
@@ -704,7 +708,7 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 
 /* запас снизу: последняя строка тоже может дойти до центра, эффект не пропадает у края */
 #app[data-view=day] #view{padding-bottom:50vh}
-@media(max-width:760px){#bottomNav{z-index:18}#fab{z-index:19}#fadeTop,#fadeBot{z-index:14}}
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){#bottomNav{z-index:18}#fab{z-index:19}#fadeTop,#fadeBot{z-index:14}}
 /* узкие телефоны (iPhone SE 1-го поколения, 320 px): подписи меню и плашка демо влезают целиком */
 @media(max-width:360px){
   #bottomNav{left:6px;right:66px;padding:3px}
@@ -712,8 +716,8 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
   #fab{right:8px;width:54px;height:54px;bottom:calc(25px + env(safe-area-inset-bottom))}
   #demoPill .dp-t{display:none}
 }
-@media(max-width:760px){.strip2{z-index:15}}
-@media(max-width:760px){#topbar,#app[data-view=day] #topbar{position:relative;z-index:15}}
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){.strip2{z-index:15}}
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){#topbar,#app[data-view=day] #topbar{position:relative;z-index:15}}
 
 /* заставка запуска «Подпись и ваш день»: медаль как на иконке, фон и текст из темы */
 #splash{--sa:#5EEAD4;--sb:#A78BFA;--sbg:#0E1116;--sink:#E8ECF1;position:fixed;inset:0;z-index:1000;background:var(--sbg);color:var(--sink);display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}
@@ -740,6 +744,95 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 @keyframes spUp{from{transform:none}to{transform:translateY(-60px)}}
 @keyframes spRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash .sp-m,#splash .sp-c{stroke-dashoffset:0}#splash .sp-dot{transform:none}#splash .sp-box{transform:translateY(-60px)}}
+/* новогодние заставки по темам (ny.js): одна шкала 6 с на все элементы; к 2,5 с всё на месте, в 3,5 с заставка уходит (splash.js) */
+#splash.ny{background:var(--sbg0)}
+#splash.ny.hold *{animation-play-state:paused}
+#splash.ny .n-bg{position:absolute;inset:0;background:linear-gradient(180deg,var(--sbg),var(--sbg2));animation-name:nIn}
+#splash.ny *{animation-duration:6s;animation-timing-function:cubic-bezier(.3,.7,.3,1);animation-fill-mode:both;animation-delay:0s}
+#splash.ny .n-box{position:relative;width:184px;height:184px;transform:translateY(-76px)}
+#splash.ny .n-coin,#splash.ny .n-svg{display:block;width:100%;height:100%;overflow:visible}
+#splash.ny .sp-info{top:calc(100% + 14px)}
+#splash.ny .sp-date{animation-name:nL1}
+#splash.ny .sp-l{animation-name:nL2}
+#splash.ny .sp-l+.sp-l{animation-name:nL3;animation-delay:0s}
+#splash.ny .sp-wm{animation-name:nW}
+#splash.ny .n-m,#splash.ny .n-c{stroke-dasharray:1}
+#splash.ny .n-m{animation-name:nM}
+#splash.ny .n-c{animation-name:nC}
+#splash.ny :is(.n-d,.n-h,.n-glow,.n-fire,.n-lamp,.n-grow,.n-sp1,.n-sp2,.n-wax,.n-stamp,.n-sh){transform-box:fill-box;transform-origin:center}
+#splash.ny .n-d{animation-name:nD}
+#splash.ny .n-h{opacity:0;animation-name:nH}
+#splash.ny .n-glow{animation-name:nGlow}
+@keyframes nIn{0%{opacity:0}5%,100%{opacity:1}}
+@keyframes nM{0%,17%{stroke-dashoffset:1;opacity:0}17.5%{opacity:1}27%,100%{stroke-dashoffset:0;opacity:1}}
+@keyframes nC{0%,25%{stroke-dashoffset:1;opacity:0}25.5%{opacity:1}32%,100%{stroke-dashoffset:0;opacity:1}}
+@keyframes nD{0%,31%{transform:scale(0)}35%{transform:scale(1.35)}38%,100%{transform:scale(1)}}
+@keyframes nH{0%,37%{transform:scale(1);opacity:0}38%{opacity:.6}50%,100%{transform:scale(3);opacity:0}}
+@keyframes nGlow{0%,3%{opacity:0;transform:scale(.7)}20%,100%{opacity:1;transform:none}}
+@keyframes nL1{0%,29%{opacity:0;transform:translateY(10px)}35%,100%{opacity:1;transform:none}}
+@keyframes nL2{0%,32%{opacity:0;transform:translateY(10px)}38%,100%{opacity:1;transform:none}}
+@keyframes nL3{0%,35%{opacity:0;transform:translateY(10px)}41%,100%{opacity:1;transform:none}}
+@keyframes nW{0%,28%{opacity:0}35%,100%{opacity:1}}
+/* мандарин катится */
+#splash.ny-fir .n-coin{animation-name:nRollX}
+#splash.ny-fir .n-roll{transform-box:view-box;transform-origin:256px 284px;animation-name:nRollR}
+@keyframes nRollX{0%{transform:translateX(calc(-50vw - 100px))}15%{transform:translateX(9px)}20%,100%{transform:none}}
+@keyframes nRollR{0%{transform:rotate(-420deg)}15%{transform:rotate(13deg)}20%{transform:rotate(-6deg)}25%,100%{transform:none}}
+/* шар на нитке */
+#splash.ny-cabin .n-coin{transform-origin:50% -300px;animation-name:nSwing}
+@keyframes nSwing{0%{transform:translateY(-60vh) rotate(5deg)}12%{transform:translateY(10px) rotate(-3.6deg)}18%{transform:rotate(2.4deg)}24%{transform:rotate(-1.4deg)}30%{transform:rotate(.7deg)}36%,100%{transform:none}}
+/* монета: крутится в объёме, встаёт лицом, потом блик */
+#splash.ny-velvet .n-box{perspective:620px;animation-name:nIn}
+#splash.ny-velvet .n-coin{position:absolute;inset:0;transform-style:preserve-3d;animation-name:nSpin}
+#splash.ny-velvet .n-svg{position:absolute;inset:0;backface-visibility:hidden}
+#splash.ny-velvet .n-coin .n-svg{transform:translateZ(7px)}
+#splash.ny-velvet .n-coin .n-rev{transform:rotateY(180deg) translateZ(7px)}
+#splash.ny-velvet .n-e{position:absolute;inset:11.8%;border-radius:50%;background:repeating-conic-gradient(#E9C473 0 1.6deg,#8A5C1E 1.6deg 3.2deg)}
+#splash.ny-velvet .n-e1{background:#F6DD98}
+#splash.ny-velvet .n-shine{transform-box:view-box;transform:translateX(380px);animation-name:nShine}
+@keyframes nSpin{0%{transform:rotateX(16deg) rotateY(-800deg) scale(.5);animation-timing-function:cubic-bezier(.22,.55,.4,1)}23%{transform:rotateX(5deg) rotateY(20deg) scale(1.02);animation-timing-function:ease-in-out}28%{transform:rotateX(0deg) rotateY(-9deg) scale(1);animation-timing-function:ease-in-out}33%,100%{transform:rotateX(0deg) rotateY(0deg) scale(1)}}
+@keyframes nShine{0%,38%{transform:translateX(-380px)}52%,100%{transform:translateX(380px)}}
+/* чеканка проступает */
+#splash.ny-frost .n-coin{animation-name:nPop}
+#splash.ny-frost .n-grow{animation-name:nGrow}
+@keyframes nPop{0%{transform:scale(.8);opacity:0}8%,100%{transform:none;opacity:1}}
+@keyframes nGrow{0%,7%{transform:scale(0)}24%,100%{transform:scale(1)}}
+/* сургуч: ровная капля, удар — и в ней печать; края выдавливает наружу */
+#splash.ny-berry .n-wax{animation-name:nWax}
+#splash.ny-berry .n-done{animation-name:nDone}
+#splash.ny-berry .n-stamp{animation-name:nStamp}
+#splash.ny-berry .n-sh{opacity:0;animation-name:nSh}
+#splash.ny-berry .n-m,#splash.ny-berry .n-c,#splash.ny-berry .n-d{animation-name:none}
+@keyframes nWax{0%,2%{transform:scale(.1);opacity:0}4%{opacity:1}13%{transform:scale(.95)}18%{transform:scale(.965);animation-timing-function:cubic-bezier(.6,0,.9,.5)}20%{transform:scale(.87);animation-timing-function:cubic-bezier(.1,.7,.3,1)}23%{transform:scale(1.05);animation-timing-function:ease-in-out}26.5%{transform:scale(.99);animation-timing-function:ease-in-out}30%,100%{transform:none;opacity:1}}
+@keyframes nDone{0%,18.9%{opacity:0;animation-timing-function:linear}20%,100%{opacity:1}}
+@keyframes nStamp{0%,18.9%{transform:scale(1.16)}20.5%,100%{transform:none}}
+@keyframes nSh{0%,18%{opacity:0;transform:scale(1.08);animation-timing-function:ease-in}20%{opacity:1;transform:none;animation-timing-function:ease-out}28%,100%{opacity:0;transform:none}}
+/* сияние от горизонта */
+#splash.ny-aurora .n-coin{animation-name:nPop}
+#splash.ny-aurora .n-rise{animation-name:nRise}
+@keyframes nRise{0%,4%{transform:translateY(420px)}26%,100%{transform:translateY(-190px)}}
+/* снежный шар */
+#splash.ny-snow .n-coin{transform-origin:50% 60%;animation-name:nShake}
+#splash.ny-snow .n-fl{animation-name:nFall}
+@keyframes nShake{0%{transform:scale(.85);opacity:0}4%{transform:rotate(-9deg);opacity:1}7%{transform:rotate(8deg)}10%{transform:rotate(-6deg)}13%{transform:rotate(3deg)}17%,100%{transform:none;opacity:1}}
+@keyframes nFall{0%{transform:translate(var(--x),var(--y))}13%{transform:translate(calc(var(--x)*-.7),calc(var(--y)*-.6))}58%,100%{transform:none}}
+/* огонёк и бенгальский огонь */
+#splash.ny .n-lamp{animation-name:nLamp}
+#splash.ny .n-fire{animation-name:nFire}
+#splash.ny .n-rim{animation-name:nRim}
+#splash:is(.ny-lamp,.ny-city) .n-c{animation-name:nC2}
+#splash:is(.ny-lamp,.ny-city) .n-m{animation-name:nM2}
+@keyframes nLamp{0%,3%{opacity:0;transform:scale(.6)}4%{opacity:.9}6%{opacity:.15}8%{opacity:.9}9.5%{opacity:.3}12%{opacity:1;transform:scale(1.25)}16%,100%{opacity:1;transform:none}}
+@keyframes nFire{0%,9%{opacity:0;transform:scale(.2)}20%{opacity:1;transform:scale(1.06)}27%,100%{opacity:1;transform:none}}
+@keyframes nRim{0%,10%{opacity:0}25%,100%{opacity:1}}
+@keyframes nC2{0%,13%{stroke-dashoffset:1;opacity:0}13.5%{opacity:1}21%,100%{stroke-dashoffset:0;opacity:1}}
+@keyframes nM2{0%,19%{stroke-dashoffset:1;opacity:0}19.5%{opacity:1}30%,100%{stroke-dashoffset:0;opacity:1}}
+#splash.ny .n-sp2{opacity:0}
+#splash.ny .n-sp1{animation-name:nSp1}
+#splash.ny .n-sp2{animation-name:nSp2}
+@keyframes nSp1{0%,8%{opacity:0;transform:scale(.1)}13%{opacity:1;transform:scale(1.5)}17%{opacity:.35;transform:scale(1.2)}21%{opacity:1;transform:scale(1.45)}25%{opacity:.4;transform:scale(1.1)}29%{opacity:1;transform:scale(1.25)}34%{opacity:.6;transform:scale(1)}40%,100%{opacity:1;transform:none}}
+@keyframes nSp2{0%,11%{opacity:0;transform:scale(.6)}16%{opacity:1;transform:scale(1.5)}20%{opacity:.3;transform:scale(1.1)}24%{opacity:1;transform:scale(1.4)}29%{opacity:.25;transform:scale(1.1)}33%{opacity:.8;transform:scale(1.15)}40%,100%{opacity:0;transform:scale(.9)}}
+@media(prefers-reduced-motion:reduce){#splash.ny .n-box{transform:translateY(-76px)}}
 /* тост с действием «Отменить» */
 .toast{align-items:center}
 .toast .toast-act{flex:none;padding:6px 12px;border-radius:8px;color:var(--accentInk);border-color:color-mix(in srgb,var(--accent) 45%,transparent);font-weight:600}
@@ -769,8 +862,8 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 /* быстрый ввод: подсказка поверх полосы дней, на ПК поле раскрывается при вводе */
 #topbar{z-index:8}
 #quickPop{z-index:40}
-@media(max-width:760px){#topbar,#app[data-view=day] #topbar{z-index:16}}
-@media(min-width:761px){
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){#topbar,#app[data-view=day] #topbar{z-index:16}}
+@media(min-width:761px) and (min-height:500.02px),(min-width:761px) and (pointer:fine),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px){
   .quick{transition:flex-basis .25s ease,min-width .25s ease}
   .quick:focus-within{flex:1 1 420px;min-width:320px;max-width:460px}
   #quickPop{min-width:340px}
@@ -802,6 +895,7 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 #mini button.inweek{background:color-mix(in srgb,var(--accent) 9%,transparent);color:inherit;border-radius:0}
 #mini button.sel:not(.today){box-shadow:inset 0 0 0 1.5px var(--accent);border-radius:6px}
 #mini button.has::after{content:"";position:absolute;left:50%;bottom:1px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--mute)}
+#mini button.today{background:var(--accent);color:var(--onaccent);border-radius:6px}
 #mini button.today.has::after{background:var(--onaccent)}
 /* настройки разделами */
 dialog#setDialog{width:min(920px,95vw);padding-top:0}
@@ -813,7 +907,7 @@ dialog#setDialog{width:min(920px,95vw);padding-top:0}
 .set-nav button.on{color:var(--ink);background:color-mix(in srgb,var(--accent) 14%,transparent);font-weight:600}
 .set-main .set-sec{scroll-margin-top:70px}
 .set-main .set-sec:first-child{border-top:0}
-@media(max-width:760px){
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   .set-layout{grid-template-columns:1fr;gap:4px}
   .set-nav{flex-direction:row;overflow-x:auto;top:58px;z-index:2;background:var(--panel);padding:4px 0 8px;scrollbar-width:none;margin:0 -4px}
   .set-nav::-webkit-scrollbar{display:none}
@@ -882,7 +976,7 @@ dialog#setDialog{width:min(920px,95vw);padding-top:0}
   .nav .icon-btn{min-width:44px}
 }
 /* неделя на телефоне: короткие названия («Матем.», «Физика») должны влезать в колонку ~44 px */
-@media(max-width:760px){.wk .ev b{letter-spacing:-.03em}}
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){.wk .ev b{letter-spacing:-.03em}}
 /* без наведения крестик удаления задачи не может прятаться до hover */
 @media(hover:none){.item .x{opacity:.75}}
 /* события вне часов сетки: метка у верхнего или нижнего края колонки */
@@ -908,7 +1002,7 @@ dialog#setDialog{width:min(920px,95vw);padding-top:0}
 .mo-cell:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .pick-list{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
 /* неделя на телефоне: важное — уголок вместо ⚑, короткое событие — одна строка */
-@media(max-width:760px){
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   .ev.key::after{content:"";position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 9px 9px 0;border-color:transparent var(--c) transparent transparent}
   .ev.short{padding-top:1px;padding-bottom:1px}
   .ev.short b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset}
@@ -981,7 +1075,7 @@ dialog.imp-dlg{width:min(1080px,96vw)}
 @media(max-width:1500px){.demo-tail{display:none}}
 #demoPill{display:none}
 /* на телефоне — маленькая кнопка над нижним меню и шторка по нажатию */
-@media(max-width:760px){
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   .demo-bar{display:none}
   #demoPill{display:flex;align-items:center;gap:2px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:17;
     max-width:calc(100vw - 24px);height:44px;padding:0 4px 0 14px;border-radius:22px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
@@ -998,7 +1092,7 @@ dialog.imp-dlg{width:min(1080px,96vw)}
 /* компьютер: центральная колонка — такая же карточка во всю высоту окна, как боковые.
    Прокручивается только календарь внутри неё, поэтому верхняя панель со скруглёнными углами
    всегда на месте, а строка дат недели прилипает к верху календаря и закрывает сетку */
-@media(min-width:761px){
+@media(min-width:761px) and (min-height:500.02px),(min-width:761px) and (pointer:fine),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px){
   #center{position:sticky;top:14px;height:calc(100vh - 28px);min-height:0;overflow:hidden}
   #topbar,#app[data-view=day] #topbar{position:relative;top:auto;background:transparent;border-radius:27px 27px 0 0}
   #view{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
@@ -1027,7 +1121,7 @@ input.tpick.tpick-bad{border-color:var(--danger,#e5484d) !important;box-shadow:0
 .tw-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px 6px;font-size:13px;color:var(--mute);font-weight:600}
 .tw-ok{min-height:30px;height:30px;padding:0 14px;font-size:13px}
 .tw-cols{position:relative;display:flex;align-items:stretch;height:180px}
-.tw-band{position:absolute;left:0;right:0;top:72px;height:36px;border-radius:10px;background:var(--hover);pointer-events:none}
+.tw-band{position:absolute;left:0;right:0;top:calc(50% - 18px);height:36px;border-radius:10px;background:var(--hover);pointer-events:none}
 .tw-col{position:relative;flex:1;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;border-radius:10px;
   -webkit-mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent)}
 .tw-col::-webkit-scrollbar{display:none}
@@ -1035,6 +1129,13 @@ input.tpick.tpick-bad{border-color:var(--danger,#e5484d) !important;box-shadow:0
 .tw-item{height:36px;line-height:36px;text-align:center;scroll-snap-align:center;font-size:21px;font-variant-numeric:tabular-nums;color:var(--mute);cursor:pointer;user-select:none}
 .tw-item.on{color:var(--ink);font-weight:700}
 .tw-sep{position:relative;align-self:center;font-size:21px;font-weight:700;padding:0 2px;pointer-events:none}
+/* барабан со словами: календарь, повтор, напоминание */
+select[data-wheel]{pointer-events:none}
+label.field:has(select[data-wheel]){cursor:pointer}
+.tw-col,.tw-sep{z-index:1}
+.tw-head .btn.tw-ok{height:34px;min-height:34px;padding:0 16px;font-size:14px}
+.tw-words .tw-item{font-size:17px;padding:0 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tw-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px;vertical-align:1px}
 #habitForm input.tpick{flex:0 0 96px;min-width:0}
 /* своя полоса прокрутки: тонкая, в цвет темы, без стрелок (Chrome, Edge, Яндекс, Safari) */
 ::-webkit-scrollbar{width:12px;height:12px;background:transparent}
@@ -1105,40 +1206,287 @@ html[data-bg] #app::before{display:none}                                   /* з
 .bg-dim input[type=range]{flex:1;max-width:240px;accent-color:var(--accent)}
 .bg-block .check{margin-top:6px}
 
-/* ===== стеклянная тема: панели полупрозрачные, сквозь них размытый фон ===== */
-html[data-glass]{--glass:color-mix(in srgb,var(--panel) 42%,transparent);--glass-edge:color-mix(in srgb,#fff 16%,transparent)}
-html[data-glass][data-day]{--glass:color-mix(in srgb,var(--panel) 52%,transparent);--glass-edge:color-mix(in srgb,#fff 60%,transparent)}
-html[data-glass] #side,html[data-glass] #center,html[data-glass] #right section,html[data-glass] .strip2,html[data-glass] #bottomNav,
-html[data-glass] .demo-bar,html[data-glass] #demoPill{
-  background:var(--glass) !important;border-color:var(--glass-edge) !important;
-  -webkit-backdrop-filter:blur(30px) saturate(180%) !important;backdrop-filter:blur(30px) saturate(180%) !important;
-  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent),0 10px 40px rgba(0,0,0,.22)}
-html[data-glass] dialog,html[data-glass] .csel-pop,html[data-glass] .tw-pop,html[data-glass] .dp-pop{
-  background:color-mix(in srgb,var(--panel) 70%,transparent);border-color:var(--glass-edge);
-  -webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%)}
-html[data-glass] .wk-head:not(.wk-allday){background:color-mix(in srgb,var(--panel) 35%,transparent) !important}
-html[data-glass] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),html[data-glass] select,html[data-glass] textarea{
-  background-color:color-mix(in srgb,var(--panel) 45%,transparent)}
-@media(min-width:761px){
-  html[data-glass] #right{background:transparent !important;border:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+/* ===== стеклянная тема (glass.js) =====
+   Как в iOS: стекло только у того, что плавает над фоном, — кнопок, меню, полосы дней, боковых панелей.
+   Расписание лежит прямо на фоне. --lens — преломление краёв (Chromium), без него остаётся размытие. */
+html[data-glass]{
+  --glass:color-mix(in srgb,color-mix(in srgb,var(--panel) 88%,#fff) 26%,transparent);--glass-strong:color-mix(in srgb,color-mix(in srgb,var(--panel) 92%,#fff) 36%,transparent);
+  --glass-edge:color-mix(in srgb,#fff 15%,transparent);--glass-fx:blur(2px) saturate(140%) brightness(1.12);
+  --mute:color-mix(in srgb,var(--ink) 74%,var(--panel));
+  --rim:0 0 0 .5px rgba(0,0,0,.35);
+  --lift:0 8px 26px rgba(0,0,0,.26)}
+html[data-glass][data-day]{
+  --glass:color-mix(in srgb,#fff 26%,transparent);--glass-strong:color-mix(in srgb,#fff 34%,transparent);--glass-edge:color-mix(in srgb,#fff 70%,transparent);
+  --rim:0 0 0 .5px rgba(60,84,120,.22);
+  --lift:0 8px 26px rgba(40,70,110,.16)}
+html[data-glass] #bottomNav,html[data-glass] .strip2,html[data-glass] .wk-chip,html[data-glass] .wk-arr,html[data-glass] #topbar .icon-btn,html[data-glass] #today,
+html[data-glass] .quick input,html[data-glass] #demoPill{
+  background:var(--glass) !important;border:1px solid var(--glass-edge) !important;border-image:var(--rimg,none) !important;box-shadow:var(--rim),var(--lift);
+  -webkit-backdrop-filter:var(--glass-fx) !important;backdrop-filter:var(--glass-fx) var(--lens,) !important}
+html[data-glass] #topbar .icon-btn,html[data-glass] #today,html[data-glass] .wk-arr,html[data-glass] #fab,html[data-glass] .wk-chip{transition:transform .28s cubic-bezier(.3,1.6,.5,1),background-color .2s}
+html[data-glass] #topbar .icon-btn:active,html[data-glass] #today:active,html[data-glass] .wk-arr:active,html[data-glass] .wk-chip:active{transform:scale(1.08);background:var(--glass-strong) !important}
+/* цветное стекло у главной кнопки и выбранного дня */
+html[data-glass] #fab,html[data-glass] .btn.primary,html[data-glass] .sd.sel{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 86%,#fff),var(--accent) 60%)}
+html[data-glass] #fab{border:1px solid transparent;border-image:var(--rimg,none);box-shadow:var(--rim),0 8px 26px color-mix(in srgb,var(--accent) 34%,transparent)}
+html[data-glass] #fab:active{transform:scale(1.1)}
+html[data-glass] .sd.sel{box-shadow:inset 1px 1px 1px -.4px rgba(255,255,255,.75),0 4px 14px color-mix(in srgb,var(--accent) 30%,transparent)}
+/* капля под выбранным разделом */
+#navDrop{display:none}
+html[data-glass] #navDrop{display:block;position:absolute;left:0;top:4px;bottom:4px;border-radius:24px;pointer-events:none;box-sizing:border-box;
+  background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.1)),color-mix(in srgb,var(--panel) 26%,transparent);border:1px solid rgba(255,255,255,.16);border-image:var(--rimg,none)}
+html[data-glass][data-day] #navDrop{background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.4))}
+html[data-glass] #bottomNav.ready #navDrop{transition:transform .46s cubic-bezier(.3,1.28,.4,1),width .46s cubic-bezier(.3,1.28,.4,1)}
+html[data-glass] #navDrop[hidden]{display:none}
+html[data-glass] #bottomNav{touch-action:none}
+/* стекло прозрачное: тень держит текст читаемым над светлыми местами картинки */
+html[data-glass]:not([data-day]) :is(#bottomNav,.strip2,.wk-chip,#demoPill,#side,#center,#right section){text-shadow:0 0 3px rgba(0,0,0,.55),0 1px 8px rgba(0,0,0,.5)}
+html[data-glass] :is(.btn.primary,.sd.sel,.seg button[aria-pressed=true],.seg .on,.ev,.logo,.brand *:not(b)){text-shadow:none}
+html[data-glass]:not([data-day]) #bottomNav button{color:color-mix(in srgb,var(--ink) 88%,transparent)}
+html[data-glass]:not([data-day]) #bottomNav svg{filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+html[data-glass]:not([data-day]) #right .habit{background:color-mix(in srgb,var(--panel) 52%,transparent)}
+html[data-glass] #right :is(input:not([type=checkbox]),select,.csel){background-color:color-mix(in srgb,var(--bg) 42%,transparent);border-color:var(--glass-edge)}
+/* красные пометки на тёмном стекле светлее: иначе не читаются */
+html[data-glass]:not([data-day]) .late:not(.tl-hab),html[data-glass]:not([data-day]) .dl-when.late,html[data-glass]:not([data-day]) .dl-when.soon{color:#FF8A80}
+html[data-glass] #bottomNav.press #navDrop{filter:brightness(1.25)}
+html[data-glass] #bottomNav button{position:relative;background:transparent !important;color:var(--mute)}
+html[data-glass] #bottomNav button[aria-current=page]{color:var(--accentInk) !important}
+/* окна, выпадающие списки и нижняя шторка — матовое стекло: под ними много текста */
+html[data-glass] dialog,html[data-glass] .csel-pop,html[data-glass] .tw-pop,html[data-glass] .dp-pop,html[data-glass] #quickPop{
+  background:color-mix(in srgb,var(--panel) 62%,transparent);border:1px solid var(--glass-edge);border-image:var(--rimg,none);box-shadow:var(--rim),0 24px 70px rgba(0,0,0,.42);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}
+html[data-glass] dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),html[data-glass] dialog select,html[data-glass] dialog textarea{
+  background-color:color-mix(in srgb,var(--bg) 46%,transparent)}
+html[data-glass] .demo-bar,html[data-glass] .tl-hab{background:var(--glass) !important;border-color:var(--glass-edge) !important}
+html[data-glass] .col.today,html[data-bg] .col.today{background-color:color-mix(in srgb,var(--accent) 8%,transparent)}
+html[data-glass] .tl-row:not(.past):not(.now):not(.win) .dot{background:color-mix(in srgb,var(--bg) 60%,transparent)}
+@media(min-width:761px) and (min-height:500.02px),(min-width:761px) and (pointer:fine),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px){
+  html[data-glass] #side,html[data-glass] #center,html[data-glass] #right section{
+    background:var(--glass-strong) !important;border:1px solid var(--glass-edge) !important;border-image:var(--rimg,none) !important;border-radius:36px !important;box-shadow:var(--rim),var(--lift);
+    -webkit-backdrop-filter:blur(3px) saturate(140%) !important;backdrop-filter:blur(3px) saturate(140%) var(--lens,) !important}
+  html[data-glass] #right{background:transparent !important;border:0 !important;box-shadow:none !important}
+  /* внутри панели второе стекло не видно: там только блик и лёгкая заливка */
+  html[data-glass] #topbar .icon-btn,html[data-glass] #today,html[data-glass] .quick input,html[data-glass] .seg,html[data-glass] .wk-chip,html[data-glass] .wk-arr,html[data-glass] .btn:not(.primary):not(.danger){
+    background:color-mix(in srgb,var(--ink) 7%,transparent) !important;border-color:var(--glass-edge) !important;
+    box-shadow:none;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+  html[data-glass] #topbar .icon-btn:hover,html[data-glass] #today:hover,html[data-glass] .btn:not(.primary):not(.danger):hover{background:color-mix(in srgb,var(--ink) 13%,transparent) !important}
+  html[data-glass] .wk-head:not(.wk-allday){background:color-mix(in srgb,var(--panel) 40%,transparent) !important}
+  html[data-glass] .ev{background:color-mix(in srgb,var(--c) 30%,color-mix(in srgb,var(--panel) 35%,transparent))}
 }
-/* со своим фоном или стеклом сегодняшний столбец и шапка недели на телефоне тоже прозрачные */
-html[data-bg] .col.today,html[data-glass] .col.today{background-color:color-mix(in srgb,var(--accent) 8%,transparent)}
-@media(max-width:760px){
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   html[data-bg] .wk-head,html[data-glass] .wk-head{background:color-mix(in srgb,var(--bg) 55%,transparent) !important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-}
-/* телефон со своим фоном / стеклом: центральная область — это весь экран, её не размываем;
-   стекло только у отдельных элементов, а затемнения сверху и снизу — мягче, чтобы не было серой пелены */
-@media(max-width:760px){
-  html[data-glass] #center{background:transparent !important;border:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
-  html[data-glass] #topbar button,html[data-glass] #topbar .btn,html[data-glass] #menuBtn{
-    background:var(--glass) !important;border:1px solid var(--glass-edge) !important;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+  html[data-glass] #right section{background:var(--glass-strong) !important;border:1px solid var(--glass-edge) !important;border-image:var(--rimg,none) !important;border-radius:32px !important;box-shadow:var(--rim);
+    -webkit-backdrop-filter:blur(3px) saturate(140%);backdrop-filter:blur(3px) saturate(140%) var(--lens,)}
+  html[data-glass] #side{background:color-mix(in srgb,var(--panel) 62%,transparent) !important;border:1px solid var(--glass-edge) !important;border-image:var(--rimg,none) !important;-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}
+  html[data-glass] #app.menu #side{box-shadow:var(--rim),0 -20px 60px rgba(0,0,0,.45)}
+  /* нижнее меню: одни значки, у выбранного раскрывается подпись, соседи раздвигаются (ширины считает glass.js) */
+  html[data-glass] #bottomNav{display:flex;height:58px;bottom:calc(23px + env(safe-area-inset-bottom));right:84px;border-radius:29px;padding:0 5px;
+    --glass:color-mix(in srgb,var(--panel) 15%,transparent);--glass-fx:blur(1px) saturate(135%) brightness(1.1)}
+  html[data-glass] #bottomNav button{flex:none;width:var(--w,20%);height:100%;flex-direction:row;gap:0;font-size:14.5px;letter-spacing:-.01em;border-radius:24px;overflow:hidden}
+  html[data-glass] #bottomNav button svg{flex:none;width:23px;height:23px}
+  html[data-glass] #bottomNav button span{flex:none;max-width:none;width:0;margin-left:0;opacity:0;text-align:left;font-weight:700;text-overflow:clip}
+  html[data-glass] #bottomNav button.open span{width:var(--lw,auto);margin-left:7px;opacity:1}
+  html[data-glass] #bottomNav button.open{color:var(--accentInk) !important}
+  html[data-glass] #bottomNav button[aria-current=page]:not(.open){color:color-mix(in srgb,var(--accentInk) 82%,var(--ink)) !important}
+  html[data-glass] #bottomNav.ready button{transition:width .46s cubic-bezier(.3,1.28,.4,1),color .2s}
+  html[data-glass] #bottomNav.ready button span{transition:width .46s cubic-bezier(.3,1.28,.4,1),margin .46s,opacity .16s}
+  html[data-glass] #bottomNav.ready button.open span{transition:width .46s cubic-bezier(.3,1.28,.4,1),margin .46s,opacity .3s .12s}
+  html[data-glass] #fab{width:56px;height:56px;border-radius:28px;bottom:calc(24px + env(safe-area-inset-bottom));background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 82%,#fff),color-mix(in srgb,var(--accent) 94%,transparent) 60%)}
+  /* свой фон и стекло: затемнения сверху и снизу мягче, без серой пелены */
   html[data-bg] #fadeTop{background:linear-gradient(color-mix(in srgb,var(--bg) 65%,transparent),transparent)}
   html[data-bg] #fadeBot{background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 70%,transparent) 85%)}
   html[data-bg] #app::after{background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 70%,transparent) 80%)}
   html[data-bg] .wk-allday,html[data-bg] .wk-head{background:color-mix(in srgb,var(--bg) 45%,transparent) !important}
+  /* картинка темы уже темнее там, где текст: второй слой закрыл бы её низ */
+  html[data-scene] #app::after{display:none}
+  html[data-scene] #fadeTop{height:44px}
+  html[data-scene] #fadeBot{height:110px;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 38%,transparent))}
 }
-html[data-glass] .wk-chip{background:var(--glass) !important;border:1px solid var(--glass-edge) !important;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+/* фон новогодней темы: украшения внизу картинки, поэтому прижата к низу; lvh — чтобы не прыгала вместе с адресной строкой */
+html[data-scene] #bgLayer{background-position:50% 100%;background-size:cover;bottom:auto;height:100vh;height:100lvh}
+/* «Снежная ночь»: редкие неподвижные снежинки */
+html[data-scene=snow] #bgLayer::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 38px 60px,rgba(225,238,255,0.55) 0 1.6px,transparent 2.4000000000000004px) 0 0/190px 230px,radial-gradient(circle at 120px 170px,rgba(225,238,255,0.4) 0 1.1px,transparent 1.9000000000000001px) 0 0/190px 230px,radial-gradient(circle at 20px 30px,rgba(225,238,255,0.32) 0 2.2px,transparent 3.0px) 0 0/260px 310px,radial-gradient(circle at 170px 240px,rgba(225,238,255,0.5) 0 1.3px,transparent 2.1px) 0 0/260px 310px,radial-gradient(circle at 80px 120px,rgba(225,238,255,0.6) 0 0.9px,transparent 1.7000000000000002px) 0 0/130px 170px}
+/* --- углы: внутри стекла ничего квадратного и ничего поверх его края --- */
+html[data-glass] :is(#right,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea,.at-wrap){border-radius:18px}
+html[data-glass] #right :is(.at-wrap,.at-wrap input){background-color:color-mix(in srgb,var(--bg) 42%,transparent);border-color:var(--glass-edge)}
+html[data-glass] #right .at-wrap input{background-color:transparent}
+html[data-glass] #right .at-wrap::after{background:color-mix(in srgb,var(--panel) 80%,var(--bg)) !important;border-radius:17px}
+html[data-glass] #right .at-wrap input{height:100%}
+html[data-glass] #right .habit{border-radius:20px}
+html[data-glass] #right :is(.btn,.icon-btn){border-radius:20px}
+html[data-glass] #right .dl-row{border-radius:14px}
+html[data-glass] .mo-cell.out{background:transparent;opacity:.62}
+html[data-glass] .mo-day{border-radius:28px;padding:16px;background:var(--glass) !important;border-color:var(--glass-edge)}
+html[data-glass] .mo-day .btn{border-radius:22px}
+/* маленький календарь — такой же, как окно выбора даты: своя стеклянная рамка, сегодня в кольце, выбранный день залит */
+html[data-glass] #side .mini-sec{margin:0 -9px;padding:12px 10px 8px;border:1px solid var(--glass-edge);border-image:var(--rimg,none);border-radius:28px;background:color-mix(in srgb,var(--panel) 46%,transparent)}
+html[data-glass] .mini-head{margin-bottom:4px;padding-left:4px}
+html[data-glass] .mini-title{font-size:15px;padding:6px 4px;border-radius:12px;display:flex;align-items:center;gap:7px}
+html[data-glass] .mini-title .dp-caret{display:inline}
+html[data-glass] .mini-head .icon-btn.sm{width:30px;min-width:30px;height:32px;border:0;border-image:none;background:none !important;color:var(--mute)}
+html[data-glass] .mini-head .icon-btn.sm:hover{color:var(--ink)}
+html[data-glass] #mini{gap:4px 0;justify-items:center}
+html[data-glass] #mini .dow{font-size:12px;font-weight:600;padding:3px 0 4px}
+html[data-glass] #mini button{width:30px;height:30px;padding:0;border-radius:50%;font-size:13.5px;transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
+html[data-glass] #mini button:hover{outline:0;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+html[data-glass] #mini button:active{transform:scale(1.12)}
+html[data-glass] #mini button.inweek:not(:hover){background:none}
+html[data-glass] #mini button.has::after{display:none}
+html[data-glass] #mini button.sel:not(.today){background:var(--gem);color:var(--onaccent);font-weight:700;opacity:1;border-radius:50%;box-shadow:inset 1px 1px 1px -.4px rgba(255,255,255,.75),0 4px 14px color-mix(in srgb,var(--accent) 34%,transparent);text-shadow:none}
+html[data-glass] #mini button.today{background:none;color:var(--accentInk);font-weight:700;opacity:1;box-shadow:inset 0 0 0 1.5px var(--accent)}
+html[data-glass] #mini.months{gap:6px}
+html[data-glass] #mini.months button{width:100%;height:44px;border-radius:17px !important}
+html[data-glass] .mini-foot{display:flex;justify-content:flex-end;margin-top:8px;padding-top:4px;border-top:1px solid var(--line)}
+html[data-glass] .mini-foot .dp-link{border:0;background:none;font:inherit;font-size:14px;color:var(--accentInk) !important;cursor:pointer;min-height:34px}
+html[data-glass] dialog .seg{border-radius:20px;overflow:hidden}
+html[data-glass] dialog .seg button{border-radius:18px}
+html[data-glass] dialog .seg button[aria-pressed=true]{background:var(--accent);color:var(--onaccent)}
+/* шапка настроек и кнопки формы — отдельные стеклянные плашки, а не полосы во всю ширину окна */
+html[data-glass] .set-head,html[data-glass] .set-nav button{background:color-mix(in srgb,var(--panel) 66%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html[data-glass][data-day] dialog{background:color-mix(in srgb,var(--panel) 88%,transparent)}
+html[data-glass][data-day] .set-nav button:not(.on){background:none}
+html[data-glass] .set-head{top:5px;margin-top:12px;padding:7px 7px 7px 18px;border:1px solid var(--glass-edge);border-radius:30px}
+html[data-glass] .set-nav{top:82px;background:none}
+html[data-glass] .set-nav button{border-radius:18px;border:1px solid transparent}
+html[data-glass] .set-nav button.on{background:color-mix(in srgb,var(--accent) 24%,color-mix(in srgb,var(--panel) 66%,transparent));border-color:var(--glass-edge)}
+html[data-glass] #evDialog .dlg-actions{background:none}
+/* под кнопками формы поля тают: размытие и цвет окна, сверху плавно на нет */
+html[data-glass] #evDialog .dlg-actions::before{content:"";position:absolute;inset:-14px -13px 1px;border-radius:0 0 29px 29px;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--panel) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(transparent,#000 34px);mask-image:linear-gradient(transparent,#000 34px)}
+@media(min-width:761px) and (min-height:500.02px),(min-width:761px) and (pointer:fine),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px){html[data-glass] #evDialog .dlg-actions::before{inset:-10px 3px 3px}}
+html[data-glass] #evDialog .dlg-actions .btn:not(.primary):not(.danger){background:color-mix(in srgb,var(--panel) 72%,transparent) !important;-webkit-backdrop-filter:blur(14px) !important;backdrop-filter:blur(14px) !important}
+@media(min-width:761px) and (min-height:500.02px),(min-width:761px) and (pointer:fine),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px){
+  html[data-glass] #view{margin:0 14px 14px;border-radius:22px}
+  html[data-glass] #topbar{border-bottom-color:transparent}
+  html[data-glass] :is(.set-main .set-sec,.set-group){scroll-margin-top:86px}
+  html[data-glass] .demo-bar{border-radius:22px}
+  html[data-glass] .wk-head:not(.wk-allday){border-radius:22px 22px 0 0}
+}
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
+  html[data-glass] .mo-day{margin-left:12px;margin-right:12px}
+  html[data-glass] .set-nav{top:80px;margin:8px 0;padding:4px;border:1px solid var(--glass-edge);border-radius:24px;background:color-mix(in srgb,var(--panel) 84%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  html[data-glass] .set-nav button:not(.on){background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  html[data-glass] :is(.set-main .set-sec,.set-group){scroll-margin-top:142px}
+  html[data-glass] #bottomNav{right:84px}
+  /* шапка недели без полосы: фон плавно тает книзу */
+  html[data-glass] .wk-head:not(.wk-allday){background:linear-gradient(color-mix(in srgb,var(--bg) 70%,transparent) 55%,transparent) !important;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
+}
+/* --- кнопки, переключатели и поля в стиле нижней панели (край рисует glass.js) --- */
+.slideDrop{display:none}
+html[data-glass]{--ctl:linear-gradient(rgba(255,255,255,.13),rgba(255,255,255,.05));--ctl-h:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.1));
+  --gem:linear-gradient(160deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent) 62%);--dent:inset 0 1px 4px rgba(0,0,0,.34),inset 0 -1px 0 rgba(255,255,255,.1)}
+html[data-glass][data-day]{--ctl:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.38));--ctl-h:linear-gradient(#fff,rgba(255,255,255,.66));--dent:inset 0 1px 3px rgba(60,84,120,.2),inset 0 -1px 0 rgba(255,255,255,.8)}
+html[data-glass] :is(.btn,.durchip,.preset,.acc,.daytog,dialog .check,#evBack,.dlg-x){border:1px solid var(--glass-edge);border-image:var(--rimg,none);transition:transform .28s cubic-bezier(.3,1.6,.5,1),filter .2s}
+html[data-glass] .btn:not(.primary):not(.danger),html[data-glass] :is(.durchip,.preset,.acc,.daytog:not(:has(input:checked)),dialog .check,#evBack,.dlg-x){background:var(--ctl) !important}
+html[data-glass] .btn:not(.primary):not(.danger):hover,html[data-glass] :is(.durchip,.preset,.acc,.daytog:not(:has(input:checked)),dialog .check,#evBack,.dlg-x):hover{background:var(--ctl-h) !important}
+html[data-glass] #evDialog .dlg-actions .btn:not(.primary):not(.danger){background:var(--ctl),color-mix(in srgb,var(--panel) 72%,transparent) !important}
+html[data-glass] .btn.primary{background:var(--gem);border-color:transparent;box-shadow:0 5px 18px color-mix(in srgb,var(--accent) 28%,transparent)}
+html[data-glass]:not([data-day]) .btn.danger:not(.solid){color:#FF9C94}
+html[data-glass] .icon-btn.sm{border:1px solid var(--glass-edge);border-image:var(--rimg,none);border-radius:50%;background:var(--ctl) !important}
+html[data-glass] #right .at-wrap{border:1px solid var(--glass-edge);border-image:var(--rimg,none)}
+html[data-glass] #right .at-wrap input{border:0;box-shadow:none}
+html[data-glass] input[type=color]{appearance:none;-webkit-appearance:none;width:44px;height:32px;padding:0;border:1px solid var(--glass-edge);border-radius:16px;overflow:hidden;box-shadow:inset 1px 1px 1px rgba(255,255,255,.5)}
+html[data-glass] input[type=color]::-webkit-color-swatch-wrapper{padding:3px}
+html[data-glass] input[type=color]::-webkit-color-swatch{border:0;border-radius:13px;box-shadow:inset 0 1px 2px rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.22)}
+html[data-glass] .btn.primary:hover{filter:brightness(1.07)}
+html[data-glass] .btn.danger{background:linear-gradient(color-mix(in srgb,#ff5b52 22%,transparent),color-mix(in srgb,#ff5b52 10%,transparent))}
+html[data-glass] :is(.btn,.durchip,.preset,.acc,.daytog,#evBack,.dlg-x):active{transform:scale(1.05)}
+html[data-glass] :is(.preset,.acc){border-radius:20px}
+html[data-glass] .preset{min-height:40px;padding:6px 14px}
+html[data-glass] .daytog:has(input:checked){background:var(--gem);color:var(--onaccent)}
+html[data-glass] :is(#taskForm,#habitForm)>.btn{min-width:40px}
+/* капля выбора: прозрачная в переключателях, цветная в полосе дней */
+html[data-glass] :is(.seg,.typeseg){position:relative}
+html[data-glass] .slideDrop{display:block;position:absolute;left:0;top:0;box-sizing:border-box;pointer-events:none;border:1px solid rgba(255,255,255,.16);border-image:var(--rimg,none);border-radius:18px;
+  background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.1))}
+html[data-glass][data-day] .slideDrop{background:linear-gradient(#fff,rgba(255,255,255,.6));box-shadow:0 2px 8px rgba(60,84,120,.16)}
+html[data-glass] .strip2 .slideDrop{background:var(--gem);box-shadow:0 4px 16px color-mix(in srgb,var(--accent) 32%,transparent)}
+html[data-glass] :is(.seg button,.typeseg button,.sd){position:relative;z-index:1}
+html[data-glass] :is(.seg,.typeseg):has(.slideDrop) button:is([aria-pressed=true],[aria-checked=true]){background:none;color:var(--accentInk)}
+html[data-glass] .typeseg button[class][type]{box-shadow:none}
+html[data-glass] .strip2:has(.slideDrop) .sd.sel{background:none;box-shadow:none}
+html[data-glass] :is(.seg,.typeseg){background:color-mix(in srgb,var(--bg) 26%,transparent);border:1px solid var(--glass-edge);border-image:var(--rimg,none)}
+/* поля ввода: стекло вдавлено; поля, которые открывают выбор, выпуклые, как кнопки */
+html[data-glass] :is(#right,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea):not(.dpick):not(.tpick):not(.hab-at-in){box-shadow:var(--dent)}
+html[data-glass] dialog :is(select,.dpick,.tpick),html[data-glass] :is(#taskDue,#taskDur){border:1px solid var(--glass-edge);border-image:var(--rimg,none);background-color:color-mix(in srgb,var(--ink) 9%,transparent) !important}
+html[data-glass][data-day] dialog :is(select,.dpick,.tpick),html[data-glass][data-day] :is(#taskDue,#taskDur){background-color:rgba(255,255,255,.6) !important}
+html[data-glass] .ev-more{border-radius:24px;padding:0 14px;border-color:var(--glass-edge)}
+/* галочки: в плашках — переключатель со стеклянной каплей, остальные — стеклянные */
+html[data-glass] :is(dialog,#right,#side) input[type=checkbox]:not(.daytog input){appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:22px;height:22px;margin:0;border:1px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:8px;background:color-mix(in srgb,var(--bg) 34%,transparent);box-shadow:var(--dent);display:inline-grid;place-items:center;cursor:pointer;transition:background-color .2s}
+html[data-glass] :is(dialog,#right,#side) input[type=checkbox]:not(.daytog input):checked{background:var(--gem);border-color:transparent}
+html[data-glass] :is(dialog,#right,#side) input[type=checkbox]:not(.daytog input):not(.check input):checked::before{content:"";width:5px;height:10px;margin-top:-2px;border:solid var(--onaccent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+html[data-glass] :is(dialog,#right) .check input[type=checkbox]:not(.daytog input){position:relative;width:44px;height:26px;border-radius:13px}
+html[data-glass] :is(dialog,#right) .check input[type=checkbox]:not(.daytog input)::before{content:"";position:absolute;left:2px;top:2px;box-sizing:border-box;width:22px;height:20px;margin:0;border:0;border-radius:10px;background:linear-gradient(#fff,rgba(255,255,255,.78));box-shadow:0 1px 4px rgba(0,0,0,.4),inset 0 -1px 2px rgba(0,0,0,.12);transition:transform .34s cubic-bezier(.3,1.5,.5,1)}
+html[data-glass] :is(dialog,#right) .check input[type=checkbox]:not(.daytog input):checked::before{transform:translateX(16px)}
+html[data-glass] .chk:not(.round){border-radius:32%}
+html[data-glass] .chk:not(.on){background:color-mix(in srgb,var(--bg) 30%,transparent);box-shadow:var(--dent)}
+html[data-glass] :is(.chk.on,.hweek .hd.on i){background:var(--gem);border-color:transparent;box-shadow:inset 1px 1px 1px -.3px rgba(255,255,255,.8),0 2px 8px color-mix(in srgb,var(--accent) 30%,transparent)}
+html[data-glass] .tl-card.now,html[data-glass] .tl-hab,html[data-glass] .demo-bar,html[data-glass] .set-nav button.on{border:1px solid var(--glass-edge);border-image:var(--rimg,none) !important}
+@media(prefers-reduced-motion:reduce){html[data-glass] :is(.btn,.durchip,.preset,.acc,.daytog,#evBack,.dlg-x),html[data-glass] :is(dialog,#right) .check input::before{transition:none !important}}
+
+/* --- тише и прозрачнее: кнопки как нижняя панель --- */
+.gl{display:block;flex:none;margin:auto}
+.icon-btn:has(>.gl),.dp-x:has(>.gl){padding:0}
+html[data-glass]{--ctl:linear-gradient(rgba(255,255,255,.055),rgba(255,255,255,.02));--ctl-h:linear-gradient(rgba(255,255,255,.13),rgba(255,255,255,.07))}
+html[data-glass][data-day]{--ctl:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.26));--ctl-h:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.55))}
+html[data-glass] #evDialog .dlg-actions{z-index:2}
+/* край окна — линза поверх строк; сама полоса нажатия не ловит.
+   У краёв окно почти непрозрачное: иначе под изогнутыми строками просвечивали бы прямые */
+html[data-glass] dialog:has(>.dlg-lens){border-color:transparent;border-image:none;background:linear-gradient(color-mix(in srgb,var(--panel) 97%,var(--bg)) 86px,color-mix(in srgb,var(--panel) var(--mid,62%),transparent) 190px,color-mix(in srgb,var(--panel) var(--mid,62%),transparent) calc(100% - 190px),color-mix(in srgb,var(--panel) 97%,var(--bg)) calc(100% - 86px))}
+html[data-glass][data-day] dialog{--mid:88%}
+.dlg-lens{display:none}
+html[data-glass] .dlg-lens{display:block;position:sticky;height:1px;max-width:none;z-index:1;pointer-events:none;box-sizing:border-box}
+html[data-glass] .dlg-lens i{position:absolute;left:0;width:100%;height:84px;pointer-events:none}
+html[data-glass] .dlg-lens i:nth-child(1){top:0;border-radius:var(--r) var(--r) 0 0}
+html[data-glass] .dlg-lens i:nth-child(2){top:calc(var(--h) - 84px);border-radius:0 0 var(--r) var(--r)}
+html[data-glass] .dlg-lens i:nth-child(3){top:0;height:var(--h);box-sizing:border-box;border:1px solid transparent;border-image:var(--rimg,none)}
+html[data-glass] .dlg-lens.flat i:not(:nth-child(3)),html[data-glass] .dlg-lens.at-top i:nth-child(1),html[data-glass] .dlg-lens.at-end i:nth-child(2){display:none}
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
+  html[data-glass] :is(.wk-chip,.wk-arr,#topbar .icon-btn,#today,.quick input){--glass:color-mix(in srgb,var(--panel) 13%,transparent);--glass-strong:color-mix(in srgb,var(--panel) 24%,transparent);--glass-fx:blur(1px) saturate(135%) brightness(1.06);--lift:0 4px 14px rgba(0,0,0,.14)}
+  html[data-glass][data-day] :is(.wk-chip,.wk-arr,#topbar .icon-btn,#today,.quick input){--glass:color-mix(in srgb,#fff 18%,transparent)}
+  html[data-glass] #side{background:color-mix(in srgb,var(--panel) 46%,transparent) !important;-webkit-backdrop-filter:blur(9px) saturate(150%);backdrop-filter:blur(9px) saturate(150%)}
+  html[data-glass] #mini button{width:38px;height:38px;font-size:15px}
+  html[data-glass] .mini-title{font-size:17px}
+  html[data-glass] .mini-head .icon-btn.sm{width:44px;height:44px}
+  html[data-glass] #side .mini-sec{margin:0;padding:8px 12px;background:color-mix(in srgb,var(--bg) 24%,transparent)}
+}
+
+/* --- барабан в стеклянной теме: строки лежат на цилиндре, выбранная — под стеклянной линзой --- */
+html[data-glass] .tw-pop,html[data-glass] .dp-pop{border-radius:30px}
+html[data-glass] .csel-pop{border-radius:24px;padding:8px}
+#quickPop{border-radius:22px;padding:14px 16px}
+html[data-glass] .csel-opt{border-radius:16px}
+html[data-glass] .tw-pop{padding:14px}
+html[data-glass] .tw-band{z-index:2;left:2px;right:2px;top:calc(50% - 23px);height:46px;border-radius:23px;box-sizing:border-box;border:1px solid var(--glass-edge);border-image:var(--rimg,none);
+  background:linear-gradient(color-mix(in srgb,var(--accent) 20%,transparent),color-mix(in srgb,var(--accent) 8%,transparent));
+  box-shadow:var(--rim),0 6px 18px rgba(0,0,0,.28),0 0 22px color-mix(in srgb,var(--accent) 16%,transparent);
+  -webkit-backdrop-filter:brightness(1.12);backdrop-filter:brightness(1.12) var(--lens,);transition:transform .38s cubic-bezier(.3,1.7,.5,1)}
+html[data-glass] .tw-cols.spin .tw-band{transform:scale(1.03,1.13);transition-duration:.16s}
+html[data-glass] .tw-item{color:var(--ink);opacity:calc(1 - var(--a,0)*.3);transform:perspective(260px) rotateX(calc(var(--d,0)*-26deg)) scale(calc(1.1 - var(--a,0)*.1));font-weight:500;will-change:transform}
+html[data-glass] .tw-item.on{font-weight:700}
+html[data-glass] .tw-col:focus-visible{outline:0}
+html[data-glass] .tw-cols:has(.tw-col:focus-visible) .tw-band{box-shadow:var(--rim),0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}
+html[data-glass] .dp-d,html[data-glass] .dp-m{border-radius:17px}
+html[data-glass] .dp-d.on,html[data-glass] .dp-m.on{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent) 60%) !important;box-shadow:inset 1px 1px 1px -.4px rgba(255,255,255,.75),0 4px 14px color-mix(in srgb,var(--accent) 34%,transparent)}
+@media(prefers-reduced-motion:reduce){html[data-glass] #bottomNav.ready :is(button,button span,#navDrop){transition:none}html[data-glass] .tw-band{transition:none}html[data-glass] .tw-cols.spin .tw-band{transform:none}}
+@media(max-width:360px){html[data-glass] #bottomNav{right:72px}html[data-glass] #bottomNav button{font-size:12.5px;letter-spacing:-.03em}html[data-glass] #bottomNav button svg{width:21px;height:21px}}
+/* просят меньше прозрачности — плотные панели */
+@media(prefers-reduced-transparency:reduce){
+  html[data-glass]{--glass:var(--panel);--glass-strong:var(--panel)}
+}
+/* выбор новогодней темы в настройках */
+.ny-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px 10px;margin:0 0 12px}
+.ny{border:0;background:transparent;padding:0;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:center;min-width:0}
+.ny-pic{position:relative;display:block;aspect-ratio:3/4;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:url(wp-thumbs.webp?v=136) 0 50%/600% 100% no-repeat}
+.ny-pic[data-s=cabin]{background-position-x:20%}.ny-pic[data-s=aurora]{background-position-x:40%}.ny-pic[data-s=velvet]{background-position-x:60%}.ny-pic[data-s=city]{background-position-x:80%}
+.ny-pic[data-s=snow]{background:radial-gradient(80% 50% at 12% 4%,rgba(74,132,222,.6),transparent 72%),radial-gradient(70% 45% at 90% 100%,rgba(255,176,92,.45),transparent 72%),#060D1C}
+.ny-pic[data-s=frost]{background-position-x:100%}
+/* маленькое стеклянное меню и кнопка поверх картинки */
+.ny-pic i,.ny-pic b{position:absolute;bottom:8px;height:16px;border-radius:8px}
+.ny-pic i{left:8px;right:30px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);box-sizing:border-box;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.ny-pic b{right:8px;width:16px;background:var(--a)}
+.ny-name{font-size:12.5px;line-height:1.25;color:var(--ink)}
+.ny.on .ny-pic{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.ny.on .ny-name{font-weight:700}
+.glass-check{margin-bottom:0}
 /* переезд на новый адрес */
 #moveBanner{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:95;width:min(560px,calc(100% - 20px));display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 14px;border-radius:14px;background:var(--panel);color:var(--ink);border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 10px 32px rgba(0,0,0,.35)}
 #moveBanner>div:first-child{flex:1 1 260px;display:flex;flex-direction:column;gap:2px;line-height:1.35}
@@ -1157,10 +1505,10 @@ html[data-glass] .wk-chip{background:var(--glass) !important;border:1px solid va
 .ask-act .btn{min-height:44px;padding:0 18px}
 .btn.danger.solid{background:#E03131;border-color:#E03131;color:#fff;font-weight:600}
 .btn.danger.solid:hover{background:#C92A2A}
-@media(max-width:760px){.ask-act{flex-direction:column-reverse}.ask-act .btn{width:100%}}
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){.ask-act{flex-direction:column-reverse}.ask-act .btn{width:100%}}
 /* подсказки в полях: цвет приглушённого текста темы вместо серого браузера (контраст ≥4.5:1) */
 ::placeholder{color:var(--mute);opacity:1}
-@media(min-width:761px){
+@media(min-width:761px) and (min-height:500.02px),(min-width:761px) and (pointer:fine),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px){
   /* боковая панель на невысоком экране прокручивается, а не сплющивает кнопки */
   #side>*{flex-shrink:0}
   /* кнопки формы события всегда видны, даже когда «Ещё» раскрыто */
@@ -1170,7 +1518,7 @@ html[data-glass] .wk-chip{background:var(--glass) !important;border:1px solid va
   /* переключатель «День · Неделя · Месяц» не ездит между видами: поле ввода не забирает свободное место */
   #topbar .quick{flex:0 1 240px}
 }
-@media(max-width:760px){
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   /* заголовок дня не заезжает под «Сегодня» и на длинных месяцах («14 сентября») */
   #app[data-view=day] #topbar h1{font-size:clamp(24px,7.6vw,32px)}
   #topbar h1 span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -1190,7 +1538,7 @@ html[data-glass] .wk-chip{background:var(--glass) !important;border:1px solid va
 .set-gtitle{font-size:19px;font-weight:800;letter-spacing:-.3px;color:var(--ink);padding:16px 0 4px;border-bottom:1px solid var(--line)}
 .set-group .set-sec:first-of-type{border-top:0}
 .set-group .set-sec h3{font-size:15px}
-@media(max-width:760px){.set-group{scroll-margin-top:110px}}
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){.set-group{scroll-margin-top:110px}}
 .dev-more{margin-top:10px}
 .dev-more>summary{cursor:pointer;color:var(--mute);font-size:.92em;min-height:32px;display:flex;align-items:center}
 .dev-more[open]>summary{margin-bottom:8px}
@@ -1198,7 +1546,7 @@ html[data-glass] .wk-chip{background:var(--glass) !important;border:1px solid va
 .wk-row{display:flex;align-items:center;justify-content:flex-end;gap:6px}
 .wk-row .wk-chip{margin-left:0}
 .wk-arr{display:none}
-@media(max-width:760px){
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   .wk-row{justify-content:space-between;margin-bottom:8px}
   .wk-row .wk-chip{margin:0}
   .wk-arr{display:flex;align-items:center;justify-content:center;width:44px;height:34px;border-radius:17px;background:var(--panel);font-size:20px}
@@ -1226,3 +1574,279 @@ dialog .pd-check{height:auto;min-height:44px;width:auto;padding:10px 14px 10px 1
 .pd-check input{flex:none;margin-top:2px}
 .pd-check a,.doc-links a,.ask-dlg a,dialog p.mute a{color:var(--accent);text-underline-offset:2px}
 .doc-links{margin:0 0 8px;padding-left:18px;display:grid;gap:6px;font-size:14px}
+
+/* уведомления: стекло, как нижняя панель; о событиях — карточка с датой и двумя кнопками */
+html[data-glass] #toasts{top:auto;left:auto;right:24px;bottom:24px;width:350px;gap:10px}
+html[data-glass] .toast{border:1px solid var(--glass-edge);border-image:var(--rimg,none);border-radius:28px;padding:14px 16px 14px 20px;color:var(--ink);font-size:14.5px;line-height:1.35;text-shadow:0 0 3px rgba(0,0,0,.45);
+  background:color-mix(in srgb,var(--panel) 42%,transparent);box-shadow:0 10px 34px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%) var(--lens,);animation:toast-in .32s cubic-bezier(.2,.9,.3,1)}
+html[data-glass][data-day] .toast{background:color-mix(in srgb,#fff 62%,transparent);box-shadow:0 10px 30px rgba(50,74,110,.24);text-shadow:none}
+html[data-glass] .toast .grow{min-width:0;overflow-wrap:anywhere}
+html[data-glass] .toast .btn{border-radius:19px;min-height:38px;padding:0 16px}
+html[data-glass] .toast .x{flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;align-self:flex-start;margin:-5px -7px 0 0;color:color-mix(in srgb,var(--ink) 62%,transparent)}
+html[data-glass] .toast .x:hover{color:var(--ink)}
+.evcard{flex-wrap:wrap;touch-action:none;transition:transform .22s ease-out,opacity .2s}
+html[data-glass] .evcard{padding:14px;gap:12px 14px;align-items:center}
+html[data-glass] .evcard .x{margin:-5px -5px 0 -8px}
+html[data-glass] .evcard.out{opacity:0;transform:translateY(16px)}
+.ec-date{flex:none;width:58px;height:70px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.08;background:var(--gem);color:var(--onaccent);text-shadow:none}
+.toast .ec-date b{font-size:25px;font-weight:700}
+.ec-date small{font-size:12px;font-weight:600}
+.evcard.gone .ec-date{background:transparent;color:color-mix(in srgb,var(--ink) 78%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 30%,transparent)}
+.evcard .grow{flex:1 1 0}
+.evcard em{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:var(--accentInk)}
+.evcard .grow b{font-size:17px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.evcard.gone .grow b{text-decoration:line-through;text-decoration-thickness:1.5px}
+.ec-when{margin-top:2px;font-size:13.5px;color:color-mix(in srgb,var(--ink) 84%,transparent)}
+.ec-when i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.ec-note{margin-top:2px;font-size:12.5px;color:color-mix(in srgb,var(--ink) 72%,transparent)}
+.ec-act{flex:1 1 100%;display:flex;gap:10px}
+html[data-glass] .ec-act .btn{flex:1;height:42px;border-radius:21px;font-size:14.5px;font-weight:700}
+html[data-glass] .ec-act .toast-act{color:var(--accentInk)}
+@keyframes toast-in{from{opacity:0;transform:translateY(18px) scale(.97)}}
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){html[data-glass] #toasts{left:14px;right:14px;width:auto;bottom:calc(94px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){html[data-glass] .toast{animation:none}.evcard{transition:none}}
+html.offline[data-glass] #toasts{bottom:70px}
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){html.offline[data-glass] #toasts{bottom:calc(150px + env(safe-area-inset-bottom))}}
+html[data-glass] .toast:not(.evcard) .x{align-self:center;margin:0 -7px 0 0}
+
+/* цвет кнопок с картинки */
+.bg-hues{margin:12px 0}
+.bg-hues[hidden]{display:none}
+.bg-hues b{display:block;margin-bottom:8px;font-size:13px}
+.bg-hues p{margin:8px 0 0}
+.bg-hue-list{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.bg-hue-list .btn{display:inline-flex;align-items:center;gap:8px}
+.bg-hue-list .btn i{width:18px;height:18px;border-radius:50%;flex:none}
+.bg-hue-list .btn.on{color:var(--accentInk);border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
+.bg-hue{width:40px;height:40px;padding:0;border:0;border-radius:50%;cursor:pointer;background:linear-gradient(160deg,color-mix(in srgb,var(--h) 80%,#fff),var(--h) 62%);transition:transform .2s}
+.bg-hue:hover{transform:scale(1.07)}
+.bg-hue.on{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--h)}
+
+/* --- правки после проверки 24.12 --- */
+html[data-glass] .mini-title{white-space:nowrap}
+html[data-glass] .mini-head>span{display:flex;flex:none}
+@media(min-width:761px) and (min-height:500.02px) and (max-width:1180px),(min-width:761px) and (pointer:fine) and (max-width:1180px),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px) and (max-width:1180px){
+  /* узкая боковая панель: месяц и стрелки в одну строку */
+  html[data-glass] #side .mini-sec{padding-left:7px;padding-right:7px}
+  html[data-glass] .mini-title{font-size:13.5px;gap:4px;padding:6px 0}
+  html[data-glass] .mini-head .icon-btn.sm{width:25px;min-width:25px}
+  html[data-glass] #mini{gap:2px 0}
+  html[data-glass] #mini button{width:26px;height:26px}
+  html[data-glass] .mini-foot{margin-top:4px}
+  html[data-glass] .mini-foot .dp-link{min-height:28px}
+}
+/* светлое стекло: подписи темнее, лист «Ещё» светлее */
+html[data-glass][data-day]{--mute:color-mix(in srgb,var(--ink) 86%,var(--panel))}
+html[data-glass][data-day] #mini button.out{opacity:.72}
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
+  html[data-glass][data-day] #side{background:color-mix(in srgb,var(--panel) 80%,transparent) !important}
+  /* название раздела читается и над ярким местом картинки */
+  html[data-glass]:not([data-day]) #navDrop{background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.03)),color-mix(in srgb,var(--panel) 72%,transparent)}
+}
+/* светлое стекло над картинкой: красные пометки темнее, соседний месяц не пропадает */
+html[data-glass][data-day] :is(.late:not(.tl-hab),.dl-when.late,.dl-when.soon){color:#A81E1E}
+html[data-glass][data-day] .mo-cell.out{opacity:.72}
+html[data-glass][data-day] .hb-x{opacity:1;color:var(--mute)}
+
+/* настройки → «Сообщения от календаря» (nudge.js) */
+.ndg-row{padding:10px 0;border-top:1px solid var(--line)}
+.ndg-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ndg-top .check{margin:0}
+.ndg-top select{width:auto;min-width:92px}
+.ndg-next{margin:8px 0 0;line-height:1.45;overflow-wrap:anywhere}
+
+/* живой фон (tilt.js): у картинки запас за краями экрана */
+html[data-tilt] #bgLayer{inset:-14px;bottom:auto;height:calc(100vh + 28px);height:calc(100lvh + 28px);will-change:transform}
+
+/* ===== Телефон на боку (560px и шире, высота до 500px, сенсорный экран) =====
+   Высоты мало, ширины много: разделы — рейкой слева, шапка — в боковой колонке, календарь — во всю высоту */
+.ag-side,.ag-main{display:contents}
+@media (min-width:560px) and (max-height:500px) and (orientation:landscape) and (pointer:coarse) and (max-device-height:500px),(min-width:560px) and (max-height:500px) and (orientation:landscape) and (pointer:coarse) and (max-device-width:500px){
+  :root[lang]:root{--gap:8px;--rail:60px;--sl:max(10px,env(safe-area-inset-left));--sr:max(10px,env(safe-area-inset-right));--sb:max(8px,env(safe-area-inset-bottom));--st:max(8px,env(safe-area-inset-top));
+    --L:calc(var(--sl) + var(--rail) + 10px);--P:clamp(206px,30vw,290px)}
+  :root[lang]:root body{overflow:hidden}
+  :root[lang]:root #app{position:static;height:100vh;height:100dvh;padding:0}
+  :root[lang]:root #app::before,:root[lang]:root #app::after,:root[lang]:root #fadeTop,:root[lang]:root #fadeBot{display:none !important}
+
+  /* рейка разделов и «+» */
+  :root[lang]:root #bottomNav{display:flex;flex-direction:column;align-items:stretch;left:var(--sl);right:auto;top:var(--st);bottom:calc(var(--sb) + var(--rail) + 8px);width:var(--rail);height:auto;padding:5px 3px;border-radius:30px;gap:0}
+  :root[lang]:root #bottomNav button{flex:1 1 0;width:100%;height:auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;border-radius:24px;font-size:10px;letter-spacing:-.02em}
+  :root[lang]:root #bottomNav svg{width:21px;height:21px;flex:none}
+  :root[lang]:root[data-glass] #bottomNav button{flex:none;height:var(--w,20%);width:100%}
+  :root[lang]:root[data-glass] #bottomNav button span{width:auto;height:0;margin:0;opacity:0;line-height:12px;font-size:10px;letter-spacing:-.04em;overflow:visible}
+  :root[lang]:root[data-glass] #bottomNav button.open span{width:auto;height:12px;margin:0;opacity:1}
+  :root[lang]:root[data-glass] #bottomNav.ready button{transition:height .46s cubic-bezier(.3,1.28,.4,1),color .2s}
+  :root[lang]:root[data-glass] #bottomNav.ready button span{transition:height .46s cubic-bezier(.3,1.28,.4,1),opacity .2s}
+  :root[lang]:root[data-glass] #navDrop{left:3px;right:3px;top:0;bottom:auto;width:auto}
+  :root[lang]:root[data-glass] #bottomNav.ready #navDrop{transition:transform .46s cubic-bezier(.3,1.28,.4,1),height .46s cubic-bezier(.3,1.28,.4,1)}
+  :root[lang]:root #fab{left:var(--sl);right:auto;bottom:var(--sb);width:var(--rail);height:var(--rail);border-radius:30px}
+
+  /* экран: календарь слева, колонка справа */
+  :root[lang]:root #center{position:fixed;left:var(--L);right:var(--sr);top:var(--st);bottom:var(--sb);min-height:0;height:auto;display:grid;grid-template-columns:minmax(0,1fr) var(--P);grid-template-rows:auto minmax(0,1fr);column-gap:12px;row-gap:var(--gap);overflow:visible}
+  :root[lang]:root #app[data-tab=tasks] #center,:root[lang]:root #app[data-tab=habits] #center{display:none}
+  :root[lang]:root #app[data-tab] #view{display:contents;padding:0}
+  :root[lang]:root #app[data-view] #topbar{grid-area:1/2;position:static;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;padding:0;z-index:16}
+  :root[lang]:root #app[data-view] #topbar h1{grid-area:1/1;padding:0 0 0 4px;font-size:clamp(14.5px,2.15vw,20px);line-height:1.15;letter-spacing:-.4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  :root[lang]:root #app[data-view=day] #topbar h1 small{display:block;font-size:12px}
+  :root[lang]:root #searchBtn{grid-area:1/2}
+  :root[lang]:root #menuBtn{grid-area:1/3}
+  :root[lang]:root #topbar .nav{grid-area:2/1/3/4;margin:0;display:grid;grid-template-columns:44px 1fr 44px;gap:6px}
+  :root[lang]:root #app #topbar .nav .icon-btn{display:inline-flex;align-items:center;justify-content:center}
+  :root[lang]:root #app #topbar :is(.icon-btn,.nav .btn){height:38px;min-height:38px;border-radius:19px;padding:0}
+  :root[lang]:root #app #topbar .icon-btn{min-width:38px;width:100%}
+  :root[lang]:root #app #topbar :is(#menuBtn,#searchBtn){width:38px}
+  :root[lang]:root .quick,:root[lang]:root .quick:focus-within{grid-area:3/1/4/4;min-width:0;max-width:none}
+  :root[lang]:root .quick input{height:38px;border-radius:19px;padding-left:14px;text-overflow:ellipsis}
+  :root[lang]:root .quick .mic{width:32px;height:32px;right:3px}
+  /* подсказка быстрого ввода — слева от поля и вровень с верхом: внизу её закрыла бы клавиатура */
+  :root[lang]:root #quickPop{top:var(--st);left:auto;right:calc(var(--sr) + var(--P) + 12px);width:min(400px,calc(100vw - var(--L) - var(--P) - var(--sr) - 12px));min-width:0;padding:10px 12px;gap:7px}
+  :root[lang]:root #app[data-view=week] #quickPop{top:calc(var(--st) + 46px);right:var(--sr)}
+  :root[lang]:root #quickPop>.mute:first-child{display:none}
+  /* «Добавить» справа от текста: так подсказка ниже и помещается над клавиатурой */
+  :root[lang]:root #quickPop:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}
+  :root[lang]:root #quickPop>*{grid-column:1}
+  :root[lang]:root #quickPop>.qp-act{grid-area:1/2/span 4/3;margin:0}
+  :root[lang]:root #quickPop .qp-act .mute{line-height:1.25}
+
+  /* месяц: вся сетка видна сразу, справа события выбранного дня */
+  :root[lang]:root .mo{display:contents}
+  :root[lang]:root .mo-cal{grid-area:1/1/3/2;display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:color-mix(in srgb,var(--panel) 62%,transparent)}
+  :root[lang]:root[data-glass] .mo-cal,:root[lang]:root[data-glass] .mo-day{background:color-mix(in srgb,var(--panel) 34%,transparent);border-color:var(--glass-edge)}
+  :root[lang]:root[data-glass][data-day] .mo-cal,:root[lang]:root[data-glass][data-day] .mo-day{background:color-mix(in srgb,#fff 46%,transparent)}
+  :root[lang]:root .mo-head div{padding:5px 0 3px;text-align:center;font-size:11.5px;line-height:14px;border:0}
+  :root[lang]:root .mo-grid{grid-auto-rows:minmax(0,1fr);min-height:0}
+  :root[lang]:root .mo-grid .mo-cell{min-height:0;padding:3px 2px;gap:3px;border-left:0;border-bottom:0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden;justify-content:center}
+  :root[lang]:root .mo-grid.mob .mo-cell .n{width:28px;height:28px;font-size:15px}
+  /* последняя неделя целиком из соседнего месяца не занимает место */
+  :root[lang]:root .mo-grid:not(:has(.mo-cell:nth-child(36):not(.out))) .mo-cell:nth-child(n+36){display:none}
+  :root[lang]:root .mo-day{grid-area:2/2;margin:0;scrollbar-width:none;padding:10px 8px 10px 10px;min-height:0;overflow:auto;overscroll-behavior:contain;gap:4px;border-radius:22px}
+  :root[lang]:root .mo-day-h{margin:0 0 2px}
+  :root[lang]:root .mo-day-h b{font-size:14px;line-height:1.2}
+  :root[lang]:root .mo-day-h .btn{flex:none;height:30px;min-height:30px;padding:0 12px;border-radius:15px;font-size:12.5px}
+  :root[lang]:root .mo-day .mo-row{flex-direction:column;gap:0;padding:4px 8px 4px 9px;line-height:1.25;flex:none}
+  :root[lang]:root .mo-day .mo-row .tm{font-size:12px}
+  :root[lang]:root .mo-day .mo-row .tt{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  :root[lang]:root .mo-add{display:none}
+
+  /* день: лента слева, дата и неделя справа */
+  :root[lang]:root .ag-wrap{display:contents}
+  :root[lang]:root .ag-main{display:block;grid-area:1/1/3/2;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 6px 45vh 6px;scrollbar-width:none;
+    -webkit-mask:linear-gradient(transparent,#000 22px calc(100% - 30px),transparent);mask:linear-gradient(transparent,#000 22px calc(100% - 30px),transparent)}
+  :root[lang]:root .ag-side{display:flex;flex-direction:column;gap:8px;scrollbar-width:none;grid-area:2/2;min-height:0;overflow:auto}
+  :root[lang]:root .strip2{position:relative;top:auto;order:-1;gap:1px;padding:5px;border-radius:22px;flex:none}
+  :root[lang]:root .sd{min-height:52px;padding:5px 0 6px;border-radius:16px;gap:2px}
+  :root[lang]:root .sd span{font-size:11px}
+  :root[lang]:root .sd b{font-size:16px;line-height:1.15}
+  :root[lang]:root .sd em{width:18px;height:3px}
+  :root[lang]:root .wk-row{margin:0;flex:none;gap:4px}
+  :root[lang]:root .wk-row .wk-arr{width:34px;min-width:34px;height:34px;min-height:34px}
+  :root[lang]:root .wk-row .wk-chip{flex:1;justify-content:center;min-width:0;padding:0 8px;gap:4px;white-space:nowrap;font-size:12px}
+  :root[lang]:root .wk-chip span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  :root[lang]:root .wk-chip small{font-size:12px}
+  :root[lang]:root .wk-chip svg{display:none}
+
+  /* неделя: семь дней во всю ширину, шапка одной строкой */
+  :root[lang]:root #app[data-view=week] #topbar{grid-area:1/1/2/3;grid-template-columns:auto auto minmax(80px,1fr) auto auto}
+  :root[lang]:root #app[data-view=week] #topbar .nav{grid-area:1/1;grid-template-columns:38px auto 38px}
+  :root[lang]:root #app[data-view=week] #topbar .nav .btn{padding:0 13px}
+  :root[lang]:root #app[data-view=week] #topbar h1{grid-area:1/2;font-size:17px;padding:0 6px}
+  :root[lang]:root #app[data-view=week] .quick{grid-area:1/3}
+  :root[lang]:root #app[data-view=week] #searchBtn{grid-area:1/4}
+  :root[lang]:root #app[data-view=week] #menuBtn{grid-area:1/5}
+  :root[lang]:root #app[data-view=week] #view{display:block;grid-area:2/1/3/3;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--panel) 62%,transparent)}
+  :root[lang]:root[data-glass] #app[data-view=week] #view{background:color-mix(in srgb,var(--panel) 34%,transparent);border-color:var(--glass-edge)}
+  :root[lang]:root[data-glass][data-day] #app[data-view=week] #view{background:color-mix(in srgb,#fff 46%,transparent)}
+  :root[lang]:root .wk-head,:root[lang]:root .wk-body{grid-template-columns:36px repeat(var(--n),minmax(0,1fr))}
+  :root[lang]:root .wk-head:not(.wk-allday){top:0;padding:0;background:color-mix(in srgb,var(--panel) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  :root[lang]:root .dh{padding:2px 0;border:0}
+  :root[lang]:root .dh .top{flex-direction:row;justify-content:center;align-items:center;gap:4px;font-size:12.5px}
+  :root[lang]:root .dh .num{font-size:16px;min-height:26px;min-width:24px}
+  :root[lang]:root .gutter span{font-size:10.5px;right:4px}
+  :root[lang]:root .wk .ev{padding:2px 5px;font-size:12px;line-height:1.2;border-radius:8px}
+  :root[lang]:root .wk .ev b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;line-height:13px;letter-spacing:-.02em}
+  :root[lang]:root .wk .ev.one b{display:block;white-space:nowrap}
+  :root[lang]:root .wk .ev.one{padding-top:1px;padding-bottom:0}
+  :root[lang]:root .wk .ev:not(.short) span{display:block;font-size:10.5px;opacity:.85}
+  :root[lang]:root .ad-cell{min-height:22px;padding:2px}
+
+  /* задачи и привычки: две колонки */
+  :root[lang]:root #app[data-tab=tasks] #right,:root[lang]:root #app[data-tab=habits] #right{position:fixed;left:var(--L);right:var(--sr);top:0;bottom:0;width:auto;height:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:12px;padding:var(--st) 0 var(--sb);overflow:auto;scrollbar-width:none}
+  :root[lang]:root #app #right section{padding:12px 14px;margin:0;flex:none}
+  :root[lang]:root #secTasks{grid-area:1/1/4/2}
+  :root[lang]:root #secDeadlines{grid-column:2}
+  :root[lang]:root #secLoad{grid-column:2}
+  :root[lang]:root #secHabits{grid-column:1/-1}
+
+  :root[lang]:root #app #right #taskForm input[type=text]{flex:1 1 100%}
+  :root[lang]:root #app #right #taskForm :is(input[type=date],.dpick,#taskDur,.csel){order:3;flex:1 1 110px;min-width:0}
+  :root[lang]:root #app #right #taskForm .btn{order:4;flex:none}
+  :root[lang]:root body:has(#demoPill:not([hidden])) #right{padding-bottom:58px !important}
+
+  /* шторка «Ещё»: маленький календарь слева, плитки справа */
+  :root[lang]:root #side{left:var(--L);right:auto;bottom:var(--sb);width:min(620px,calc(100vw - var(--L) - var(--sr)));max-height:calc(100dvh - 16px);display:grid;grid-template-columns:250px minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(76px,1fr) minmax(76px,1fr);gap:8px;padding:10px 12px 12px 10px;border-radius:30px}
+  :root[lang]:root #side .sheet-head{grid-area:1/2/2/4;padding:14px 4px 0;min-height:0}
+  :root[lang]:root .sheet-head b{font-size:18px}
+  :root[lang]:root .sheet-head .btn{height:36px;min-height:36px}
+  :root[lang]:root[data-glass] #side>.mini-sec,:root[lang]:root #side>.mini-sec{grid-area:1/1/4/2;margin:0;padding:6px 10px;border-radius:22px}
+  :root[lang]:root #side>:is(#themeToggle,#openReview,#openSettings,#gcard){min-height:0;padding:10px 12px;border-radius:20px}
+  :root[lang]:root #side #openSettings:nth-last-child(1){grid-column:auto}
+  :root[lang]:root #side .tile-ic{margin-bottom:2px}
+  :root[lang]:root #mini{gap:0}
+  :root[lang]:root #app #mini button{height:28px;min-height:0;width:28px;justify-self:center;padding:0}
+  :root[lang]:root #mini .dow{padding:2px 0}
+  :root[lang]:root .mini-foot{margin:0}
+  :root[lang]:root .mini-foot .dp-link{min-height:28px;padding-block:0}
+
+  /* окна: шире, строки собраны плотнее */
+  :root[lang]:root dialog[open]{max-height:calc(100dvh - 12px);border-radius:26px;padding:12px 18px}
+  :root[lang]:root dialog[open]:is(#evDialog,#setDialog,#searchDialog,#reviewDialog){width:min(760px,calc(100vw - var(--sl) - var(--sr)))}
+  :root[lang]:root dialog h2{font-size:18px;margin-bottom:8px}
+  :root[lang]:root dialog .field{margin-bottom:0;gap:3px}
+  :root[lang]:root #evForm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+  :root[lang]:root #evForm>*{margin:0;flex:1 1 100%}
+  :root[lang]:root #evForm>[hidden]{display:none}
+  :root[lang]:root #evForm>.field:has(#evTitle){order:-2;flex:1 1 calc(100% - 56px);min-width:0}
+  :root[lang]:root #evDialog .dlg-head{order:-1;flex:none;margin:0;align-self:flex-end;padding-bottom:2px}
+  :root[lang]:root #evDialog .dlg-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  :root[lang]:root #evForm>.typeseg,:root[lang]:root #evForm>.checks{flex:0 1 auto}
+  :root[lang]:root #evForm .checks{display:flex;gap:8px;flex-wrap:nowrap}
+  :root[lang]:root #evForm .check{margin:0;height:42px;white-space:nowrap}
+  :root[lang]:root #evForm .row3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  :root[lang]:root #evForm .row3 .field:first-child{grid-column:auto}
+  :root[lang]:root dialog input:not([type=checkbox]):not([type=color]),:root[lang]:root dialog select{min-height:40px;padding-block:7px}
+  :root[lang]:root #evDialog .dlg-actions{bottom:-12px;padding:8px 0 4px;margin:0}
+  :root[lang]:root #evDialog .dlg-actions .btn{height:40px;min-height:40px}
+  :root[lang]:root #setDialog .set-head{padding:5px 6px 5px 14px;margin-top:0;min-height:0}
+  :root[lang]:root #setDialog .set-layout{grid-template-columns:128px minmax(0,1fr);gap:16px}
+  :root[lang]:root #setDialog .set-nav{flex-direction:column;overflow:visible;top:62px;margin:0;border-radius:20px;padding:4px}
+  :root[lang]:root #setDialog .set-nav button{text-align:left;width:100%}
+  :root[lang]:root #setDialog :is(.set-group,.set-sec){scroll-margin-top:70px}
+
+  /* уведомления и плашки — над правой колонкой, сетку не закрывают */
+  :root[lang]:root #toasts,:root[lang]:root[data-glass] #toasts{left:auto;right:var(--sr);top:auto;bottom:var(--sb);width:min(330px,46vw)}
+  :root[lang]:root #demoPill{left:auto;right:var(--sr);bottom:var(--sb);transform:none;width:var(--P);max-width:none;height:40px;font-size:13px;justify-content:space-between}
+  :root[lang]:root #demoPill .dp-t{display:none}
+  :root[lang]:root #demoPill .go{margin:0}
+  /* в неделе колонки нет, плашка закрыла бы вечер воскресенья */
+  :root[lang]:root #app[data-tab=cal][data-view=week]~#demoPill{display:none}
+  :root[lang]:root body:has(#demoPill:not([hidden])) .mo-day{margin-bottom:48px}
+  :root[lang]:root #offlinePill{bottom:var(--sb)}
+}
+@media (min-width:560px) and (max-width:819px) and (max-height:500px) and (orientation:landscape) and (pointer:coarse) and (max-device-height:500px),(min-width:560px) and (max-width:819px) and (max-height:500px) and (orientation:landscape) and (pointer:coarse) and (max-device-width:500px){
+  :root[lang]:root .wk .ev b{display:block;white-space:nowrap}
+}
+@media (min-width:560px) and (max-width:700px) and (max-height:500px) and (orientation:landscape) and (pointer:coarse) and (max-device-height:500px),(min-width:560px) and (max-width:700px) and (max-height:500px) and (orientation:landscape) and (pointer:coarse) and (max-device-width:500px){
+  /* самые короткие телефоны: в неделе поле ввода уступает место датам, оно есть в «Дне» и «Месяце» */
+  :root[lang]:root #app[data-view=week] .quick{display:none}
+  :root[lang]:root .strip2{gap:0;padding:4px 3px}
+}
+/* открыта клавиатура: рейка не сжимается в кашу, уведомления не ложатся на поле */
+@media (min-width:560px) and (max-height:200px) and (orientation:landscape) and (pointer:coarse) and (max-device-height:500px),(min-width:560px) and (max-height:200px) and (orientation:landscape) and (pointer:coarse) and (max-device-width:500px){
+  :root[lang]:root #bottomNav{visibility:hidden}
+  :root[lang]:root body:has(#quick:focus) :is(#toasts,#demoPill){display:none}
+  /* в приложении страница сжимается под клавиатуру (на S23 Ultra до 113px): поле встаёт наверх, кнопки окна не закрывают то, что печатают */
+  :root[lang]:root .quick:focus-within,:root[lang]:root #app[data-view=week] .quick:focus-within{display:block;position:fixed;top:var(--st);right:var(--sr);width:var(--P);z-index:41}
+  :root[lang]:root #app[data-view=week] #quickPop{top:var(--st);right:calc(var(--sr) + var(--P) + 12px)}
+  :root[lang]:root dialog .dlg-actions{position:relative !important;bottom:0 !important}
+  :root[lang]:root #topbar:has(#quick:focus) :is(h1,#searchBtn,#menuBtn){visibility:hidden}
+}

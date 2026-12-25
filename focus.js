@@ -13,7 +13,7 @@
 
   function rows() { return Array.prototype.slice.call(view.querySelectorAll('.tl > .tl-row')); }
   // на компьютере прокручивается сам календарь (#view), на телефоне — страница
-  function sc() { var o = getComputedStyle(view).overflowY; return o === 'auto' || o === 'scroll' ? view : null; }
+  function sc() { var m = view.querySelector('.ag-main'); if (m && getComputedStyle(m).overflowY === 'auto') return m; var o = getComputedStyle(view).overflowY; return o === 'auto' || o === 'scroll' ? view : null; }
   function box() { var s = sc(); if (!s) return { top: 0, h: window.innerHeight }; var r = s.getBoundingClientRect(); return { top: r.top, h: s.clientHeight }; }
   function focusY() { var b = box(); return b.top + b.h * 0.42; }
 
@@ -49,7 +49,7 @@
     had = has; lastKey = key; schedule();
   }).observe(view, { childList: true, subtree: true });
   window.addEventListener('scroll', schedule, { passive: true });
-  view.addEventListener('scroll', schedule, { passive: true });
+  view.addEventListener('scroll', schedule, { passive: true, capture: true });
   window.addEventListener('resize', schedule);
   window.CalFocus = { focusNow: function () { focusNow(true); } };
   setTimeout(function () {

@@ -1,15 +1,16 @@
-const V = '120';
+const V = '148';
 const CACHE = 'calendar-v' + V;
 // страница календаря — в app/, а в корне теперь презентация
 const FILES = ['./app/', './app/index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './badge-96.png']
-  .concat(['style.css', 'parse.js', 'app.js', 'notify.js', 'sync.js', 'push.js', 'backup.js', 'prep.js', 'voice.js', 'review.js', 'offline.js', 'focus.js', 'cloudsync.js', 'boot.js', 'native.js', 'splash.js', 'schedimport.js', 'daynotes.js', 'move.js', 'account.js', 'select.js', 'time.js', 'date.js', 'bg.js'].map((f) => './' + f + '?v=' + V));
+  .concat(['style.css', 'parse.js', 'app.js', 'notify.js', 'sync.js', 'push.js', 'backup.js', 'prep.js', 'voice.js', 'review.js', 'offline.js', 'focus.js', 'cloudsync.js', 'boot.js', 'ny.js', 'tilt.js', 'native.js', 'splash.js', 'schedimport.js', 'daynotes.js', 'move.js', 'account.js', 'select.js', 'time.js', 'date.js', 'bg.js', 'glass.js', 'nudge.js', 'wp-thumbs.webp'].map((f) => './' + f + '?v=' + V));
 // по одному файлу: если какого-то нет (ещё не загружен на GitHub), остальное всё равно сохранится и сайт откроется без сети
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(FILES.map((f) => c.add(new Request(f, { cache: 'reload' })).catch(() => {})))));
   self.skipWaiting();
 });
+// удаляем только файлы прошлых версий: calendar-user (свой фон), push-cfg (напоминания) и site-pages — не наши
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => /^calendar-v\d/.test(k) && k !== CACHE).map((k) => caches.delete(k)))));
   self.clients.claim();
 });
 // Без сети запрос в интернет может висеть десятки секунд (режим «в самолёте» на Windows) — тогда окно
@@ -66,8 +67,25 @@ self.addEventListener('push', (e) => {
     Object.keys(shown).forEach((k) => { if (now - shown[k] > 3 * 86400000) delete shown[k]; });
     await c.put(u('push-shown.json'), new Response(JSON.stringify(shown)));
     await Promise.all(items.map(notify));
+    await news(c, u, read).catch(() => {});
   })());
 });
+// Новинка: раз уж пуш разбудил нас, заодно смотрим news.json — не чаще раза в 12 часов и не ночью.
+// Что человек уже видел и можно ли с ним на «ты», страница записала в news-cfg.json (nudge.js).
+async function news(c, u, read) {
+  const cfg = await read('news-cfg.json', null), hour = new Date().getHours();
+  if (!cfg || !cfg.on || hour < 10 || hour >= 21 || Date.now() - (cfg.at || 0) < 12 * 3600000) return;
+  const put = () => c.put(u('news-cfg.json'), new Response(JSON.stringify(cfg)));
+  cfg.at = Date.now();
+  await put();
+  const r = await fetch(new URL('../news.json', self.registration.scope).href, { cache: 'no-store' });
+  const n = r.ok ? await r.json() : null;
+  if (!n || typeof n.v !== 'number' || !n.title || n.v <= (cfg.seen || 0)) return;
+  cfg.seen = n.v;
+  await put();
+  const joke = cfg.joke && n.jokeTitle;
+  await self.registration.showNotification(String(joke ? n.jokeTitle : n.title).slice(0, 60), { body: String((joke ? n.jokeBody : n.body) || '').slice(0, 120), icon: 'icon-192.png', badge: 'badge-96.png', tag: 'news', data: {} });
+}
 
 /* ---------- вид уведомления и кнопки «Отложить на 10 мин» / «Открыть» ---------- */
 const SNOOZE = 10;
@@ -86,13 +104,15 @@ function notify(i) {
   return self.registration.showNotification(i.title, {
     body: bodyOf(i), icon: 'icon-192.png', badge: 'badge-96.png', tag: i.k || (i.title + '|' + i.body),
     data: { k: i.k, title: i.title, body: i.body, start: i.start, info: i.info },
-    actions: real ? [{ action: 'snooze', title: 'Отложить на ' + SNOOZE + ' мин' }, { action: 'open', title: 'Открыть' }] : []
+    actions: real ? (/^n\|(?!habit)/.test(i.k || '') ? [] : [{ action: 'snooze', title: 'Отложить на ' + SNOOZE + ' мин' }]).concat({ action: 'open', title: 'Открыть' }) : []
   });
 }
-async function focusApp() {
+// сообщения от календаря (nudge.js) открывают своё: привычки, итоги недели, нужный день
+async function focusApp(k) {
+  const nudge = /(?:^|\|)n\|/.test(k || '');
   const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  for (const c of list) if ('focus' in c) return c.focus();
-  return self.clients.openWindow(self.registration.scope);
+  for (const c of list) if ('focus' in c) { if (nudge) c.postMessage({ type: 'nudge', k }); return c.focus(); }
+  return self.clients.openWindow(self.registration.scope + (nudge ? '#nudge=' + encodeURIComponent(k) : ''));
 }
 async function snooze(d) {
   const at = Date.now() + SNOOZE * 60000, item = { k: d.k || d.title, at, title: d.title, body: d.body, start: d.start, info: d.info };
@@ -114,7 +134,7 @@ async function snooze(d) {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const d = e.notification.data || {};
-  e.waitUntil(e.action === 'snooze' ? snooze(d) : focusApp());
+  e.waitUntil(e.action === 'snooze' ? snooze(d) : focusApp(d.k));
 });
 // открытое приложение показывает свои напоминания тоже через сервис-воркер — с теми же кнопками
 self.addEventListener('message', (e) => {

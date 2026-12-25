@@ -476,7 +476,7 @@ async function handle(req, env) {
     const raw = Array.isArray(body.items) ? body.items.slice(0, MAX_ITEMS) : [];
     const now = Date.now(), fired = (await env.KV.get('f:' + id, 'json')) || {};
     const items = raw
-      .filter((i) => i && typeof i.at === 'number' && typeof i.k === 'string' && i.at > now - WINDOW && i.at < now + 4 * 86400000 && !fired[i.k])
+      .filter((i) => i && typeof i.at === 'number' && typeof i.k === 'string' && i.at > now - WINDOW && i.at < now + (i.k.startsWith('n|miss|') ? 16 : 4) * 86400000 && !fired[i.k])   // «давно не виделись» ставится на 14 дней
       .map(item)
       .sort((a, b) => a.at - b.at);
     // отложенные кнопкой «Отложить» напоминания приложение не знает — сохраняем их сами

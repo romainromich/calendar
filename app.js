@@ -60,7 +60,15 @@
     dark:     { name: 'Тёмная',   c: { bg: '#0F1217', panel: '#171B22', ink: '#E8EBF0', line: '#2A313C', accent: '#8FA8FF' } },
     warm:     { name: 'Тёплая',   c: { bg: '#F6F1E9', panel: '#FFFCF7', ink: '#2B2118', line: '#E6DCCB', accent: '#C2410C' } },
     graphite: { name: 'Графит',   c: { bg: '#1B1D21', panel: '#25282D', ink: '#ECECEC', line: '#383C43', accent: '#F2B84B' } },
-    mint:     { name: 'Мятная',   c: { bg: '#EEF6F3', panel: '#FFFFFF', ink: '#10231D', line: '#D5E7E0', accent: '#0F9A82' } }
+    mint:     { name: 'Мятная',   c: { bg: '#EEF6F3', panel: '#FFFFFF', ink: '#10231D', line: '#D5E7E0', accent: '#0F9A82' } },
+    // новогодние: scene — фон из bg.js, вместе с ними включаются стеклянные панели
+    nyFir:    { name: 'Ёлка и мандарины', scene: 'fir',    c: { bg: '#05100C', panel: '#0D1C16', ink: '#F4F7F0', line: '#22382E', accent: '#FFA24A', a2: '#FF6F61' } },
+    nyAurora: { name: 'Северное сияние',  scene: 'aurora', c: { bg: '#060A14', panel: '#0F1722', ink: '#F0F8F7', line: '#24323F', accent: '#6EF3C5', a2: '#B79CFF' } },
+    nyVelvet: { name: 'Бархат и золото',  scene: 'velvet', c: { bg: '#14060A', panel: '#230D14', ink: '#FBF2EA', line: '#442029', accent: '#F0CB7E', a2: '#F27D86' } },
+    nyCabin:  { name: 'Окно в домике',    scene: 'cabin',  c: { bg: '#0A0C14', panel: '#141822', ink: '#F5F3EE', line: '#2B3040', accent: '#A9D4FF', a2: '#FFC27A' } },
+    nyCity:   { name: 'Вечерний город',   scene: 'city',   c: { bg: '#070A12', panel: '#121724', ink: '#F6F3EE', line: '#2A3245', accent: '#FFC27A', a2: '#9CD0FF' } },
+    nySnow:   { name: 'Снежная ночь',     scene: 'snow',   c: { bg: '#060D1C', panel: '#0F1A30', ink: '#F1F6FF', line: '#24344F', accent: '#9CD0FF', a2: '#FFC27A' } },
+    nyFrost:  { name: 'Морозное утро',    scene: 'frost',  c: { bg: '#DCE8F4', panel: '#FFFFFF', ink: '#14233A', line: '#C3D3E4', accent: '#B3213F', a2: '#2B62B5' } }
   };
   var COLOR_LABELS = [['bg', 'Фон приложения'], ['panel', 'Таблички и панели'], ['ink', 'Текст'], ['line', 'Линии и границы'], ['accent', 'Акцент']];
 
@@ -211,7 +219,7 @@
     if (!pill) {
       pill = h('div', { id: 'demoPill', role: 'region', 'aria-label': 'Демонстрационное расписание' },
         h('button', { type: 'button', class: 'dp-main', onclick: demoSheet }, h('span', { class: 'dot' }), h('span', { class: 'dp-t' }, 'Демо-расписание'), h('span', { class: 'go' }, 'Загрузить своё')),
-        h('button', { type: 'button', class: 'dp-x', 'aria-label': 'Скрыть подсказку (демо останется)', onclick: demoHide }, '×'));
+        h('button', { type: 'button', class: 'dp-x', 'aria-label': 'Скрыть подсказку (демо останется)', onclick: demoHide }, icon(IC_X, 16)));
       document.body.append(pill);
     }
     var off = !hasDemo() || S.settings.demoBarHidden;
@@ -221,7 +229,7 @@
       h('span', { class: 'demo-txt', title: 'Оно показывает, как всё устроено. Загрузите своё расписание — демо удалится.' }, h('b', null, 'Это демонстрационное расписание'), h('span', { class: 'demo-tail' }, ' — загрузите своё, и оно удалится')),
       h('button', { type: 'button', class: 'btn primary', onclick: demoImport }, 'Загрузить своё расписание'),
       h('button', { type: 'button', class: 'btn', onclick: function () { clearDemo(); } }, 'Удалить демо'),
-      h('button', { type: 'button', class: 'icon-btn sm', 'aria-label': 'Скрыть подсказку', title: 'Скрыть подсказку (демо останется)', onclick: demoHide }, '×'));
+      h('button', { type: 'button', class: 'icon-btn sm', 'aria-label': 'Скрыть подсказку', title: 'Скрыть подсказку (демо останется)', onclick: demoHide }, icon(IC_X, 16)));
   }
 
   /* ---------- даты и вид ---------- */
@@ -233,7 +241,9 @@
     var diff = (d.getDay() - S.settings.weekStart + 7) % 7;
     return addDays(new Date(d.getFullYear(), d.getMonth(), d.getDate()), -diff);
   }
-  function HH() { return { compact: 40, normal: 48, comfy: 60 }[S.settings.density] || 48; }
+  function HH() {
+    if (isLand()) return Math.max(20, Math.min(48, Math.floor((window.innerHeight - 92) / Math.max(1, S.settings.hourEnd - S.settings.hourStart))));   // весь день на экране
+    return { compact: 40, normal: 48, comfy: 60 }[S.settings.density] || 48; }
   function isoWeek(d) {
     var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
     var day = t.getUTCDay() || 7;
@@ -358,7 +368,11 @@
     return w.slice(0, cut) + '.';
   }
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
-  function isMobile() { return !!(window.matchMedia && window.matchMedia('(max-width: 760px)').matches); }
+  // телефон на боку — низкий сенсорный экран, у которого и короткая сторона не больше 500px (планшет с открытой клавиатурой сюда не попадает)
+  function small(q) { return q + ' and (max-height: 500px) and (pointer: coarse) and (max-device-height: 500px), ' + q + ' and (max-height: 500px) and (pointer: coarse) and (max-device-width: 500px)'; }
+  var PHONE = '(max-width: 760px), ' + small('(min-width: 761px)'), LAND = small('(min-width: 560px) and (orientation: landscape)');
+  function isMobile() { return !!(window.matchMedia && window.matchMedia(PHONE).matches); }
+  function isLand() { return !!(window.matchMedia && window.matchMedia(LAND).matches); }
 
   /* ---------- тема ---------- */
   function lum(hex) {
@@ -393,12 +407,12 @@
     var meta = document.querySelector('meta[name=theme-color]');
     if (meta) meta.setAttribute('content', c.bg);
     document.documentElement.style.colorScheme = lum(c.bg) < 0.25 ? 'dark' : 'light';
-    // стеклянные панели пока выключены: стили остались в style.css (html[data-glass]), включить — вернуть здесь S.settings.glass
-    document.documentElement.toggleAttribute('data-glass', false);
+    // стеклянные панели: стили в style.css (html[data-glass]), преломление краёв и капля меню — glass.js
+    document.documentElement.toggleAttribute('data-glass', !!S.settings.glassOn);
     document.documentElement.toggleAttribute('data-day', lum(c.bg) >= 0.25);
     if (window.CalBg) window.CalBg.apply();
     // значок вкладки и рабочего стола Android — в цвет темы (boot.js); повторный вызов с той же темой ничего не делает
-    if (window.CalBrand) window.CalBrand.apply(c);
+    if (window.CalBrand) window.CalBrand.apply(c, S.settings.bg && S.settings.bg.on ? '' : S.settings.scene);
   }
 
   /* ---------- отрисовка ---------- */
@@ -409,18 +423,27 @@
     $('#logo').textContent = new Date().getDate();
   }
 
-  var THEME_PAIR = { night: 'dayMint', dayMint: 'night', amber: 'dayAmber', dayAmber: 'amber', indigo: 'dayIndigo', dayIndigo: 'indigo', lime: 'dayLime', dayLime: 'lime', rose: 'dayRose', dayRose: 'rose' };
+  var THEME_PAIR = { night: 'dayMint', dayMint: 'night', amber: 'dayAmber', dayAmber: 'amber', indigo: 'dayIndigo', dayIndigo: 'indigo', lime: 'dayLime', dayLime: 'lime', rose: 'dayRose', dayRose: 'rose',
+    nyFir: 'nyFrost', nyAurora: 'nyFrost', nyVelvet: 'nyFrost', nyCabin: 'nyFrost', nyCity: 'nyFrost', nySnow: 'nyFrost', nyFrost: 'nySnow' };
+  // у обычных тем фона нет; новогодняя приносит свой фон и включает стекло (выключить можно галочкой)
+  function setScene(id) {
+    var s = S.settings;
+    s.scene = id || '';
+    if (id) { s.glassOn = true; if (s.bg) s.bg.on = false; }
+    if (s.bg && s.bg.on) { s.bg.pick = 'theme'; s.bg.prev = Object.assign({}, s.colors); }   // выбрали готовую тему: цвет картинки больше не берём
+  }
   function presetKey() {
     var c = S.settings.colors;
     return Object.keys(PRESETS).filter(function (k) { return PRESETS[k].c.bg === c.bg && PRESETS[k].c.accent === c.accent; })[0] || '';
   }
   function renderTheme() {
     var k = presetKey(), el = $('#themeName');
-    if (el) el.textContent = k ? PRESETS[k].name : 'Своя';
+    if (el) el.textContent = k ? PRESETS[k].name : window.CalBg && window.CalBg.tinted() ? 'По картинке' : 'Своя';
   }
   $('#themeToggle').addEventListener('click', function () {
     var k = presetKey(), to = THEME_PAIR[k] || (lum(S.settings.colors.bg) < 0.25 ? 'dayMint' : 'night');
-    S.settings.colors = Object.assign({}, PRESETS[to].c); save(); render();
+    if (window.CalBg && window.CalBg.flip(lum(S.settings.colors.bg) < 0.25, PRESETS[to].c)) { save(); render(); return; }
+    S.settings.colors = Object.assign({}, PRESETS[to].c); setScene(PRESETS[to].scene); save(); render();
   });
 
   function renderTop() {
@@ -444,9 +467,22 @@
     }));
   }
 
+  var miniMonths = false;   // маленький календарь: дни или выбор месяца
   function renderMini() {
-    $('#miniTitle').textContent = MON_NOM[mini.getMonth()] + ' ' + mini.getFullYear();
-    var root = $('#mini'), kids = [];
+    var tt = $('#miniTitle'), root = $('#mini'), kids = [];
+    tt.replaceChildren(miniMonths ? String(mini.getFullYear()) : MON_NOM[mini.getMonth()] + ' ' + mini.getFullYear(), h('span', { class: 'dp-caret', 'aria-hidden': 'true' }, miniMonths ? '▴' : '▾'));
+    tt.title = miniMonths ? 'Вернуться к дням' : 'Выбрать месяц и год';
+    $('#miniPrev').setAttribute('aria-label', miniMonths ? 'Предыдущий год' : 'Предыдущий месяц');
+    $('#miniNext').setAttribute('aria-label', miniMonths ? 'Следующий год' : 'Следующий месяц');
+    root.classList.toggle('months', miniMonths);
+    if (miniMonths) {
+      var now = today();
+      root.replaceChildren.apply(root, MON_NOM.map(function (m, i) {
+        var isNow = now.getFullYear() === mini.getFullYear() && now.getMonth() === i, isSel = anchor.getFullYear() === mini.getFullYear() && anchor.getMonth() === i;
+        return h('button', { type: 'button', class: (isNow ? 'today' : '') + (isSel ? ' sel' : ''), 'aria-label': m + ' ' + mini.getFullYear(), onclick: function () { mini = new Date(mini.getFullYear(), i, 1); miniMonths = false; renderMini(); tt.focus({ preventScroll: true }); } }, m.slice(0, 3).toLowerCase());
+      }));
+      return;
+    }
     for (var i = 0; i < 7; i++) kids.push(h('div', { class: 'dow' }, DOW_SHORT[(S.settings.weekStart + i) % 7]));
     var first = startOfWeek(mini), ws = startOfWeek(anchor), range = [ws, addDays(ws, 6)], td = today();
     for (var j = 0; j < 42; j++) {
@@ -552,6 +588,13 @@
 
   var lastViewMode = null;
   function renderView() {
+    var SC = '.ag-main,.mo-day', was = {}, tag = S.settings.view + ymd(anchor);
+    Array.prototype.forEach.call(document.querySelectorAll(SC), function (e) { was[e.className] = e.scrollTop; });
+    drawView();
+    if (renderView.tag === tag) Array.prototype.forEach.call(document.querySelectorAll(SC), function (e) { if (was[e.className]) e.scrollTop = was[e.className]; });
+    renderView.tag = tag;
+  }
+  function drawView() {
     var root = $('#view');
     if (lastViewMode !== S.settings.view) { lastViewMode = S.settings.view; root.scrollTop = 0; }   // новый вид — с начала, а не с прокрутки прошлого
     if (S.settings.view === 'month') { root.replaceChildren(renderMonth()); return; }
@@ -580,9 +623,9 @@
       var col = h('div', { class: 'col' + (isToday ? ' today' : ''), 'data-date': key, style: 'height:' + (he - hs) * hh + 'px',
         onpointerdown: function (ev) { startCreate(ev, col, key); } });
       // телефон, неделя: пересекающиеся события в узкой колонке — одной плашкой со списком, а не полосками по букве
-      var narrow = isMobile() && days.length > 3, groups = {};
+      var narrow = isMobile() && !isLand() && days.length > 3, groups = {};
       // планшет до 900 px: колонка недели уже ~80 px — короткие названия, как на телефоне
-      var shortT = narrow || (days.length > 3 && !!(window.matchMedia && window.matchMedia('(max-width: 900px)').matches));
+      var shortT = narrow || (days.length > 3 && !!(window.matchMedia && window.matchMedia(isLand() ? '(max-width: 700px)' : '(max-width: 900px)').matches));
       // события целиком вне часов сетки не пропадают молча: метка у края колонки
       var before = evs.filter(function (e) { return e.end <= hs * 60; }), after = evs.filter(function (e) { return e.start >= he * 60; });
       [[before, 'up'], [after, 'down']].forEach(function (p) {
@@ -617,7 +660,7 @@
         var top = (Math.max(e.start, hs * 60) - hs * 60) / 60 * hh;
         var height = (Math.min(e.end, he * 60) - Math.max(e.start, hs * 60)) / 60 * hh - 2;
         var w = 100 / L._lanes;
-        var node = h('div', { class: 'ev' + (isKey(e) ? ' key' : '') + (height < 34 ? ' short' : ''), tabindex: '0', role: 'button', 'aria-label': e.title + ', ' + DOW_LONG[d.getDay()] + ', ' + d.getDate() + ' ' + MON_GEN[d.getMonth()] + ', ' + hm(e.start) + '–' + hm(e.end) + (e.place ? ', ' + e.place : '') + (e._m.rep ? ', повторяется' : ''),
+        var node = h('div', { class: 'ev' + (isKey(e) ? ' key' : '') + (height < 34 ? ' short' : '') + (height < 29 ? ' one' : ''), tabindex: '0', role: 'button', 'aria-label': e.title + ', ' + DOW_LONG[d.getDay()] + ', ' + d.getDate() + ' ' + MON_GEN[d.getMonth()] + ', ' + hm(e.start) + '–' + hm(e.end) + (e.place ? ', ' + e.place : '') + (e._m.rep ? ', повторяется' : ''),
           style: '--c:' + catById(e.cat).color + ';top:' + (top + 1) + 'px;height:' + Math.max(height, 18) + 'px;left:calc(' + (L._lane * w) + '% + 2px);width:calc(' + w + '% - 4px)',
           onpointerdown: function (evt) { startMove(evt, node, e); },
           onkeydown: function (evt) { if (evt.key === 'Enter' || evt.key === ' ') { evt.preventDefault(); openEvent(e); } } },
@@ -636,13 +679,15 @@
     root.replaceChildren(h('div', { class: 'wk' }, h('div', { class: 'wk-in' }, parts)));
   }
 
-  function weekIcon() {
+  // значки рисуем, а не печатаем символами: у «‹», «›» и «×» в шрифте место не по центру строки
+  function icon(d, size, w) {
     var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
-    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '16'); svg.setAttribute('height', '16'); svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '2'); svg.setAttribute('stroke-linecap', 'round');
-    p.setAttribute('d', 'M3 10h18M6 5v5M10 5v5M14 5v5M18 5v5M4 10v9h16v-9');
-    svg.append(p); return svg;
+    var a = { viewBox: '0 0 24 24', width: size, height: size, 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': w || 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'class': 'gl' };
+    Object.keys(a).forEach(function (k) { svg.setAttribute(k, a[k]); });
+    p.setAttribute('d', d); svg.append(p); return svg;
   }
+  var IC_L = 'M14.5 6l-6 6 6 6', IC_R = 'M9.5 6l6 6-6 6', IC_X = 'M7 7l10 10M17 7L7 17';
+  function weekIcon() { return icon('M3 10h18M6 5v5M10 5v5M14 5v5M18 5v5M4 10v9h16v-9', 16, 2); }
   // начало семестра: номер учебной недели и числитель/знаменатель считаются от него
   function askSemester() {
     var now = new Date(), guess = now.getFullYear() + (now.getMonth() >= 7 ? '-09-01' : '-02-09');   // осенний или весенний семестр
@@ -757,10 +802,10 @@
     var adBox = ad.length ? h('div', { class: 'tl-ad' }, ad.map(adChip)) : null;
     // на телефоне стрелки по бокам листают недели (раньше было только скрытое смахивание по дню)
     var wkRow = h('div', { class: 'wk-row' },
-      h('button', { type: 'button', class: 'icon-btn wk-arr', 'aria-label': 'Предыдущая неделя', onclick: function () { setAnchor(addDays(anchor, -7)); } }, '‹'),
+      h('button', { type: 'button', class: 'icon-btn wk-arr', 'aria-label': 'Предыдущая неделя', onclick: function () { setAnchor(addDays(anchor, -7)); } }, icon(IC_L, 20)),
       chip,
-      h('button', { type: 'button', class: 'icon-btn wk-arr', 'aria-label': 'Следующая неделя', onclick: function () { setAnchor(addDays(anchor, 7)); } }, '›'));
-    return h('div', { class: 'ag-wrap' }, wkRow, strip, adBox, tl);
+      h('button', { type: 'button', class: 'icon-btn wk-arr', 'aria-label': 'Следующая неделя', onclick: function () { setAnchor(addDays(anchor, 7)); } }, icon(IC_R, 20)));
+    return h('div', { class: 'ag-wrap' }, h('div', { class: 'ag-side' }, wkRow, strip), h('div', { class: 'ag-main' }, adBox, tl));
   }
 
   /* месяц с клавиатуры: выбранная дата переживает перерисовку при смене месяца */
@@ -831,17 +876,17 @@
         grid.append(cell);
       })(addDays(first, j));
     }
-    if (!mob) return h('div', null, head, grid);
+    if (!mob) return h('div', { class: 'mo' }, h('div', { class: 'mo-cal' }, head, grid));
     var ak = ymd(anchor), list = eventsOn(ak);
     var day = h('div', { class: 'mo-day' },
       h('div', { class: 'mo-day-h' }, h('b', null, cap(DOW_LONG[anchor.getDay()]) + ', ' + anchor.getDate() + ' ' + MON_GEN[anchor.getMonth()]),
-        h('button', { type: 'button', class: 'btn', onclick: function () { S.settings.view = 'day'; save(); render(); } }, 'Открыть день')),
+        h('button', { type: 'button', class: 'btn', 'aria-label': 'Открыть день', onclick: function () { S.settings.view = 'day'; save(); render(); } }, isLand() ? 'Открыть' : 'Открыть день')),
       list.length ? list.map(function (e) {
         return h('button', { type: 'button', class: 'mo-row' + (isKey(e) ? ' key' : ''), style: '--c:' + catById(e.cat).color, onclick: function () { openEvent(e); } },
           h('span', { class: 'tm' }, e.allDay ? 'весь день' : hm(e.start) + '–' + hm(e.end)), h('span', { class: 'tt' }, evLabel(e) + (e._m.rep ? ' ↻' : '')));
       }) : h('div', { class: 'empty one' }, 'Событий нет'),
       h('button', { type: 'button', class: 'btn wide mo-add', onclick: function () { openEvent(null, slotFor(ak)); } }, '+ Событие на этот день'));
-    return h('div', null, head, grid, day);
+    return h('div', { class: 'mo' }, h('div', { class: 'mo-cal' }, head, grid), day);
   }
 
   function renderDeadlines() {
@@ -919,11 +964,12 @@
     if (!slot) { toast('До срока нет свободного окна на ' + durLabel(len) + '. Поставьте задачу вручную или сократите время.'); return; }
     var snap = snapshot();
     var cat = S.cats.some(function (c) { return c.id === 'study'; }) && KW_STUDY.test(t.title) ? 'study' : S.settings.defaultCat || S.cats[0].id;
-    S.events.push(mark({ id: uid(), title: t.title, date: slot.date, start: slot.start, end: slot.end, cat: cat, notes: '', rep: null, ex: [], task: t.id }));
+    var made = mark({ id: uid(), title: t.title, date: slot.date, start: slot.start, end: slot.end, cat: cat, notes: '', rep: null, ex: [], task: t.id });
+    S.events.push(made);
     t.planned = slot.date;
     save(); render();
     var d = parseYmd(slot.date);
-    offerUndo(snap, 'Запланировано: ' + DOW_SHORT[d.getDay()] + ' ' + d.getDate() + ' ' + MON_SHORT[d.getMonth()] + ', ' + hm(slot.start) + '–' + hm(slot.end));
+    offerUndo(snap, 'Запланировано: ' + DOW_SHORT[d.getDay()] + ' ' + d.getDate() + ' ' + MON_SHORT[d.getMonth()] + ', ' + hm(slot.start) + '–' + hm(slot.end), { ev: made, date: slot.date, label: 'Запланировано', edit: true });
   }
   var KW_STUDY = /пара|лекци|лаб|матан|линал|физик|англ|коллок|экзамен|семинар|учёб|учеб|курсов|презент|слайд/i;
 
@@ -1070,9 +1116,10 @@
     o = o || {};
     return choose(o.title || 'Подтвердите', text, [[false, o.cancel || 'Отмена'], [true, o.ok || 'Да', o.danger ? 'danger solid' : 'primary']]).then(function (v) { return v === true; });
   }
-  function offerUndo(snap, msg) {
+  // card — {ev, date, label, edit}: в стеклянной теме сообщение о событии показываем карточкой
+  function offerUndo(snap, msg, card) {
     if (undoToast) undoToast.remove();
-    var t = undoToast = toast(msg, { ms: 8000, action: ['Отменить', function () {
+    var t = undoToast = toast(msg, { ms: 8000, card: card, action: ['Отменить', function () {
       var old = JSON.parse(snap), cur = {};
       S.events.forEach(function (e) { cur[e.id] = JSON.stringify(e); });
       old.events.forEach(function (e) { if (cur[e.id] !== JSON.stringify(e)) mark(e); });
@@ -1085,7 +1132,7 @@
 
   function applyChange(occ, scope, patch, msg) {
     var snap = snapshot();
-    var m = occ._m, od = occ.date;
+    var m = occ._m, od = occ.date, res = m;
     function copyFields(t) { FIELDS.forEach(function (k) { if (k in patch) t[k] = patch[k]; }); }
     if (!m.rep || scope === 'all' || (scope === 'following' && od === m.date)) {
       var delta = patch.date ? dayDiff(patch.date, od) : 0;
@@ -1096,7 +1143,7 @@
     } else if (scope === 'one') {
       m.ex = (m.ex || []).concat(od); mark(m);
       var one = Object.assign(baseFields(m), { id: uid(), date: patch.date || od, rep: null, ex: [] });
-      copyFields(one); S.events.push(mark(one));
+      copyFields(one); S.events.push(mark(one)); res = one;
       retagPrep(m.id, one.id, function (d) { return d === od ? one.date : null; });
     } else {
       var oldEx = m.ex || [];
@@ -1105,12 +1152,13 @@
       if ('rep' in patch) next.rep = patch.rep;
       var old = normRep(m.rep); old.until = shiftDate(od, -1);
       m.rep = old; m.ex = oldEx.filter(function (d) { return d < od; }); mark(m);
-      S.events.push(mark(next));
+      S.events.push(mark(next)); res = next;
       var shift = patch.date ? dayDiff(patch.date, od) : 0;
       retagPrep(m.id, next.id, function (d) { return d >= od ? shiftDate(d, shift) : null; });
     }
     save(); render();
-    offerUndo(snap, msg || ('title' in patch ? 'Изменения сохранены' : 'end' in patch && !('date' in patch) ? 'Длительность изменена' : 'Событие перемещено'));
+    offerUndo(snap, msg || ('title' in patch ? 'Изменения сохранены' : 'end' in patch && !('date' in patch) ? 'Длительность изменена' : 'Событие перемещено'),
+      { ev: res, date: patch.date || od, edit: true, label: 'title' in patch ? 'Изменено' : 'end' in patch && !('date' in patch) ? 'Длительность изменена' : 'Перенесено' });
   }
   function dropMaster(m) {
     if (m.gid) S.tomb.push(m.gid);
@@ -1147,7 +1195,7 @@
     else { var r = normRep(m.rep); r.until = shiftDate(od, -1); m.rep = r; mark(m); prep = prepOf(m.id, function (d) { return d >= od; }); }
     prep.forEach(dropMaster);
     save(); render();
-    offerUndo(snap, '«' + m.title + '» удалено');
+    offerUndo(snap, '«' + m.title + '» удалено', { ev: m, date: od, label: 'Удалено' });
   }
 
   var scopeDlg = $('#scopeDialog');
@@ -1437,7 +1485,7 @@
     $('#evStart').value = toInput(d.start); $('#evEnd').value = toInput(d.end % 1440);
     lastStart = d.start;
     var sel = $('#evCat');
-    sel.replaceChildren.apply(sel, S.cats.map(function (c) { return h('option', { value: c.id }, c.name); }));
+    sel.replaceChildren.apply(sel, S.cats.map(function (c) { return h('option', { value: c.id, 'data-color': c.color }, c.name); }));
     sel.value = catById(d.cat).id;
     $('#evRem').value = remToValue(d.rem);
     $('#evNotes').value = d.notes || '';
@@ -1597,9 +1645,10 @@
     if (!occ) {
       // как у быстрого ввода: подтверждение и «Отменить»
       var snap = snapshot();
-      S.events.push(mark(Object.assign({ id: uid(), rep: rep, ex: [] }, data)));
+      var made = mark(Object.assign({ id: uid(), rep: rep, ex: [] }, data));
+      S.events.push(made);
       save(); setAnchor(parseYmd(data.date));
-      offerUndo(snap, '«' + data.title + '» добавлено');
+      offerUndo(snap, '«' + data.title + '» добавлено', { ev: made, date: data.date, label: 'Добавлено', edit: true });
       return;
     }
     var patch = Object.assign({ rep: rep }, data);
@@ -1723,12 +1772,13 @@
       return;
     }
     var r = quickParse(), snap = snapshot();
-    S.events.push(mark({ id: uid(), title: r.title, date: r.date, start: r.start, end: r.end, cat: r.cat, notes: '', rep: r.rep, ex: [], place: r.place }));
+    var made = mark({ id: uid(), title: r.title, date: r.date, start: r.start, end: r.end, cat: r.cat, notes: '', rep: r.rep, ex: [], place: r.place });
+    S.events.push(made);
     save(); q.value = ''; pop.hidden = true; setAnchor(parseYmd(r.date));
     // называем дату: фраза могла попасть не на тот день, который человек имел в виду
     var dd = dayDiff(r.date, ymd(today())), pd = parseYmd(r.date);
     var when = dd === 0 ? 'сегодня' : dd === 1 ? 'завтра' : DOW_SHORT[pd.getDay()].toLowerCase() + ' ' + pd.getDate() + ' ' + MON_SHORT[pd.getMonth()];
-    offerUndo(snap, '«' + r.title + '» добавлено на ' + when + (r.start != null && r.start !== '' ? ', ' + hm(r.start) : ''));
+    offerUndo(snap, '«' + r.title + '» добавлено на ' + when + (r.start != null && r.start !== '' ? ', ' + hm(r.start) : ''), { ev: made, date: r.date, label: 'Добавлено', edit: true });
   }
   q.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { q.value = ''; q.blur(); }
@@ -1762,8 +1812,11 @@
   $('#prev').addEventListener('click', function () { shift(-1); });
   $('#next').addEventListener('click', function () { shift(1); });
   $('#today').addEventListener('click', function () { setAnchor(today()); });
-  $('#miniPrev').addEventListener('click', function () { mini = new Date(mini.getFullYear(), mini.getMonth() - 1, 1); renderMini(); });
-  $('#miniNext').addEventListener('click', function () { mini = new Date(mini.getFullYear(), mini.getMonth() + 1, 1); renderMini(); });
+  function miniStep(d) { mini = miniMonths ? new Date(mini.getFullYear() + d, mini.getMonth(), 1) : new Date(mini.getFullYear(), mini.getMonth() + d, 1); renderMini(); }
+  $('#miniPrev').addEventListener('click', function () { miniStep(-1); });
+  $('#miniNext').addEventListener('click', function () { miniStep(1); });
+  $('#miniTitle').addEventListener('click', function () { miniMonths = !miniMonths; renderMini(); });
+  $('#miniToday').addEventListener('click', function () { miniMonths = false; setAnchor(today()); });
 
   /* ---------- настройки ---------- */
   var setDlg = $('#setDialog'), setBody = $('#setBody');
@@ -1808,8 +1861,9 @@
     }));
   }
 
-  function setColors(c) {
+  function setColors(c, scene) {
     S.settings.colors = Object.assign({}, c);
+    setScene(scene);
     COLOR_LABELS.forEach(function (p) { colorInputs[p[0]].value = c[p[0]]; });
     commit();
   }
@@ -1821,6 +1875,7 @@
     function isDay() { return lum(S.settings.colors.bg) >= 0.25; }
     var accRow = h('div', { class: 'acc-row' }), modeSeg = h('div', { class: 'seg mode-seg' });
     function paintTheme() {
+      paintScenes();
       var k = presetKey();
       accRow.replaceChildren.apply(accRow, ACC.map(function (a) {
         var on = k === a[0] || k === a[1];
@@ -1831,11 +1886,25 @@
         return h('button', { type: 'button', 'aria-pressed': isDay() === m[0] ? 'true' : 'false', onclick: function () {
           if (isDay() === m[0]) return;
           var k2 = presetKey(), to = THEME_PAIR[k2] || (m[0] ? 'dayMint' : 'night');
-          setColors(PRESETS[to].c); paintTheme();
+          if (window.CalBg && window.CalBg.flip(m[0], PRESETS[to].c)) { commit(); window.CalBg.changed(); return; }
+          setColors(PRESETS[to].c, PRESETS[to].scene); paintTheme();
         } }, m[1]);
       }));
     }
+    /* новогодние темы и стекло */
+    var nyRow = h('div', { class: 'ny-row' }), glassChk = h('input', { type: 'checkbox', onchange: function () { S.settings.glassOn = glassChk.checked; commit(); } });
+    function paintScenes() {
+      glassChk.checked = !!S.settings.glassOn;
+      nyRow.replaceChildren.apply(nyRow, Object.keys(PRESETS).filter(function (k) { return PRESETS[k].scene; }).map(function (k) {
+        var p = PRESETS[k], on = S.settings.scene === p.scene;
+        return h('button', { type: 'button', class: 'ny' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', 'data-k': k, style: '--a:' + p.c.accent,
+          onclick: function () { setColors(p.c, p.scene); paintTheme(); var b = nyRow.querySelector('[data-k=' + k + ']'); if (b) b.focus({ preventScroll: true }); } },
+          h('span', { class: 'ny-pic', 'data-s': p.scene, 'aria-hidden': 'true' }, h('i'), h('b')), h('span', { class: 'ny-name' }, p.name));
+      }));
+    }
     paintTheme();
+    // свой фон сменил цвета: обновить кнопки тем и поля «свои цвета»
+    if (window.CalBg) window.CalBg.changed = function () { paintTheme(); COLOR_LABELS.forEach(function (p) { if (colorInputs[p[0]]) colorInputs[p[0]].value = S.settings.colors[p[0]]; }); refreshDemo(); };
     var presetRow = h('div', { class: 'presets' }, ['light', 'dark', 'warm', 'graphite', 'mint'].map(function (k) {
       var p = PRESETS[k];
       return h('button', { type: 'button', class: 'preset', onclick: function () { setColors(p.c); paintTheme(); } },
@@ -1846,7 +1915,7 @@
     } }, 'Как в системе'));
 
     var colors = h('div', { class: 'colors' }, COLOR_LABELS.map(function (p) {
-      var inp = h('input', { type: 'color', value: S.settings.colors[p[0]], 'aria-label': p[1], oninput: function () { S.settings.colors[p[0]] = inp.value; commit(); } });
+      var inp = h('input', { type: 'color', value: S.settings.colors[p[0]], 'aria-label': p[1], oninput: function () { S.settings.colors[p[0]] = inp.value; if (S.settings.bg) S.settings.bg.pick = 'manual'; commit(); } });
       colorInputs[p[0]] = inp;
       return h('label', { class: 'colorf' }, p[1], inp);
     }));
@@ -1888,6 +1957,8 @@
       h('div', { style: 'display:flex;align-items:center;margin-bottom:6px' }, h('h2', { style: 'margin:0;flex:1' }, 'Настройки'),
         h('button', { type: 'button', class: 'btn primary', onclick: function () { setDlg.close(); } }, 'Готово')),
       h('div', { class: 'set-sec' }, h('h3', null, 'Тема'), h('div', { class: 'theme-pick' }, accRow, modeSeg),
+        h('div', { class: 'bg-sec' }, h('h4', null, 'Новогодние темы'), nyRow,
+          h('label', { class: 'check glass-check' }, glassChk, 'Стеклянные панели: фон виден сквозь кнопки и меню'), window.CalTilt ? window.CalTilt.row() : ''),
         window.CalBg ? h('div', { class: 'bg-sec' }, h('h4', null, 'Свой фон'), window.CalBg.block()) : null, demoBox,
         h('details', { class: 'more-themes' }, h('summary', null, 'Другие темы и свои цвета'), presetRow, colors)),
       h('div', { class: 'set-sec' }, h('h3', null, 'Вид'), view),
@@ -1914,7 +1985,7 @@
   var SET_GROUPS = [
     ['Вид', ['Тема', 'Вид', 'Календари']],
     ['Учёба', ['Расписание занятий', 'Заметки по дням', 'Итоги недели']],
-    ['Уведомления', ['Напоминания', 'Push-уведомления']],
+    ['Уведомления', ['Напоминания', 'Сообщения от календаря', 'Push-уведомления']],
     ['Данные', ['Синхронизация устройств', 'Резервная копия', 'Работа без интернета', 'Данные', 'Приложение']],
     ['Подключения', ['Доступ к серверу', 'Google Calendar', 'Obsidian']]
   ];
@@ -1940,7 +2011,8 @@
     head.classList.add('set-head');
     setBody.replaceChildren(head, h('div', { class: 'set-layout' }, nav, main));
     setDlg.onscroll = function () {
-      var top = setDlg.getBoundingClientRect().top + 110, cur = 0;
+      // раздел останавливается под липкой шапкой, её высота в темах разная — берём отступ из стилей
+      var top = setDlg.getBoundingClientRect().top + (parseFloat(getComputedStyle(used[0]).scrollMarginTop) || 96) + 14, cur = 0;
       used.forEach(function (box, i) { if (box.getBoundingClientRect().top <= top) cur = i; });
       if (setDlg.scrollTop + setDlg.clientHeight >= setDlg.scrollHeight - 4) cur = used.length - 1;
       markNav(cur);
@@ -1950,9 +2022,60 @@
   $('#openSettings').addEventListener('click', function () { buildSettings(); setDlg.showModal(); });
 
   /* ---------- уведомления на странице ---------- */
+  /* Карточка события: дата крупно, что произошло, время и «Отменить» / «Изменить».
+     Пока на ней курсор, палец или фокус, она не исчезает; пальцем её можно смахнуть. */
+  function eventCard(box, opts) {
+    var c = opts.card, ev = c.ev, timer = 0;
+    // повтор мог не попасть на выбранный день: берём ближайшее настоящее событие
+    function find() {
+      for (var i = 0, k = c.date; i < 60; i++, k = shiftDate(k, 1)) {
+        var o = eventsOn(k, true).filter(function (x) { return x.id === ev.id && !x._cont; })[0];
+        if (o) return o;
+      }
+    }
+    var occ = c.edit && find(), d = parseYmd(occ ? occ.date : c.date), cat = catById(ev.cat);
+    function close() { clearTimeout(timer); t.remove(); }
+    function away() { clearTimeout(timer); t.classList.add('out'); setTimeout(close, 220); }
+    function wait() { clearTimeout(timer); timer = setTimeout(away, opts.ms || 9000); }
+    var t = h('div', { class: 'toast evcard' + (c.edit ? '' : ' gone'), role: 'status' },
+      h('span', { class: 'ec-date' }, h('small', null, MON_SHORT[d.getMonth()]), h('b', null, String(d.getDate())), h('small', null, DOW_SHORT[d.getDay()].toLowerCase())),
+      h('div', { class: 'grow' },
+        h('em', null, c.label),
+        h('b', null, ev.title),
+        h('div', { class: 'ec-when' }, h('i', { style: 'background:' + cat.color }), (ev.allDay ? 'Весь день' : hm(ev.start) + '–' + hm(ev.end)) + ', ' + cat.name),
+        c.note ? h('div', { class: 'ec-note' }, c.note) : null),
+      h('button', { type: 'button', class: 'x', 'aria-label': 'Закрыть', onclick: away }, icon(IC_X, 16)),
+      h('div', { class: 'ec-act' },
+        h('button', { type: 'button', class: 'btn toast-act', onclick: function () { close(); opts.action[1](); } }, opts.action[0]),
+        occ ? h('button', { type: 'button', class: 'btn', onclick: function () { var o = find(); close(); if (o) openEvent(o); } }, 'Изменить') : null));
+    t.addEventListener('pointerenter', function () { clearTimeout(timer); });
+    t.addEventListener('pointerleave', wait);
+    t.addEventListener('focusin', function () { clearTimeout(timer); });
+    t.addEventListener('focusout', wait);
+    // смахнуть вниз или вбок
+    var x0 = null, y0 = 0, dx = 0, dy = 0, moved = false;
+    t.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; moved = false; });
+    t.addEventListener('pointermove', function (e) {
+      if (x0 == null) return;
+      dx = e.clientX - x0; dy = Math.max(0, e.clientY - y0);
+      if (Math.abs(dx) + dy > 8) moved = true;
+      if (moved) { t.style.transition = 'none'; t.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
+    });
+    function up() {
+      if (x0 == null) return;
+      x0 = null; t.style.transition = '';
+      if (Math.abs(dx) > 80 || dy > 44) away(); else { t.style.transform = ''; wait(); }
+    }
+    t.addEventListener('pointerup', up); t.addEventListener('pointercancel', up);
+    t.addEventListener('click', function (e) { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    box.append(t); wait();
+    return t;
+  }
+
   function toast(msg, opts) {
     opts = opts || {};
     var box = $('#toasts');
+    if (opts.card && document.documentElement.hasAttribute('data-glass')) return eventCard(box, opts);
     var t = h('div', { class: 'toast', role: 'status' },
       h('div', { class: 'grow' }, opts.title ? h('b', null, opts.title) : null, h('div', null, msg)),
       opts.action ? h('button', { type: 'button', class: 'btn toast-act', onclick: function () { t.remove(); opts.action[1](); } }, opts.action[0]) : null,
@@ -2025,7 +2148,13 @@
   })();
   syncNav();
   window.addEventListener('scroll', function () { $('#app').classList.toggle('scrolled', window.scrollY > 6); }, { passive: true });
-  if (window.matchMedia) window.matchMedia('(max-width: 760px)').addEventListener('change', function () { render(); });
+  if (window.matchMedia) window.matchMedia(PHONE).addEventListener('change', function () { render(); });
+  var landH = 0;
+  window.addEventListener('resize', function () {
+    var n = isLand() ? window.innerHeight : 0, el = document.activeElement;
+    if (n === landH || n && landH && el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;   // открылась клавиатура — не перерисовываем под рукой
+    landH = n; render();
+  });
   if (window.matchMedia) window.matchMedia('(max-width: 900px)').addEventListener('change', function () { renderView(); });
 
   document.addEventListener('keydown', function (e) {

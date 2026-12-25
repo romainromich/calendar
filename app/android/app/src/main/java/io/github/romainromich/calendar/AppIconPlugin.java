@@ -13,7 +13,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
  * Значок на рабочем столе в цвет темы приложения.
- * В манифесте десять activity-alias (.IconMintDark … .IconRoseLight), включён ровно один.
+ * В манифесте десять обычных activity-alias (.IconMintDark … .IconRoseLight) и новогодние (.IconNy…), включён ровно один.
  * JS (boot.js → native.js) сообщает нужный вариант; переключаем, когда приложение уходит в фон:
  * на части лаунчеров смена ярлыка закрывает задачу или убирает значок с рабочего стола.
  * Заодно на Android 13+ выбираем системную заставку того же цвета — она действует со следующего запуска.
@@ -23,7 +23,10 @@ public class AppIconPlugin extends Plugin {
 
     static final String[] NAMES = {
         "MintDark", "MintLight", "AmberDark", "AmberLight", "IndigoDark",
-        "IndigoLight", "LimeDark", "LimeLight", "RoseDark", "RoseLight"
+        "IndigoLight", "LimeDark", "LimeLight", "RoseDark", "RoseLight",
+        // новогодние (ny.js): по теме, «Огонёк» — для обычных тем зимой
+        "NyFir", "NyVelvet", "NyFrost", "NyBerry", "NyAurora", "NySnow", "NyCabin", "NyCity",
+        "NyLampMint", "NyLampAmber", "NyLampIndigo", "NyLampLime", "NyLampRose"
     };
     static final String DEFAULT = "MintDark";
 

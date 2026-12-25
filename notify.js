@@ -67,6 +67,16 @@
         }
       });
     }
+    // сообщения от календаря (nudge.js). Если их доставляет push или телефон, здесь ловим только сам момент:
+    // открыв календарь через полчаса, человек не должен получить то же самое второй раз
+    if (window.CalNudge) {
+      var late = window.CalNative || (window.CalPush && window.CalPush.nudges()) ? 3 * 60000 : 60 * 60000;
+      window.CalNudge.today(nowTs).forEach(function (n) {
+        if (fired[n.k] || nowTs < n.at || nowTs >= n.at + late) return;
+        fired[n.k] = nowTs; changed = true;
+        show(n.title, n.body, { k: n.k });
+      });
+    }
     // сводка по задачам раз в день
     var today = C.ymd(base), bk = 'brief|' + today;
     if (!fired[bk] && now.getHours() >= 7) {

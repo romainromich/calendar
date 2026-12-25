@@ -22,8 +22,12 @@ function svg(p){var t=p.light?['#F6F7F9','#E2E6EC']:['#171C25','#0A0C10'];
  '<g transform="translate(256 256) scale(.72) translate(-286 -261)" fill="none" stroke="#0B0E13" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">'+
  '<path d="M100 320V240A40 40 0 0 1 180 240V320M180 240A40 40 0 0 1 260 240V320"/><path d="M422.4 302.4A60 60 0 1 1 422.4 217.6"/>'+
  '<circle cx="470" cy="320" r="22" fill="'+p.dot+'" stroke="none"/></g></svg>';}
-function apply(c){var p=pick(c);if(p.name===last)return p;last=p.name;
- var l=document.querySelector('link[rel=icon]');if(l){l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(svg(p));}
+/* scene — новогодняя тема (или '' у обычной): знак темы из ny.js; не зимой у обычных тем — медаль */
+function apply(c,scene){var p=pick(c),N=window.CalNY,k=N?N.key(scene):'';
+ if(k)p.name='Ny'+k.charAt(0).toUpperCase()+k.slice(1)+(k==='lamp'?p.family.charAt(0).toUpperCase()+p.family.slice(1):'');
+ if(p.name===last)return p;last=p.name;if(k)N.warm(k);
+ var l=document.querySelector('link[rel=icon]');if(l&&k&&k!=='lamp'){l.type='image/png';l.href=N.file(k);}
+ else if(l){l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(k?N.icon(k,p):svg(p));}
  if(window.CalNative&&window.CalNative.setIcon)window.CalNative.setIcon(p.name);
  return p;}
 return {pick:pick,apply:apply};})();

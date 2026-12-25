@@ -520,7 +520,7 @@ async function menu(env, chat) {
   const sub = await isSub(env, chat);
   return {
     text: '<b>My Calendar</b> — календарь для учёбы и жизни: пары, дедлайны, задачи и привычки в одной ленте.\n\n' +
-      'Здесь инструкция по всем функциям, новости об обновлениях и связь с автором.\n' +
+      'Я Миси, помощник календаря: подскажу по любой функции, пришлю новости об обновлениях и передам ваше сообщение автору.\n' +
       'Можно просто написать, что ищете, — например, «голос», «числитель» или «напоминания».\n\n' +
       (sub ? '🔔 Новости об обновлениях приходят сюда.' : '🔕 Новости об обновлениях выключены.') +
       '\n\n<a href="' + DOCS + 'privacy/">Конфиденциальность</a> · <a href="' + DOCS + 'terms/">Соглашение</a>',
@@ -623,7 +623,7 @@ async function onMessage(env, m, ctx) {
       const p = /^f_([a-z]+)$/.exec(arg), s = /^s_([a-z]+)$/.exec(arg);
       if (p && F[p[1]]) return show(env, chat, feature(env, p[1]));
       if (s) return show(env, chat, section(s[1]));
-      if (fresh) await send(env, chat, 'Привет! Я помогу разобраться с календарём и буду присылать новости об обновлениях. Отключить новости можно в любой момент.');
+      if (fresh) await send(env, chat, 'Привет! Я Миси, помощник календаря My Calendar. Помогу разобраться с календарём, выдам код для сервера и буду присылать новости об обновлениях. Отключить новости можно в любой момент.');
       return show(env, chat, await menu(env, chat));
     }
     if (cmd === '/menu' || cmd === '/help') return show(env, chat, await menu(env, chat));
@@ -875,8 +875,9 @@ async function setup(env, origin) {
   out.webhook = await tg(env, 'setWebhook', { url: origin + '/tg', secret_token: env.WEBHOOK_SECRET, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
   out.commands = await tg(env, 'setMyCommands', { commands: COMMANDS });
   if (env.OWNER_CHAT_ID) out.ownerCommands = await tg(env, 'setMyCommands', { commands: OWNER_COMMANDS, scope: { type: 'chat', chat_id: +env.OWNER_CHAT_ID } });
-  out.description = await tg(env, 'setMyDescription', { description: 'Помощник календаря My Calendar: инструкция по всем функциям — от импорта расписания до напоминаний «Пора выходить», новости об обновлениях и связь с автором. Нажмите «Старт».' });
-  out.short = await tg(env, 'setMyShortDescription', { short_description: 'Инструкция, новости и помощь по календарю My Calendar' });
+  out.name = await tg(env, 'setMyName', { name: 'Миси · My Calendar' });
+  out.description = await tg(env, 'setMyDescription', { description: 'Миси — помощник календаря My Calendar: инструкция по всем функциям — от импорта расписания до напоминаний «Пора выходить», новости об обновлениях и связь с автором. Нажмите «Старт».' });
+  out.short = await tg(env, 'setMyShortDescription', { short_description: 'Миси — инструкция, новости и помощь по календарю My Calendar' });
   return out;
 }
 

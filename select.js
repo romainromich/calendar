@@ -9,7 +9,7 @@
   var fine = window.matchMedia('(pointer: fine)');
   var pop = null, cur = null, items = [], active = -1, typed = '', typedAt = 0;
 
-  function usable(sel) { return sel && sel.tagName === 'SELECT' && !sel.multiple && !(sel.size > 1) && !sel.disabled && !sel.dataset.native && fine.matches; }
+  function usable(sel) { return sel && sel.tagName === 'SELECT' && !sel.multiple && !(sel.size > 1) && !sel.disabled && !sel.dataset.native && !sel.dataset.wheel && fine.matches; }
 
   function close(refocus) {
     if (!pop) return;
@@ -99,6 +99,7 @@
     // внутри открытого окна список должен быть его частью, иначе окно сделает его некликабельным
     (sel.closest('dialog[open]') || document.body).append(pop);
     pop.showPopover();
+    if (window.CalGlass) window.CalGlass.scan();
     place();
     var sIdx = -1;
     items.forEach(function (it, i) { if (it.index === sel.selectedIndex) sIdx = i; });

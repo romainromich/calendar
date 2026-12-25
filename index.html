@@ -9,12 +9,24 @@
 (function () {
   var h = location.hostname, home = 'prosto-skazhite-kogda.ru';
   if (h === home || h === 'www.' + home || h === 'localhost' || /^127\.|^\[?::1|\.localhost$/.test(h) || location.protocol === 'file:') return;
+  window.calMoved = true;
   var has = false;
   try { var d = JSON.parse(localStorage.getItem('calendar.v1') || 'null'); has = !!d && ['events', 'tasks', 'habits'].some(function (k) { return (d[k] || []).some(function (x) { return !x.demo; }); }); } catch (e) { /* нет доступа */ }
   location.replace(has ? 'app/' + location.hash : 'https://' + home + '/' + location.hash);
 })();
 </script>
 <script>document.documentElement.classList.add('js')</script>
+<script>
+/* Зимняя главная (папка winter/). Сама включается с 1 декабря по 31 января, адрес в строке остаётся обычным.
+   Проверка в любое время года: ?winter=on — показать, ?winter=off — обычная главная. Поисковики видят обычную. */
+(function () {
+  if (window.calMoved || /bot|crawl|spider|slurp/i.test(navigator.userAgent)) return;
+  var q = (location.search.match(/[?&]winter=(\w+)/) || [])[1], m = new Date().getMonth();
+  if (q === 'off' || !(q || m === 11 || m === 0)) return;
+  try { sessionStorage.setItem('winter.ref', document.referrer); } catch (e) { /* без памяти Метрика не узнает источник */ }
+  location.replace('winter/' + location.search + location.hash);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Calendar — голосовой календарь</title>
 <meta name="theme-color" content="#0b0705">
@@ -114,7 +126,8 @@ a{color:inherit;text-decoration:none}
 .mnav.open a:nth-child(2){animation-delay:.04s}.mnav.open a:nth-child(3){animation-delay:.08s}.mnav.open a:nth-child(4){animation-delay:.12s}.mnav.open a:nth-child(5){animation-delay:.16s}
 @keyframes mnin{from{opacity:0;transform:translateY(-8px) scale(.97)}}
 @keyframes mnitem{from{opacity:0;transform:translateY(-6px)}}
-.menu-btn path{transition:transform .35s cubic-bezier(.3,1.25,.4,1);transform-origin:12px 12px}
+.menu-btn path{transition:transform .35s cubic-bezier(.3,1.25,.4,1)}
+.menu-btn .l1{transform-origin:12px 8px}.menu-btn .l2{transform-origin:12px 16px}   /* каждая полоса крутится вокруг своей середины */
 .menu-btn[aria-expanded="true"] .l1{transform:translateY(4px) rotate(45deg)}
 .menu-btn[aria-expanded="true"] .l2{transform:translateY(-4px) rotate(-45deg)}
 .pill{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 6px 6px 18px;border-radius:999px;
@@ -660,7 +673,7 @@ html:not(.js) .fs-hint{display:none}
 .dock-t b{font-size:15px}.dock-t span{font-size:12.5px;color:var(--mute)}
 .dock .btn.primary{width:auto;flex:none;min-height:48px;font-size:15px;padding:5px 5px 5px 20px}
 .dock .btn.primary .ic{width:38px;height:38px}
-.dock .dock-motion{position:static;width:44px;height:44px;flex:none;margin-right:-8px}
+.dock .dock-motion{position:static;width:44px;height:44px;flex:none;margin:0 -8px 0 0}
 .toast{position:fixed;z-index:41;left:50%;top:16px;max-width:min(440px,calc(100% - 32px));transform:translate(-50%,-140%);padding:14px 18px;border-radius:18px;
   background:rgba(28,20,15,.97);border:1px solid rgba(255,179,107,.3);box-shadow:0 24px 60px -20px #000;font-size:14.5px;line-height:1.45;
   transition:transform .45s cubic-bezier(.2,.7,.2,1)}
@@ -833,7 +846,7 @@ html:not(.js) .sty-stage{display:none}
           <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 4v13M6 11l6 6 6-6"/><path d="M5 20h14"/></svg></span></a>
         <a class="btn ghost" href="https://prosto-skazhite-kogda.ru/app/">Открыть в браузере</a>
       </div>
-      <p class="cta-note" id="ctaNote">Файл 5&nbsp;МБ, напрямую, без Google&nbsp;Play. <a href="#install">Как&nbsp;установить</a></p>
+      <p class="cta-note" id="ctaNote">Файл <span class="mb">9</span>&nbsp;МБ, напрямую, без Google&nbsp;Play. <a href="#install">Как&nbsp;установить</a></p>
       <div class="qr-pop" id="qrPop" role="dialog" aria-label="Скачать на телефон" hidden>
         <div class="qr-box" id="qrBox"></div>
         <div><b>Наведите камеру телефона</b><p>Откроется ссылка на&nbsp;файл. Шаги установки — в&nbsp;разделе «Установка».</p>
@@ -1172,7 +1185,7 @@ html:not(.js) .sty-stage{display:none}
       <article class="inst-card">
         <div class="inst-top">
           <span class="inst-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg></span>
-          <div><h3>Android</h3><p>Приложение, файл APK 5&nbsp;МБ<span id="apkDate"></span></p></div>
+          <div><h3>Android</h3><p>Приложение, файл APK <span class="mb">9</span>&nbsp;МБ<span id="apkDate"></span></p></div>
         </div>
         <a class="btn primary" href="https://github.com/romainromich/calendar/releases/download/apk-latest/calendar.apk">Скачать для Android<span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 4v13M6 11l6 6 6-6"/><path d="M5 20h14"/></svg></span></a>
         <ol class="inst-steps">
@@ -1198,7 +1211,7 @@ html:not(.js) .sty-stage{display:none}
     <div class="inst-trust-box">
       <ul class="inst-trust">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><a href="https://github.com/romainromich/calendar">Код открыт на&nbsp;GitHub</a></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Без рекламы и&nbsp;трекеров</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Без рекламы, статистика только с&nbsp;вашего согласия</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg>Обновление ставится поверх, данные сохраняются</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>События хранятся на&nbsp;вашем устройстве</li>
       </ul>
@@ -1235,7 +1248,7 @@ html:not(.js) .sty-stage{display:none}
 </main>
 
 <div class="dock" id="dock" inert>
-  <span class="dock-t"><b>My Calendar</b><span id="dockSub">Бесплатно, 5&nbsp;МБ</span></span>
+  <span class="dock-t"><b>My Calendar</b><span id="dockSub">Бесплатно, <span class="mb">9</span>&nbsp;МБ</span></span>
   <!-- та же пауза, что у главного экрана: анимации ниже по странице тоже можно остановить -->
   <button class="motion-btn dock-motion" type="button" aria-pressed="false" aria-label="Остановить анимацию"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
   <a class="btn primary" id="dockBtn" href="#install">Скачать<span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 4v13M6 11l6 6 6-6"/><path d="M5 20h14"/></svg></span></a>
@@ -1295,7 +1308,7 @@ const hero = document.getElementById('hero');
     const pop = document.getElementById('qrPop'), box = document.getElementById('qrBox');
     apk.firstChild.textContent = 'Скачать на телефон';
     apk.setAttribute('aria-expanded', 'false'); apk.setAttribute('aria-controls', 'qrPop'); cta.append(pop);
-    note.innerHTML = 'Файл для Android, 5&nbsp;МБ, напрямую, без Google&nbsp;Play. <a href="#install">Как&nbsp;установить</a>';
+    note.innerHTML = 'Файл для Android, <span class="mb">9</span>&nbsp;МБ, напрямую, без Google&nbsp;Play. <a href="#install">Как&nbsp;установить</a>';
     const target = /github\.io$/.test(location.hostname) ? location.origin + location.pathname + '#install' : APK;
     let loaded = null;
     const draw = () => loaded || (loaded = new Promise((ok, no) => {
@@ -1325,6 +1338,7 @@ const hero = document.getElementById('hero');
   // дата сборки APK — из GitHub, чтобы было видно, что файл свежий; без сети строка просто не появляется
   fetch('https://api.github.com/repos/romainromich/calendar/releases/tags/apk-latest').then(r => r.ok ? r.json() : null).then(d => {
     const a = d && d.assets && d.assets.find(x => /\.apk$/.test(x.name)); if (!a) return;
+    if (a.size) document.querySelectorAll('.mb').forEach(x => { x.textContent = Math.round(a.size / 1048576); });
     const t = new Date(a.updated_at); if (isNaN(t)) return;
     document.getElementById('apkDate').textContent = ', обновлён ' + t.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
   }).catch(() => {});
@@ -1645,7 +1659,8 @@ function showDay(d, extra){
 // пауза останавливает и текущую фразу, а не только следующую
 const sleep = async ms => { await new Promise(r => setTimeout(r, reduce ? 0 : ms)); while (window.calPaused && !reduce) await new Promise(r => setTimeout(r, 300)); };
 async function play(p, hold){
-  hero.style.setProperty('--h', p.hue); window.calHue = p.hue;
+  const hue = window.calWinter ? 212 : p.hue;   // зимой свет горизонта всегда холодный
+  hero.style.setProperty('--h', hue); window.calHue = hue;
   showDay(TODAY); ag.scrollTop = 0;
   tr.innerHTML = p.seg.map(([s,k]) => { const w = s.split(' ').map(x => `<span>${x}</span>`).join(' '); return k ? `<mark data-k="${k}">${w}</mark>` : w; }).join(' ');
   $('parseList').innerHTML = p.rows.map(([a,b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
@@ -1688,7 +1703,7 @@ function frame(t){
   if (coarse && t - (frame.lt || 0) < 30){ requestAnimationFrame(frame); return; }
   frame.lt = t;
   // на паузе рисуем один кадр и стоим
-  if (heroOn && !document.hidden && !(window.calPaused && frame.done)){
+  if (heroOn && !document.hidden && !window.calWinter && !(window.calPaused && frame.done)){   // зимой рука и звёзды не видны: их не рисуем
     drawStars(t); drawHand(bx, DB, t); drawHand(fx, DF, t); frame.done = !!window.calPaused;
   }
   requestAnimationFrame(frame);
@@ -1918,7 +1933,7 @@ function paintPlanet(c, off, h, st){
   }
   /* тело планеты */
   c.beginPath(); c.arc(cx, cy, R, 0, 6.283);
-  c.fillStyle = '#0b0705'; c.fill();
+  c.fillStyle = window.calWinter ? '#050d26' : '#0b0705'; c.fill();
   c.save(); c.clip();
   if (u > .01){
     gr = c.createRadialGradient(cx, cy, R - 30, cx, cy, R);

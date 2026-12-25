@@ -14,6 +14,8 @@
   function base() { return String(S().settings.pushUrl || DEF).replace(/\/+$/, ''); }
   function supported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function myId() { try { return localStorage.getItem(IDK) || ''; } catch (e) { return ''; } }
+  // тексты с привычками и задачами отправляем только тем, кто согласился с новой редакцией (account.js)
+  function mayNudge() { return !!(window.CalConsent && window.CalConsent.ok()); }
   function isOn() { return !!(S().settings.pushOn && myId() && supported() && Notification.permission === 'granted'); }
   function toBytes(s) {
     var p = new Array((4 - s.length % 4) % 4 + 1).join('=');
@@ -64,7 +66,10 @@
       });
     }
     items.sort(function (a, b) { return a.at - b.at; });
-    return items.slice(0, 100);
+    items = items.slice(0, 100);
+    // сообщения от календаря (nudge.js): привычки, «что завтра», отсчёт до экзаменов, итоги недели
+    if (window.CalNudge && mayNudge()) items = items.concat(window.CalNudge.ahead(2, 10 * 60000).map(function (n) { return { k: n.k, at: n.at, title: n.title, body: n.body }; }));
+    return items.sort(function (a, b) { return a.at - b.at; });
   }
   function sync(force) {
     if (!isOn() || !navigator.onLine) return Promise.resolve();
@@ -116,7 +121,9 @@
       S().settings.pushOn = true; C.save(); lastHash = '';
       step = 'отправка расписания (/schedule)';
       return sync(true);
-    }).catch(function (e) {
+    }).then(function () {
+      if (window.CalNudge) window.CalNudge.consent();                  // согласие старое — спросим о новых данных
+    }, function (e) {
       throw new Error('Шаг «' + step + '»: ' + (e && e.name ? e.name + ': ' : '') + (e && e.message || e));
     });
   }
@@ -137,7 +144,7 @@
     var test = h('button', { type: 'button', class: 'btn' }, 'Проверить');
     statusEl = h('div', { class: 'small', style: 'margin:8px 0' }, describe());
     var url = h('input', { type: 'text', value: S().settings.pushUrl || DEF, oninput: function () { S().settings.pushUrl = url.value.trim(); C.save(); } });
-    function refresh() { onoff.textContent = isOn() ? 'Выключить' : 'Включить'; setStatus(describe()); onoff.disabled = false; }
+    function refresh() { onoff.textContent = isOn() ? 'Выключить' : 'Включить'; setStatus(describe()); onoff.disabled = false; if (window.CalNudge) window.CalNudge.repaint(); }
     onoff.onclick = function () {
       onoff.disabled = true; setStatus('Подождите…');
       (isOn() ? disable() : enable()).catch(function (e) { lastErr = e.message || String(e); }).then(refresh);
@@ -157,5 +164,5 @@
         h('label', { class: 'field' }, 'Адрес сервера уведомлений', url)));
   });
 
-  window.CalPush = { enable: enable, disable: disable, sync: sync, buildItems: buildItems };
+  window.CalPush = { isOn: isOn, nudges: function () { return isOn() && mayNudge(); }, enable: enable, disable: disable, sync: sync, buildItems: buildItems };
 })();

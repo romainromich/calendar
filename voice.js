@@ -36,7 +36,12 @@
       return;
     }
     var ev = C.mark({ id: C.uid(), title: r.title, date: r.date, start: r.start, end: r.end, cat: r.cat, notes: '', rep: r.rep, ex: [], place: r.place });
+    var snap = C.snapshot();
     S.events.push(ev); C.save(); C.setAnchor(d);
+    if (document.documentElement.hasAttribute('data-glass')) {
+      C.offerUndo(snap, '«' + r.title + '» добавлено', { ev: ev, date: r.date, label: 'Добавлено по голосу', edit: true, note: 'Услышал: «' + text + '»' });
+      return;
+    }
     var t = C.toast(r.title + ' · ' + when, { title: 'Добавил по голосу', ms: 15000 });
     var row = h('div', { style: 'display:flex;gap:8px;margin-top:8px' },
       h('button', { type: 'button', class: 'btn', onclick: function () { S.events = S.events.filter(function (x) { return x !== ev; }); C.save(); C.render(); t.remove(); } }, 'Отменить'),

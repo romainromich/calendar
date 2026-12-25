@@ -153,6 +153,263 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Новогодние значки: по одному на тему и «Огонёк» пяти цветов для обычных тем (зимой) -->
+        <activity-alias
+            android:name=".IconNyFir"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_fir"
+            android:roundIcon="@mipmap/ic_ny_fir"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNyVelvet"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_velvet"
+            android:roundIcon="@mipmap/ic_ny_velvet"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNyFrost"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_frost"
+            android:roundIcon="@mipmap/ic_ny_frost"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNyBerry"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_berry"
+            android:roundIcon="@mipmap/ic_ny_berry"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNyAurora"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_aurora"
+            android:roundIcon="@mipmap/ic_ny_aurora"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNySnow"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_snow"
+            android:roundIcon="@mipmap/ic_ny_snow"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNyCabin"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_cabin"
+            android:roundIcon="@mipmap/ic_ny_cabin"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNyCity"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_city"
+            android:roundIcon="@mipmap/ic_ny_city"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNyLampMint"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_lamp_mint"
+            android:roundIcon="@mipmap/ic_ny_lamp_mint"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNyLampAmber"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_lamp_amber"
+            android:roundIcon="@mipmap/ic_ny_lamp_amber"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNyLampIndigo"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_lamp_indigo"
+            android:roundIcon="@mipmap/ic_ny_lamp_indigo"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNyLampLime"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_lamp_lime"
+            android:roundIcon="@mipmap/ic_ny_lamp_lime"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNyLampRose"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_lamp_rose"
+            android:roundIcon="@mipmap/ic_ny_lamp_rose"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Виджеты рабочего стола (CalWidget): по приёмнику на вид, перерисовка по часам и окно настройки -->
+        <receiver
+            android:name=".CalWidget$DateMonth"
+            android:label="@string/widget_date_month"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_date_month" />
+        </receiver>
+        <receiver
+            android:name=".CalWidget$MonthBig"
+            android:label="@string/widget_month_big"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_month_big" />
+        </receiver>
+        <receiver
+            android:name=".CalWidget$Agenda"
+            android:label="@string/widget_agenda"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_agenda" />
+        </receiver>
+        <receiver
+            android:name=".CalWidget$DateSmall"
+            android:label="@string/widget_date"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_date" />
+        </receiver>
+        <receiver
+            android:name=".CalWidget$MonthSmall"
+            android:label="@string/widget_month"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_month" />
+        </receiver>
+        <receiver
+            android:name=".CalWidget$Tiles"
+            android:label="@string/widget_tiles"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tiles" />
+        </receiver>
+        <receiver
+            android:name=".WidgetTick"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <activity
+            android:name=".WidgetSettingsActivity"
+            android:label="Вид виджета"
+            android:theme="@style/WidgetSettings"
+            android:excludeFromRecents="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

@@ -1,5 +1,6 @@
 /* Выбор времени без системных окон.
    — Время пары и события (начало, конец, таблица импорта) — барабан как на iPhone: часы и минуты.
+   — Календарь, повтор, напоминание, дорога и вид пары — такой же барабан, только со словами.
    — Время привычки — такой же выпадающий список, как «+ время» у задач.
    Поле остаётся обычным <input> со значением «ЧЧ:ММ», поэтому остальной код не меняется. */
 (function () {
@@ -51,6 +52,7 @@
   }
   function place(el, anchor) {
     el.showPopover();
+    if (window.CalGlass) window.CalGlass.scan();
     var r = anchor.getBoundingClientRect(), ph = el.offsetHeight, pw = el.offsetWidth;
     var below = innerHeight - r.bottom - 8, up = ph > below && r.top - 8 > below;
     el.style.top = Math.round(Math.max(8, up ? r.top - ph - 4 : Math.min(r.bottom + 4, innerHeight - ph - 8))) + 'px';
@@ -58,6 +60,126 @@
   }
 
   /* ---------- барабан ---------- */
+  /* один столбец: крутится пальцем, колесом и стрелками; onPick(номер строки) — когда остановился.
+     --d — расстояние строки от середины: по нему стеклянная тема загибает строки, как на цилиндре */
+  function column(texts, aria, onPick, find, opts) {
+    opts = opts || {};
+    var c = document.createElement('div'), rows = [], t = null, raf = 0, n = texts.length;
+    c.className = 'tw-col';
+    c.tabIndex = 0;
+    c.setAttribute('role', 'listbox');
+    c.setAttribute('aria-label', aria);
+    var pre = document.createElement('div'); pre.style.height = ITEM * (((opts.vis || VIS) - 1) / 2) + 'px';
+    c.append(pre);
+    texts.forEach(function (text, k) {
+      var it = document.createElement('div');
+      it.className = 'tw-item';
+      it.setAttribute('role', 'option');
+      if (opts.color && opts.color(k)) { var dot = document.createElement('i'); dot.className = 'tw-dot'; dot.style.background = opts.color(k); it.append(dot); }
+      it.append(text);
+      it.addEventListener('click', function () { c.scrollTo({ top: k * ITEM, behavior: 'smooth' }); if (opts.onTap) opts.onTap(k); });
+      c.append(it); rows.push(it);
+    });
+    c.append(pre.cloneNode());
+    function at() { return Math.max(0, Math.min(n - 1, Math.round(c.scrollTop / ITEM))); }
+    function bend() {
+      raf = 0;
+      var p = c.scrollTop / ITEM, k = at();
+      for (var i = Math.max(0, k - 4); i < Math.min(n, k + 5); i++) {
+        var d = Math.max(-3, Math.min(3, i - p));
+        rows[i].style.setProperty('--d', d.toFixed(3)); rows[i].style.setProperty('--a', Math.abs(d).toFixed(3));
+        rows[i].classList.toggle('on', i === k);
+      }
+    }
+    function sync() {
+      var k = at();
+      rows.forEach(function (x, i) { x.classList.toggle('on', i === k); x.setAttribute('aria-selected', i === k ? 'true' : 'false'); });
+      if (c.parentNode) c.parentNode.classList.remove('spin');
+      onPick(k);
+    }
+    c.addEventListener('scroll', function () {
+      if (c.parentNode && c._live) c.parentNode.classList.add('spin');
+      if (!raf) raf = requestAnimationFrame(bend);
+      clearTimeout(t); t = setTimeout(sync, 90);
+    });
+    c.addEventListener('keydown', function (e) {
+      var k = at();
+      if (e.key === 'ArrowDown') k++; else if (e.key === 'ArrowUp') k--; else if (e.key === 'Home') k = 0; else if (e.key === 'End') k = n - 1; else return;
+      e.preventDefault();
+      c.scrollTo({ top: Math.max(0, Math.min(n - 1, k)) * ITEM });
+    });
+    c._set = function (v) { var k = find(v); c.scrollTop = (k < 0 ? 0 : k) * ITEM; bend(); sync(); requestAnimationFrame(function () { requestAnimationFrame(function () { c._live = true; }); }); };
+    c._flush = function () { clearTimeout(t); sync(); };
+    return c;
+  }
+  function band() { var b = document.createElement('div'); b.className = 'tw-band'; b.dataset.band = '8'; return b; }
+  function header(title, onOk) {
+    var head = document.createElement('div'), ttl = document.createElement('span'), ok = document.createElement('button');
+    head.className = 'tw-head'; ttl.textContent = title;
+    ok.type = 'button'; ok.className = 'btn primary tw-ok'; ok.textContent = 'Готово';
+    ok.addEventListener('click', onOk);
+    head.append(ttl, ok); head._ok = ok;
+    return head;
+  }
+
+  /* барабан со словами вместо выпадающего списка: значение берётся из обычного <select> */
+  function options(sel) {
+    var opts = Array.prototype.filter.call(sel.options, function (o) { return !o.hidden && !o.disabled; });
+    if (!opts.length) return;
+    var vis = opts.length < 5 ? 3 : VIS;                    // короткому списку пять строк ни к чему: сверху была бы пустота
+    var had = sel.value, title = labelOf(sel) || 'Выбор', done = false, c;
+    var p = popover(sel, 'tw-pop tw-words', function () { if (!done) sel.focus({ preventScroll: true }); }), el = p.el;
+    function put(v) { if (sel.value !== v) { sel.value = v; fire(sel); } }
+    function finish() { c._flush(); done = true; p.close(); sel.focus({ preventScroll: true }); }
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', title);
+    c = column(opts.map(function (o) { return o.textContent; }), title, function (k) { put(opts[k].value); },
+      function (v) { for (var i = 0; i < opts.length; i++) if (opts[i].value === v) return i; return -1; }, {
+        vis: vis,
+        color: function (k) { return opts[k].dataset.color; },
+        // нажали на строку — она доехала до середины, и окно закрылось: лишнее «Готово» не нужно
+        onTap: function (k) { setTimeout(function () { if (!el.isConnected) return; put(opts[k].value); done = true; p.close(); sel.focus({ preventScroll: true }); }, 320); }
+      });
+    var cols = document.createElement('div'); cols.className = 'tw-cols';
+    cols.style.height = ITEM * vis + 'px';
+    cols.append(c, band());
+    var head = header(title, finish);
+    el.append(head, cols);
+    var typed = '', typedAt = 0;
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); put(had); p.close(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); finish(); }
+      else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        // первые буквы: «с» — «Спорт»
+        var now = Date.now(); typed = (now - typedAt < 700 ? typed : '') + e.key.toLowerCase(); typedAt = now;
+        for (var i = 0; i < opts.length; i++) if (opts[i].textContent.trim().toLowerCase().indexOf(typed) === 0) { c.scrollTo({ top: i * ITEM }); break; }
+        e.preventDefault(); e.stopPropagation();
+      }
+    });
+    el.style.width = Math.round(Math.max(236, Math.min(320, sel.getBoundingClientRect().width))) + 'px';
+    place(el, sel);
+    c._set(had);
+    c.focus({ preventScroll: true });
+  }
+  // нажатие ловим на подписи поля, а сам <select> для пальца прозрачен: тогда системный список не всплывает
+  function words(sel) {
+    var box = sel && sel.closest('label.field');
+    if (!box || sel.dataset.wheel) return;
+    sel.dataset.wheel = '1';
+    var was = false;
+    // на document и заранее: иначе «нажали мимо» закроет барабан раньше, чем мы узнаем, что он был открыт
+    document.addEventListener('pointerdown', function (e) { was = !!(cur && cur.anchor === sel && box.contains(e.target)); }, true);
+    box.addEventListener('click', function (e) {
+      if (e.target.closest('[popover]')) return;
+      e.preventDefault();
+      if (!was && !sel.disabled) options(sel);
+    });
+    sel.addEventListener('keydown', function (e) {
+      if (cur || !(e.key === 'Enter' || e.key === ' ' || e.key === 'F4' || (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')))) return;
+      e.preventDefault(); e.stopPropagation(); options(sel);
+    });
+  }
+
   function wheel(inp) {
     var start = parse(inp.value), had = inp.value;
     var base = start == null ? Math.min(23 * 60 + 55, Math.ceil((new Date().getHours() * 60 + new Date().getMinutes()) / 5) * 5) : start;
@@ -72,53 +194,16 @@
     el.setAttribute('aria-label', 'Выбор времени' + (labelOf(inp) ? ': ' + labelOf(inp) : ''));
 
     function col(list, key, aria) {
-      var c = document.createElement('div');
-      c.className = 'tw-col';
-      c.tabIndex = 0;
-      c.setAttribute('role', 'listbox');
-      c.setAttribute('aria-label', aria);
-      var pre = document.createElement('div'); pre.style.height = ITEM * ((VIS - 1) / 2) + 'px';
-      c.append(pre);
-      list.forEach(function (v, k) {
-        var it = document.createElement('div');
-        it.className = 'tw-item';
-        it.setAttribute('role', 'option');
-        it.textContent = pad(v);
-        it.addEventListener('click', function () { c.scrollTo({ top: k * ITEM, behavior: 'smooth' }); });
-        c.append(it);
-      });
-      var post = pre.cloneNode(); c.append(post);
-      var t = null;
-      function sync() {
-        var k = Math.max(0, Math.min(list.length - 1, Math.round(c.scrollTop / ITEM)));
-        Array.prototype.forEach.call(c.querySelectorAll('.tw-item'), function (x, n) { x.classList.toggle('on', n === k); x.setAttribute('aria-selected', n === k ? 'true' : 'false'); });
-        if (val[key] !== list[k]) { val[key] = list[k]; apply(); }
-      }
-      c.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(sync, 60); });
-      c.addEventListener('keydown', function (e) {
-        var k = Math.round(c.scrollTop / ITEM);
-        if (e.key === 'ArrowDown') k++; else if (e.key === 'ArrowUp') k--; else return;
-        e.preventDefault();
-        c.scrollTo({ top: Math.max(0, Math.min(list.length - 1, k)) * ITEM });
-      });
-      c._set = function (v) { var k = list.indexOf(v); if (k < 0) k = 0; c.scrollTop = k * ITEM; sync(); };
-      return c;
+      return column(list.map(pad), aria, function (k) { if (val[key] !== list[k]) { val[key] = list[k]; apply(); } }, function (v) { return list.indexOf(v); });
     }
     function apply() { var v = fmt(val.h * 60 + val.m); if (inp.value !== v) { inp.value = v; fire(inp); } }
 
     var hc = col(hours, 'h', 'Часы'), mc = col(mins, 'm', 'Минуты');
     var cols = document.createElement('div');
     cols.className = 'tw-cols';
-    var band = document.createElement('div'); band.className = 'tw-band';
     var sep = document.createElement('div'); sep.className = 'tw-sep'; sep.textContent = ':';
-    cols.append(band, hc, sep, mc);
-    var head = document.createElement('div');
-    head.className = 'tw-head';
-    var ttl = document.createElement('span'); ttl.textContent = labelOf(inp) || 'Время';
-    var ok = document.createElement('button');
-    ok.type = 'button'; ok.className = 'btn primary tw-ok'; ok.textContent = 'Готово';
-    ok.addEventListener('click', function () { done = true; p.close(); inp.focus({ preventScroll: true }); });
-    head.append(ttl, ok);
+    cols.append(hc, sep, mc, band());
+    var head = header(labelOf(inp) || 'Время', function () { hc._flush(); mc._flush(); done = true; p.close(); inp.focus({ preventScroll: true }); }), ok = head._ok;
     el.append(head, cols);
     el.addEventListener('keydown', function (e) {
       // начали набирать цифры при открытом барабане — закрываем его и печатаем прямо в поле
@@ -245,6 +330,7 @@
 
   ['evStart', 'evEnd'].forEach(function (id) { enhance(document.getElementById(id), 'wheel'); });
   enhance(document.getElementById('habitAt'), 'list');
+  ['evKind', 'evCat', 'evRep', 'evRem', 'evTravel'].forEach(function (id) { words(document.getElementById(id)); });
 
-  window.CalTime = { wheel: wheel, list: list, enhance: enhance, parse: parse, fmt: fmt, popover: popover, place: place, isOpen: function (a) { return !!(cur && cur.anchor === a); } };
+  window.CalTime = { wheel: wheel, words: words, list: list, enhance: enhance, parse: parse, fmt: fmt, popover: popover, place: place, isOpen: function (a) { return !!(cur && cur.anchor === a); } };
 })();

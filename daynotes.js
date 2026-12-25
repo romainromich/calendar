@@ -177,7 +177,7 @@
     var snap = C.snapshot(), ev = makeNote(n.date, n.text, noteCat());
     S().events.push(ev); C.save(); C.setAnchor(C.parseYmd(n.date));
     var d = C.parseYmd(n.date);
-    C.offerUndo(snap, 'Заметка на ' + C.DOW_SHORT[d.getDay()] + ', ' + d.getDate() + ' ' + C.MON_GEN[d.getMonth()] + ': «' + ev.title + '»');
+    C.offerUndo(snap, 'Заметка на ' + C.DOW_SHORT[d.getDay()] + ', ' + d.getDate() + ' ' + C.MON_GEN[d.getMonth()] + ': «' + ev.title + '»', { ev: ev, date: n.date, label: 'Заметка добавлена', edit: true });
     return true;
   }
 

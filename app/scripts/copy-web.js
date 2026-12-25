@@ -11,7 +11,7 @@ const UP = path.resolve(__dirname, '..', '..');
 const SRC = process.env.CALENDAR_SITE ||
   (fs.existsSync(path.join(UP, 'index.html')) ? UP : path.join(require('os').homedir(), 'Documents', 'calendar-live'));
 const DST = path.resolve(__dirname, '..', 'www');
-const OK = /\.(html|css|js|png|svg|webmanifest|json|ico)$/i;
+const OK = /\.(html|css|js|png|webp|svg|webmanifest|json|ico)$/i;
 
 // в корне сайта index.html — презентация; страница календаря лежит в app/index.html
 const PAGE = path.join(SRC, 'app', 'index.html');
