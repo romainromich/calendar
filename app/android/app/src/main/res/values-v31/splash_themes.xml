@@ -112,6 +112,24 @@
         <item name="windowSplashScreenBackground">#FF0C101A</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>
     </style>
+    <style name="SplashNyLinen" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#FFE9DFCB</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>
+        <item name="windowSplashScreenBackground">#FFE9DFCB</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>
+    </style>
+    <style name="SplashNyPearl" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#FFEAE3D6</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>
+        <item name="windowSplashScreenBackground">#FFEAE3D6</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>
+    </style>
+    <style name="SplashNySpring" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#FFD4E2ED</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>
+        <item name="windowSplashScreenBackground">#FFD4E2ED</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>
+    </style>
     <style name="SplashNyLampMint" parent="AppTheme.NoActionBarLaunch">
         <item name="android:windowSplashScreenBackground">#FF090E18</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>

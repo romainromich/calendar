@@ -24,6 +24,10 @@
     return r + at + ' stroke="' + ink + '">' + p + (dot ? '<circle class="n-h" cx="470" cy="320" r="22" stroke="none" fill="' + dot + '"/><circle class="n-d" cx="470" cy="320" r="22" stroke="none" fill="' + dot + '"/>' : '') + '</g>';
   }
   function pic(n, cls) { return '<image class="' + (cls || 'n-pic') + '" href="' + (T._dir || '') + 'sp-' + n + '.webp' + V + '" x="0" y="0" width="512" height="512"/>'; }
+  function img(n, x, y, w, cls) { return '<image class="' + (cls || '') + '" href="' + (T._dir || '') + 'sp-' + n + '.webp' + V + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + w + '"/>'; }
+  // мягкая тень под предметом на светлом фоне
+  function shade(id, c, o) { return rad(id, [[0, c, o], [.72, c, o * .75], [.86, c, o * .3], [1, c, 0]]); }
+  function under(id) { return '<circle class="n-sd" cx="256" cy="276" r="224" fill="url(#' + id + ')"/>'; }
   function halo(id, y, r) { return '<circle class="n-glow" cx="256" cy="' + y + '" r="' + r + '" fill="url(#' + id + ')"/>'; }
 
   var T = {
@@ -72,6 +76,19 @@
       defs: function () { return lin('nc1', [[0, '#1B2538'], [1, '#0A101C']]) + rad('nc2', [[0, '#FF9A3D', .5], [.35, '#FF9A3D', .17], [.7, '#FF9A3D', .04], [1, '#FF9A3D', 0]]) + rad('nc3', [[0, '#FFE1A8'], [.4, '#B98242'], [.8, '#2E4058'], [1, '#4B6A8C']], 381, 296, 370, 1) + rad('nc4', [[0, '#FFE9BE'], [.5, '#FFF7E8'], [1, '#DDEBFF']], 470, 320, 360, 1); },
       art: function (icon) { return '<circle class="n-rim" cx="256" cy="256" r="194" fill="url(#nc1)" stroke="url(#nc3)" stroke-width="6"/><circle class="n-fire" cx="381" cy="296" r="' + (icon ? 230 : 400) + '" fill="url(#nc2)"/>' + sign(256, 256, .68, 'url(#nc4)', '', { back: 1 }) +
         '<g class="n-sp"><image class="n-sp1" href="' + (T._dir || '') + 'sp-city.webp' + V + '" x="243" y="158" width="276" height="276"/>' + (icon ? '' : '<g transform="rotate(37 381 296)"><image class="n-sp2" href="' + (T._dir || '') + 'sp-city.webp' + V + '" x="243" y="158" width="276" height="276"/></g>') + '</g><circle class="n-lamp" cx="381" cy="296" r="15" fill="#FFFBEF"/>'; } },
+    // долька апельсина падает на лён, доворачивается и ложится
+    linen: { bg: ['#F7F1E5', '#DCCDB2'], ink: '#2B2118', c: ['#9A3F05', '#3F6B3A'],
+      defs: function () { return shade('ni1', '#6B4A22', .5); },
+      art: function () { return under('ni1') + '<g class="n-obj">' + pic('linen') + '</g>' + sign(256, 256, .66, '#2A0F02', '#1E6B41', { edge: ['#FFE9BE', .75, 3.5] }); } },
+    // жемчужина падает на шёлк и мягко подпрыгивает
+    pearl: { bg: ['#F8F4EC', '#DDD2C1'], ink: '#2A241B', c: ['#80590F', '#56678A'], tile: ['#CBB99F', '#9F8A70'],
+      defs: function () { return shade('np1', '#6E5A3E', .5) + lin('np2', [[0, '#A87A22'], [.45, '#7A530C'], [1, '#54370A']]); },
+      art: function () { return under('np1') + '<g class="n-obj">' + pic('pearl') + '</g>' + sign(256, 262, .64, 'url(#np2)', '#A3142F', { edge: ['#fff', .9, 3.5] }); } },
+    // фарфоровая медаль, на месте точки раскрываются листья и цветок
+    spring: { pics: ['spring', 'bloom', 'sprout'], bg: ['#EDF5FB', '#BBD0E0'], ink: '#16261C', c: ['#2A7236', '#2B62B5'], tile: ['#3E6F96', '#264D6E'],
+      defs: function () { return shade('ng1', '#35597A', .5) + shade('ng2', '#123048', .5); },
+      art: function () { return under('ng1') + pic('spring') + sign(234, 252, .60, '#12401F', '', { edge: ['#F2FBFF', .8, 3.5] }) +
+        '<g transform="translate(380 306)"><g transform="rotate(58)">' + img('sprout', -65, -124, 130, 'n-lf') + '</g><g transform="rotate(160)">' + img('sprout', -57, -108, 114, 'n-lf') + '</g><g class="n-bloom"><circle cx="3" cy="9" r="68" fill="url(#ng2)"/>' + img('bloom', -76, -76, 152) + '</g></g>'; } },
     // огонёк гирлянды: загорается точка, свет бежит по буквам; цвет букв от темы
     lamp: { bg: ['#0E1522', '#05080F'], c: ['', '#FFC27A'],
       defs: function (p) { return lin('nl1', [[0, '#1E2B42'], [1, '#0A111E']]) + rad('nl2', [[0, '#FFB04A', .55], [.3, '#FF9A3D', .19], [.65, '#FF9A3D', .05], [1, '#FF9A3D', 0]]) + rad('nl3', [[0, '#fff'], [.5, '#FFEBC0'], [1, '#FFC066']]) +

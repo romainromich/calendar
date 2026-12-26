@@ -68,6 +68,7 @@
     nyCabin:  { name: 'Окно в домике',    scene: 'cabin',  c: { bg: '#0A0C14', panel: '#141822', ink: '#F5F3EE', line: '#2B3040', accent: '#A9D4FF', a2: '#FFC27A' } },
     nyCity:   { name: 'Вечерний город',   scene: 'city',   c: { bg: '#070A12', panel: '#121724', ink: '#F6F3EE', line: '#2A3245', accent: '#FFC27A', a2: '#9CD0FF' } },
     nySnow:   { name: 'Снежная ночь',     scene: 'snow',   c: { bg: '#060D1C', panel: '#0F1A30', ink: '#F1F6FF', line: '#24344F', accent: '#9CD0FF', a2: '#FFC27A' } },
+    nyBerry:  { name: 'Ягоды под снегом', scene: 'berry',  c: { bg: '#0A121F', panel: '#131E30', ink: '#F3F7FC', line: '#2B3A52', accent: '#FF8794', a2: '#A9CBF0' } },
     nyFrost:  { name: 'Морозное утро',    scene: 'frost',  c: { bg: '#DCE8F4', panel: '#FFFFFF', ink: '#14233A', line: '#C3D3E4', accent: '#B3213F', a2: '#2B62B5' } },
     nyLinen:  { name: 'Апельсин и лён',   scene: 'linen',  c: { bg: '#F1E9DB', panel: '#FFFFFF', ink: '#2B2118', line: '#DCCFB9', accent: '#9A3F05', a2: '#3F6B3A' } },
     nyPearl:  { name: 'Жемчуг',           scene: 'pearl',  c: { bg: '#EDE7DC', panel: '#FFFFFF', ink: '#2A241B', line: '#D8CEBD', accent: '#80590F', a2: '#56678A' } },
@@ -427,7 +428,7 @@
   }
 
   var THEME_PAIR = { night: 'dayMint', dayMint: 'night', amber: 'dayAmber', dayAmber: 'amber', indigo: 'dayIndigo', dayIndigo: 'indigo', lime: 'dayLime', dayLime: 'lime', rose: 'dayRose', dayRose: 'rose',
-    nyFir: 'nyLinen', nyLinen: 'nyFir', nyVelvet: 'nyPearl', nyPearl: 'nyVelvet', nyAurora: 'nyFrost', nySpring: 'nySnow', nyCabin: 'nyFrost', nyCity: 'nyFrost', nySnow: 'nyFrost', nyFrost: 'nySnow' };
+    nyFir: 'nyLinen', nyLinen: 'nyFir', nyVelvet: 'nyPearl', nyPearl: 'nyVelvet', nyAurora: 'nyFrost', nySpring: 'nySnow', nyCabin: 'nyFrost', nyCity: 'nyFrost', nySnow: 'nyFrost', nyBerry: 'nyFrost', nyFrost: 'nySnow' };
   // у обычных тем фона нет; новогодняя приносит свой фон и включает стекло (выключить можно галочкой)
   function setScene(id) {
     var s = S.settings;

@@ -259,6 +259,45 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
+            android:name=".IconNyLinen"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_linen"
+            android:roundIcon="@mipmap/ic_ny_linen"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNyPearl"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_pearl"
+            android:roundIcon="@mipmap/ic_ny_pearl"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconNySpring"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_ny_spring"
+            android:roundIcon="@mipmap/ic_ny_spring"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
             android:name=".IconNyLampMint"
             android:targetActivity=".MainActivity"
             android:icon="@mipmap/ic_ny_lamp_mint"

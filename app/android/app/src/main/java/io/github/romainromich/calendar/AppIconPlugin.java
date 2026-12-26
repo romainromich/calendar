@@ -25,7 +25,7 @@ public class AppIconPlugin extends Plugin {
         "MintDark", "MintLight", "AmberDark", "AmberLight", "IndigoDark",
         "IndigoLight", "LimeDark", "LimeLight", "RoseDark", "RoseLight",
         // новогодние (ny.js): по теме, «Огонёк» — для обычных тем зимой
-        "NyFir", "NyVelvet", "NyFrost", "NyBerry", "NyAurora", "NySnow", "NyCabin", "NyCity",
+        "NyFir", "NyVelvet", "NyFrost", "NyBerry", "NyAurora", "NySnow", "NyCabin", "NyCity", "NyLinen", "NyPearl", "NySpring",
         "NyLampMint", "NyLampAmber", "NyLampIndigo", "NyLampLime", "NyLampRose"
     };
     static final String DEFAULT = "MintDark";
