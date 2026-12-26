@@ -9,6 +9,7 @@ on:
       - '**.md'
       - 'cloudflare/**'
       - 'ai-test/**'
+      - 'winter/**'
   workflow_dispatch:
 
 # несколько загрузок подряд — собирается только последняя
