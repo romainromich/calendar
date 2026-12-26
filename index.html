@@ -684,6 +684,7 @@ html:not(.js) .fs-hint{display:none}
 .ck{position:fixed;z-index:42;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));margin:0 auto;max-width:600px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;
   padding:16px 18px;border-radius:20px;background:rgba(28,20,15,.97);border:1px solid rgba(255,236,220,.14);box-shadow:0 24px 60px -20px #000;font-size:14.5px;line-height:1.45}
 .ck[hidden]{display:none}
+.ck:focus{outline:none}
 .ck p{margin:0;flex:1 1 280px;color:var(--ink);text-wrap:pretty}
 .ck a{color:var(--fire-2);text-decoration:underline;text-underline-offset:3px}
 .ck-b{display:flex;gap:8px;flex:none}
@@ -691,7 +692,7 @@ html:not(.js) .fs-hint{display:none}
 .ck button.yes{background:var(--fire);color:#1a0a02;border-color:transparent}
 .ck button:hover{filter:brightness(1.08)}
 html.ck-on .dock{visibility:hidden}
-@media (max-width:480px){.ck-b{flex:1 1 100%}.ck-b button{flex:1}}
+@media (max-width:480px){.ck{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));padding:12px 14px;gap:10px;font-size:13.5px;line-height:1.38}.ck-b{flex:1 1 100%}.ck-b button{flex:1}}
 html[data-os=ios] .inst-grid .inst-card:nth-child(2){order:-1}
 @media (max-width:560px){
   .dock{left:16px;right:16px;transform:translateY(calc(100% + 40px));justify-content:space-between}
@@ -2087,7 +2088,7 @@ set(0);
   apply();
 })();
 </script>
-<div class="ck" id="ck" role="dialog" aria-labelledby="ckT" hidden>
+<div class="ck" id="ck" role="dialog" aria-labelledby="ckT" tabindex="-1" hidden>
   <p id="ckT">Можно мы посчитаем посещения? Яндекс Метрика ставит cookie и показывает нам, откуда приходят посетители и что они нажимают. Без вашего согласия она не включается. <a href="privacy/#cookie">Подробнее</a></p>
   <div class="ck-b"><button type="button" id="ckNo">Отказаться</button><button type="button" class="yes" id="ckYes">Разрешить</button></div>
 </div>
@@ -2106,7 +2107,7 @@ set(0);
       k = e.createElement(t); a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a); })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=' + YM, 'ym');
     ym(YM, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false });
   };
-  const show = (on) => { box.hidden = !on; root.classList.toggle('ck-on', on); if (on) document.getElementById('ckYes').focus({ preventScroll: true }); };
+  const show = (on) => { box.hidden = !on; root.classList.toggle('ck-on', on); if (on) box.focus({ preventScroll: true }); };
   const decide = (v) => {
     try { localStorage.setItem(KEY, v); } catch (e) { /* без памяти спросим снова */ }
     show(false);

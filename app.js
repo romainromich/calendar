@@ -68,7 +68,10 @@
     nyCabin:  { name: 'Окно в домике',    scene: 'cabin',  c: { bg: '#0A0C14', panel: '#141822', ink: '#F5F3EE', line: '#2B3040', accent: '#A9D4FF', a2: '#FFC27A' } },
     nyCity:   { name: 'Вечерний город',   scene: 'city',   c: { bg: '#070A12', panel: '#121724', ink: '#F6F3EE', line: '#2A3245', accent: '#FFC27A', a2: '#9CD0FF' } },
     nySnow:   { name: 'Снежная ночь',     scene: 'snow',   c: { bg: '#060D1C', panel: '#0F1A30', ink: '#F1F6FF', line: '#24344F', accent: '#9CD0FF', a2: '#FFC27A' } },
-    nyFrost:  { name: 'Морозное утро',    scene: 'frost',  c: { bg: '#DCE8F4', panel: '#FFFFFF', ink: '#14233A', line: '#C3D3E4', accent: '#B3213F', a2: '#2B62B5' } }
+    nyFrost:  { name: 'Морозное утро',    scene: 'frost',  c: { bg: '#DCE8F4', panel: '#FFFFFF', ink: '#14233A', line: '#C3D3E4', accent: '#B3213F', a2: '#2B62B5' } },
+    nyLinen:  { name: 'Апельсин и лён',   scene: 'linen',  c: { bg: '#F1E9DB', panel: '#FFFFFF', ink: '#2B2118', line: '#DCCFB9', accent: '#9A3F05', a2: '#3F6B3A' } },
+    nyPearl:  { name: 'Жемчуг',           scene: 'pearl',  c: { bg: '#EDE7DC', panel: '#FFFFFF', ink: '#2A241B', line: '#D8CEBD', accent: '#80590F', a2: '#56678A' } },
+    nySpring: { name: 'Первая весна',     scene: 'spring', c: { bg: '#E1EBF3', panel: '#FFFFFF', ink: '#16261C', line: '#C5D5DB', accent: '#2A7236', a2: '#2B62B5' } }
   };
   var COLOR_LABELS = [['bg', 'Фон приложения'], ['panel', 'Таблички и панели'], ['ink', 'Текст'], ['line', 'Линии и границы'], ['accent', 'Акцент']];
 
@@ -424,7 +427,7 @@
   }
 
   var THEME_PAIR = { night: 'dayMint', dayMint: 'night', amber: 'dayAmber', dayAmber: 'amber', indigo: 'dayIndigo', dayIndigo: 'indigo', lime: 'dayLime', dayLime: 'lime', rose: 'dayRose', dayRose: 'rose',
-    nyFir: 'nyFrost', nyAurora: 'nyFrost', nyVelvet: 'nyFrost', nyCabin: 'nyFrost', nyCity: 'nyFrost', nySnow: 'nyFrost', nyFrost: 'nySnow' };
+    nyFir: 'nyLinen', nyLinen: 'nyFir', nyVelvet: 'nyPearl', nyPearl: 'nyVelvet', nyAurora: 'nyFrost', nySpring: 'nySnow', nyCabin: 'nyFrost', nyCity: 'nyFrost', nySnow: 'nyFrost', nyFrost: 'nySnow' };
   // у обычных тем фона нет; новогодняя приносит свой фон и включает стекло (выключить можно галочкой)
   function setScene(id) {
     var s = S.settings;
@@ -459,6 +462,8 @@
     var ttl = $('#title');
     if (m === 'day') ttl.replaceChildren(h('small', null, DOW_LONG[anchor.getDay()]), h('span', null, anchor.getDate() + ' ' + MON_GEN[anchor.getMonth()]));
     else ttl.textContent = t;
+    // узкий телефон: «26 декабря» не влезло, пишем «26 дек»
+    if (m === 'day' && ttl.lastChild.scrollWidth > ttl.lastChild.clientWidth + 1) ttl.lastChild.textContent = anchor.getDate() + ' ' + MON_SHORT[anchor.getMonth()];
     $('#weekNo').textContent = m === 'week' ? 'неделя ' + isoWeek(viewDays()[S.settings.weekStart === 1 ? 0 : 1]) : '';
     var seg = $('#seg');
     seg.replaceChildren.apply(seg, [['day', 'День'], ['week', 'Неделя'], ['month', 'Месяц']].map(function (v) {
@@ -1528,7 +1533,7 @@
     $('#evSave').style.display = ro ? 'none' : '';
     $('#evRo').hidden = !ro;
     Array.prototype.forEach.call($('#evForm').querySelectorAll('input,select,textarea'), function (i) { i.disabled = ro; });
-    paintTimeHint();
+    paintTimeHint(); titleErr(false);
     evDlg.showModal();
     /* на телефоне не открываем клавиатуру сразу: название вводится по нажатию */
     if (!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches)) $('#evTitle').focus();
@@ -1616,6 +1621,10 @@
     if (occ._m.rep) askScope('Удалить', function (scope) { deleteOcc(occ, scope); });
     else deleteOcc(occ, 'all');
   });
+  // пустое название: своя строка под полем вместо подсказки браузера
+  function titleErr(on) { $('#evTitleErr').hidden = !on; if (on) $('#evTitle').setAttribute('aria-invalid', 'true'); else $('#evTitle').removeAttribute('aria-invalid'); }
+  $('#evTitle').addEventListener('invalid', function (e) { e.preventDefault(); titleErr(true); this.focus(); this.scrollIntoView({ block: 'center' }); });
+  $('#evTitle').addEventListener('input', function () { titleErr(false); });
   $('#evForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var allDay = $('#evAllDay').checked;
@@ -1764,6 +1773,13 @@
   }
   q.addEventListener('input', updateQuick);
   q.addEventListener('focus', updateQuick);
+  // подсказка шире поля: у правого края панели открывается влево
+  function popSide() {
+    pop.classList.remove('flip');
+    if (!pop.hidden && pop.getBoundingClientRect().right > $('#center').getBoundingClientRect().right - 8) pop.classList.add('flip');
+  }
+  q.addEventListener('input', popSide); q.addEventListener('focus', popSide);
+  $('.quick').addEventListener('transitionend', popSide);
   q.addEventListener('blur', function () { pop.hidden = true; });
   function submitQuick() {
     if (!q.value.trim()) return;
@@ -1957,7 +1973,7 @@
       h('div', { style: 'display:flex;align-items:center;margin-bottom:6px' }, h('h2', { style: 'margin:0;flex:1' }, 'Настройки'),
         h('button', { type: 'button', class: 'btn primary', onclick: function () { setDlg.close(); } }, 'Готово')),
       h('div', { class: 'set-sec' }, h('h3', null, 'Тема'), h('div', { class: 'theme-pick' }, accRow, modeSeg),
-        h('div', { class: 'bg-sec' }, h('h4', null, 'Новогодние темы'), nyRow,
+        h('div', { class: 'bg-sec' }, h('h4', null, 'Темы с картинкой'), nyRow,
           h('label', { class: 'check glass-check' }, glassChk, 'Стеклянные панели: фон виден сквозь кнопки и меню'), window.CalTilt ? window.CalTilt.row() : ''),
         window.CalBg ? h('div', { class: 'bg-sec' }, h('h4', null, 'Свой фон'), window.CalBg.block()) : null, demoBox,
         h('details', { class: 'more-themes' }, h('summary', null, 'Другие темы и свои цвета'), presetRow, colors)),
@@ -2081,7 +2097,14 @@
       opts.action ? h('button', { type: 'button', class: 'btn toast-act', onclick: function () { t.remove(); opts.action[1](); } }, opts.action[0]) : null,
       h('button', { type: 'button', class: 'x', 'aria-label': 'Закрыть', onclick: function () { t.remove(); } }, '✕'));
     box.append(t);
-    if (!opts.sticky) setTimeout(function () { t.remove(); }, opts.ms || 9000);
+    // на телефоне видно не больше двух, остальные ждут очереди (style.css): время идёт, только пока уведомление на экране
+    if (!opts.sticky) {
+      var left = opts.ms || 9000, tick = setInterval(function () {
+        if (!t.isConnected) return clearInterval(tick);
+        if (getComputedStyle(t).display !== 'none') left -= 250;
+        if (left <= 0) { clearInterval(tick); t.remove(); }
+      }, 250);
+    }
     return t;
   }
 

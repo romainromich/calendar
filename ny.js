@@ -83,7 +83,7 @@
   function has(k) { return !!T[k] && typeof T[k] === 'object'; }
   function winter(d) { var m = (d || new Date()).getMonth(); return m === 11 || m === 0; }
   // какой знак положен теме: свой у новогодней, «Огонёк» у остальных зимой, '' — обычная медаль
-  function key(scene, d) { return scene && scene !== 'lamp' && has(scene) ? scene : scene || winter(d) ? 'lamp' : ''; }
+  function key(scene, d) { return scene && scene !== 'lamp' && has(scene) ? scene : winter(d) ? 'lamp' : ''; }
   function svg(k, p) { return '<svg class="n-svg" viewBox="0 0 512 512"><defs>' + T[k].defs(p || MINT) + '</defs>' + T[k].art(false) + '</svg>'; }
   // медаль с толщиной (solid): стопка кругов даёт ребро, спереди — лицо с буквами, сзади — гладкая сторона
   function solid(k, p) {

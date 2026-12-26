@@ -143,7 +143,6 @@
     var onoff = h('button', { type: 'button', class: 'btn primary' }, isOn() ? 'Выключить' : 'Включить');
     var test = h('button', { type: 'button', class: 'btn' }, 'Проверить');
     statusEl = h('div', { class: 'small', style: 'margin:8px 0' }, describe());
-    var url = h('input', { type: 'text', value: S().settings.pushUrl || DEF, oninput: function () { S().settings.pushUrl = url.value.trim(); C.save(); } });
     function refresh() { onoff.textContent = isOn() ? 'Выключить' : 'Включить'; setStatus(describe()); onoff.disabled = false; if (window.CalNudge) window.CalNudge.repaint(); }
     onoff.onclick = function () {
       onoff.disabled = true; setStatus('Подождите…');
@@ -158,10 +157,7 @@
     return h('div', { class: 'set-sec' }, h('h3', null, 'Push-уведомления (при закрытом приложении)'),
       h('p', { class: 'mute small', style: 'margin-top:0' }, 'Напоминания придут на это устройство, даже когда календарь закрыт. Включайте отдельно на телефоне и на компьютере.'),
       h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, onoff, test),
-      statusEl,
-      // адрес своего сервера нужен только тем, кто поднял его сам
-      h('details', { class: 'dev-more' }, h('summary', null, 'Для разработчика'),
-        h('label', { class: 'field' }, 'Адрес сервера уведомлений', url)));
+      statusEl);
   });
 
   window.CalPush = { isOn: isOn, nudges: function () { return isOn() && mayNudge(); }, enable: enable, disable: disable, sync: sync, buildItems: buildItems };
