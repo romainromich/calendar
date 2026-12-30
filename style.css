@@ -691,8 +691,8 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 #offlinePill[hidden]{display:none}
 #offlinePill i{width:8px;height:8px;border-radius:50%;background:#F59E0B}
 @media(min-width:761px) and (min-height:500.02px),(min-width:761px) and (pointer:fine),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px){#offlinePill{bottom:18px}}
-#offlinePill{bottom:calc(96px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);isolation:isolate}
-#offlinePill::before{content:"";position:absolute;inset:-26px -48px;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.7) 0%,rgba(0,0,0,.45) 45%,transparent 75%);pointer-events:none}
+/* тень — через box-shadow: она всегда за плашкой (псевдоэлемент с z-index:-1 ложился поверх её фона) */
+#offlinePill{bottom:calc(96px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);box-shadow:0 2px 6px rgba(0,0,0,.08),0 6px 22px rgba(0,0,0,.14)}
 .offline #toasts{bottom:150px}
 @media(min-width:761px) and (min-height:500.02px),(min-width:761px) and (pointer:fine),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px){#offlinePill{bottom:18px}.offline #toasts{bottom:70px}}
 

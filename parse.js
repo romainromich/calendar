@@ -6,14 +6,6 @@
   function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function addDays(d, n) { var r = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); return r; }
 
-  var KEYWORDS = {
-    deadline: /дедлайн|сдать|сдача|срок|отправить/i,
-    sport: /зал|трениров|бег|спорт|плаван/i,
-    study: /пара|лекци|лаб|матан|линал|физик|англ|коллок|экзамен|семинар|учёб|учеб|курсов|презент/i,
-    personal: /встреч|кино|театр|концерт|ужин|обед с|день рожд|(?<!\p{L})др(?!\p{L})|друз|врач|стоматолог|парикмахер|свидан|семь[ейяю]/iu
-  };
-
-
   /* голосовой ввод: «в три тридцать», «в 7 вечера», «в 3» (час 1–7 без уточнения считаем дневным) */
   var HOURW = { 'двадцать три': 23, 'двадцать два': 22, 'двадцать один': 21, 'двадцать': 20, 'девятнадцать': 19, 'восемнадцать': 18, 'семнадцать': 17,
     'шестнадцать': 16, 'пятнадцать': 15, 'четырнадцать': 14, 'тринадцать': 13, 'двенадцать': 12, 'одиннадцать': 11, 'десять': 10, 'девять': 9,
@@ -28,6 +20,9 @@
       var h = HOURW[hw.toLowerCase()], mm = mw ? MINW[mw.toLowerCase()] : null;
       return p + ' ' + h + (mm !== null && mm !== undefined ? ':' + pad(mm) : '');
     });
+    // «на 5 вечера», «на два часа дня» -> «в …»; «на 2 дня» и «на 2 часа» — длительность, их не трогаем
+    t = t.replace(new RegExp(L + 'на\\s+((?:' + alt(HOURW) + '|\\d{1,2})(?::\\d{2})?(?:\\s+(?:часов|часа|час))?\\s+(?:утра|вечера|ночи)|(?:' + alt(HOURW) + '|\\d{1,2})\\s+(?:часов|часа|час)\\s+дня)' + R, 'giu'), 'в $1');
+    t = t.replace(new RegExp(L + '(в|к|с|до)\\s+(' + alt(HOURW) + ')(?:\\s+(?:часов|часа|час))?(?=\\s+(?:утра|дня|вечера|ночи))', 'giu'), function (m, p, hw) { return p + ' ' + HOURW[hw.toLowerCase()]; });
     // «в 15 00» -> «в 15:00»
     t = t.replace(new RegExp(L + '(в|к|с)\\s+(\\d{1,2})\\s+(\\d{2})' + R, 'giu'), function (m, p, h, mm) {
       return +h <= 23 && +mm <= 59 ? p + ' ' + h + ':' + mm : m;
@@ -45,6 +40,65 @@
       return p + ' ' + h + ':' + (mm || '00');
     });
     return t;
+  }
+
+  /* ---------- голос: из фразы остаётся только само событие ----------
+     «поставь стрижку на завтра» → «Стрижка», «у меня завтра встреча» → «Встреча», «напомни позвонить маме» → «Позвонить маме» */
+  var E = '(?=[\\s,.:!—–-]|$)[\\s,.:!—–-]*';
+  function sp(src) { return new RegExp('^(?:' + src + ')' + E, 'iu'); }
+  var SP_FILL = sp('ну|так|вот|слушай(?:те)?|привет|окей|короче|значит|пожалуйста|давай(?:те)?|календарь|миси|а|и|ещ[её]');
+  var SP_CMD = sp('(?:поставь|добавь|запиши|запланируй|создай|внеси|занеси|вбей|впиши|закинь|назначь|отметь|пометь|запомни|сделай(?=\\s+(?:нов\\p{L}+\\s+)?(?:событие|напоминание|запись)))(?:те)?(?:-ка)?(?:\\s+(?:мне|меня|нам|нас|себе))?');
+  var SP_REM = sp('(?:напомни|напоминай)(?:те)?(?:\\s+(?:мне|нам))?');
+  var SP_OBJ = sp('(?:нов(?:ое|ую)\\s+)?(?:событие|мероприятие|напоминание|задачу|дело)(?:\\s+(?:под|с)\\s+названием)?');
+  var SP_THAT = sp('о\\s+том,?\\s+что|что|чтобы'), SP_PRO = sp('про');
+  var SP_HAVE = sp('у\\s+(?:меня|нас)(?:\\s+(?:там|ещ[её]))?(?:\\s+(?:есть|будет|будут|стоит|намечается|намечен[аоы]?|запланирован[аоы]?|назначен[аоы]?))?|будет|состоится');
+  var SP_NEED = sp('(?:(?:мне|нам)\\s+)?(?:нужно|надо|необходимо|предстоит)(?:\\s+будет)?');
+  var SP_GO = sp('(?:я|мы)\\s+(?:иду|ид[её]м|пойду|пойд[её]м|еду|едем|поеду|поедем|буду|будем|должен|должна|должны|хочу|хотим|планирую|планируем)');
+  var SP_SIGNED = sp('(?:я|мы)\\s+(?:уже\\s+)?записал(?:ся|ась|ись)');
+  // после «поставь…» и «запиши на…» название стоит в винительном падеже: «важную встречу» → «важная встреча»
+  var SP_FIXED = /^(?:интервью|меню|рагу|шоу|ревю|рандеву|тату|барбекю)$/i;
+  function nominative(t) {
+    var w = t.split(' '), i = 0;
+    if (w[1] && (/(?:ть|ти|чь)(?:ся)?$/i.test(w[1]) || /^пару$/i.test(w[0]) && /^(?:раз|штук|слов|дел|вещей)$/i.test(w[1]))) return t;            // «маму встретить»
+    while (i < w.length - 1 && /^[а-яё]{2,}(?:ую|юю)$/i.test(w[i])) { w[i] = w[i].replace(/ую$/i, 'ая').replace(/юю$/i, 'яя'); i++; }
+    if (w[i].length > 3 && /^[а-яё]+[ую]$/i.test(w[i]) && !SP_FIXED.test(w[i])) w[i] = w[i].replace(/у$/i, 'а').replace(/ю$/i, 'я');
+    return w.join(' ');
+  }
+  function cleanSpoken(title) {
+    var t = title, cmd = false, acc = false, moved = true;
+    function cut(re) {
+      var r = t.replace(re, '');
+      if (r === t || !r.trim()) return false;                            // одно слово-команду оставляем: пустое название хуже
+      t = r.trim(); moved = true; return true;
+    }
+    cut(/\s+(?:пожалуйста|спасибо)[.!]*$/iu);
+    while (moved) {
+      moved = false;
+      cut(SP_FILL);
+      if (cut(SP_CMD)) cmd = acc = true;
+      if (cut(SP_REM)) { cmd = true; acc = false; }
+      if (cmd) {
+        cut(/^(?:в|во)\s+(?:мой\s+)?(?:календарь|расписание)(?=\s|$)/iu); cut(/\s+(?:в|во)\s+(?:мой\s+)?(?:календар[ье]|расписани[ею])(?=\s|$)/iu);
+        if (cut(SP_OBJ)) acc = false;
+        if (cut(SP_THAT)) acc = false;
+        if (cut(SP_PRO)) acc = true;
+      }
+      if (cut(SP_SIGNED)) cmd = acc = true;
+      if (cut(SP_HAVE) || cut(SP_NEED) || cut(SP_GO)) { cmd = true; acc = false; }
+    }
+    if (acc) cut(/^на\s+/iu);                                            // «запиши меня на стрижку»
+    return { title: acc ? nominative(t) : t, cmd: cmd };
+  }
+  /* Фраза про учёбу? 0 — нет, 1 — учёба (сдать, экзамен, домашка), 2 — занятие с аудиторией (пара, лекция, предмет) */
+  var ST_CLASS = new RegExp(L + '(?:пар[аыуе](?!\\s+(?:раз|друз|подруг|штук|слов|минут|час|дн|вещ|дел))|лекци\\p{L}*|семинар\\p{L}*|практик[аиу]|лаб[аыу]|лабораторн\\p{L}*|лабораторк\\p{L}*|матан\\p{L}*|линал\\p{L}*|математик\\p{L}*|физик[аиуе]|химия|химию|химии|информатик\\p{L}*|программировани\\p{L}*|английск\\p{L}*|физр[аеуы]|физкультур\\p{L}*)' + R, 'iu');
+  var ST_LESSON = new RegExp(L + '(?:заняти\\p{L}*|урок\\p{L}*)' + R, 'iu');
+  var ST_OTHER = new RegExp(L + '(?:экзамен\\p{L}*|зач[её]т\\p{L}*|коллок\\p{L}*|контрольн\\p{L}*|пересдач\\p{L}*|курсов(?:ая|ую|ой|ик\\p{L}*)|диплом\\p{L}*|уч[её]б\\p{L}*|универ\\p{L}*|институт\\p{L}*|вуз\\p{L}*|колледж\\p{L}*|дз|бдз|домашк\\p{L}*|домашн\\p{L}+\\s+(?:задани|работ)\\p{L}*|реферат\\p{L}*|конспект\\p{L}*|репетитор\\p{L}*)' + R, 'iu');
+  var ST_NOT = /йог|спорт|танц|трениров|фитнес|бассейн|плаван|вокал|психолог|вождени/iu;
+  var ST_HOME = new RegExp(L + '(?:сдать|сделать|доделать|дописать|написать|выучить|подготовить\\p{L}*|повторить|решить|дз|бдз|домашк\\p{L}*)' + R, 'iu');
+  function studyKind(text) {
+    var cls = ST_CLASS.test(text) || (ST_LESSON.test(text) && !ST_NOT.test(text));
+    if (cls && !ST_HOME.test(text)) return 2;
+    return cls || ST_OTHER.test(text) ? 1 : 0;
   }
 
   /* набранный текст: «15.30» -> «15:30» в роли времени, «10 утра» без предлога */
@@ -146,10 +200,10 @@
     }
 
     // ---- дата
-    if (!res.hasDate) take(new RegExp(L + 'послезавтра' + R, 'iu'), function () { res.date = ymd(addDays(today, 2)); res.hasDate = true; }) ||
-    take(new RegExp(L + 'завтра' + R, 'iu'), function () { res.date = ymd(addDays(today, 1)); res.hasDate = true; }) ||
-    take(new RegExp(L + 'сегодня' + R, 'iu'), function () { res.date = ymd(today); res.hasDate = true; }) ||
-    take(new RegExp(L + '(\\d{1,2})\\s+(' + MONTHS.join('|') + ')(?:\\s+(\\d{4}))?' + R, 'iu'), function (m) {
+    if (!res.hasDate) take(new RegExp(L + '(?:на\\s+)?послезавтра' + R, 'iu'), function () { res.date = ymd(addDays(today, 2)); res.hasDate = true; }) ||
+    take(new RegExp(L + '(?:на\\s+)?завтра' + R, 'iu'), function () { res.date = ymd(addDays(today, 1)); res.hasDate = true; }) ||
+    take(new RegExp(L + '(?:на\\s+)?сегодня' + R, 'iu'), function () { res.date = ymd(today); res.hasDate = true; }) ||
+    take(new RegExp(L + '(?:на\\s+)?(\\d{1,2})\\s+(' + MONTHS.join('|') + ')(?:\\s+(\\d{4}))?' + R, 'iu'), function (m) {
       var mon = MONTHS.indexOf(m[2].toLowerCase());
       var y = m[3] ? +m[3] : today.getFullYear();
       var d = new Date(y, mon, +m[1]);
@@ -190,7 +244,7 @@
       dueAt = +m[1] * 60 + (m[2] ? +m[2] : 0);
     });
     if (!res.hasTime) {
-      take(new RegExp(L + '(?:(?:в|с|к)\\s+)?(\\d{1,2}):(\\d{2})' + R, 'iu'), function (m) {
+      take(new RegExp(L + '(?:(?:в|с|к|на)\\s+)?(\\d{1,2}):(\\d{2})' + R, 'iu'), function (m) {
         if (+m[1] > 23 || +m[2] > 59) return false;
         res.start = +m[1] * 60 + +m[2]; res.hasTime = true;
       }) ||
@@ -235,20 +289,27 @@
       }
       return false;
     });
-    if (tag) res.cat = tag;
-    else if (res.deadline && cats.some(function (c) { return c.id === 'deadline'; })) res.cat = 'deadline';
-    else {
-      var order = ['deadline', 'sport', 'study', 'personal'];
-      for (var k = 0; k < order.length; k++) {
-        var has = cats.some(function (c) { return c.id === order[k]; });
-        if (has && KEYWORDS[order[k]].test(text)) { res.cat = order[k]; break; }
-      }
+    // одно правило для текста и голоса: срок — в «Дедлайны», учёба — в «Учёбу», всё остальное — в календарь по умолчанию («Личное»)
+    function find(id, re) {
+      var c = cats.filter(function (x) { return x.id === id; })[0] || cats.filter(function (x) { return re.test(x.name || ''); })[0];
+      return c ? c.id : '';
     }
+    var due = find('deadline', /дедлайн|срок/i), st = find('study', /уч[её]б/i);
+    res.study = studyKind(text);
+    res.due = !!due && (res.deadline || /дедлайн/i.test(text));
+    if (tag) res.cat = tag;
+    else if (res.due) res.cat = due;
+    else if (res.study && st) res.cat = st;
 
     // ---- название
-    var title = s.replace(/\s+/g, ' ').trim()
-      .replace(/^(?:в|во|на|до|с|к)\s+/iu, '')
-      .replace(/\s+(?:в|во|на|до|с|к)$/iu, '');
+    var title = s.replace(/\s+/g, ' ').trim(), said = null;
+    if (opts && opts.spoken && !opts.keep) {
+      said = cleanSpoken(title.replace(/\s+(?:в|во|на|до|с|к)$/iu, ''));
+      title = said.title;
+    }
+    // «к врачу» по голосу оставляем как есть, а не «врачу»; после команды предлог — часть названия («в школе собрание»)
+    if (!said || !(said.cmd || /^к\s/i.test(title))) title = title.replace(/^(?:в|во|на|до|с|к)\s+/iu, '');
+    title = title.replace(/\s+(?:в|во|на|до|с|к)$/iu, '');
     res.title = title ? title.charAt(0).toUpperCase() + title.slice(1) : 'Событие';
     return res;
   }

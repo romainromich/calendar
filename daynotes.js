@@ -165,8 +165,9 @@
   function isNote(text) { return PREFIX.test(String(text || '')); }
   function parseText(text, spoken) {
     var rest = String(text || '').replace(PREFIX, '');
+    if (spoken) rest = rest.replace(/^(?:мне|меня|себе|что)\s+/i, '');
     if (!clean(rest)) return null;
-    var r = P ? P.parseQuick(rest, new Date(), S().cats, S().settings.defaultCat, spoken ? { spoken: true } : undefined) : null;
+    var r = P ? P.parseQuick(rest, new Date(), S().cats, S().settings.defaultCat, spoken ? { spoken: true, keep: true } : undefined) : null;
     var date = r ? r.date : C.ymd(new Date()), body = cap(r ? clean(r.title) : clean(rest)) || cap(clean(rest));
     if (r && r.hasTime) body = C.hm(r.start) + ' — ' + body.charAt(0).toLowerCase() + body.slice(1);
     return { date: date, text: body };

@@ -18,8 +18,30 @@
   }
   var Cap = window.Capacitor, Net = Cap && Cap.isNativePlatform && Cap.isNativePlatform() && Cap.Plugins && Cap.Plugins.Network;
   if (Net) {
-    Net.getStatus().then(function (s) { set(!!s.connected); }).catch(function () {});
-    Net.addListener('networkStatusChange', function (s) { set(!!s.connected); });
+    /* Android говорит «связь есть», только если достучался до серверов Google. Бывает, что мобильный интернет
+       работает, а Google закрыт или не отвечает. Поэтому, когда сеть вроде подключена, спрашиваем свой сайт. */
+    var PING = 'https://prosto-skazhite-kogda.ru/news.json', text = pill.querySelector('span'), turn = 0, timer = 0;
+    var ping = function () {
+      var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 6000);
+      return fetch(PING + '?ping=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: ctl.signal })
+        .then(function () { clearTimeout(t); return true; }, function () { clearTimeout(t); return false; });
+    };
+    var check = function (s) {
+      var my = ++turn;
+      clearTimeout(timer);
+      if (s.connected) return set(true);
+      if (!s.connectionType || s.connectionType === 'none') { text.textContent = 'Нет сети — работаю офлайн'; return set(false); }
+      ping().then(function (ok) {
+        if (my !== turn) return;                       // пока спрашивали, сеть успела поменяться
+        text.textContent = 'Интернет не отвечает — работаю офлайн';
+        set(ok);
+        if (!document.hidden) timer = setTimeout(ask, 30000);
+      });
+    };
+    var ask = function () { Net.getStatus().then(check).catch(function () {}); };
+    ask();
+    Net.addListener('networkStatusChange', check);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else ask(); });
     return;
   }
   function sync() { set(navigator.onLine); }

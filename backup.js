@@ -65,6 +65,7 @@
       var keep = {};
       DEVICE_KEYS.forEach(function (k) { keep[k] = s.settings[k]; });
       s.settings = Object.assign(s.settings, d.settings || {}, keep);
+      C.catRule(s.settings, d.settings || {}, d.cats || s.cats);
       s.settings.colors = Object.assign({}, s.settings.colors, (d.settings || {}).colors || {});
       s.settings.design = 2;
       if (Array.isArray(d.cats) && d.cats.length) s.cats = d.cats;

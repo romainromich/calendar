@@ -183,7 +183,8 @@
   if (SRp) {
     var Rec = function () { this.lang = 'ru-RU'; this.interimResults = true; this.continuous = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = null; };
     Rec.prototype.start = function () {
-      var self = this, last = '', ended = false, subs = [], usingPopup = false;
+      var self = this, last = '', ended = false, subs = [], usingPopup = false, live = false, stopped = false, poll = 0, tail = 0, t0 = 0;
+      self._stopping = false;
       function emit(text, fin) {
         if (!self.onresult) return;
         var alt = { transcript: text, confidence: 1 }, res = [alt]; res.isFinal = fin;
@@ -191,6 +192,7 @@
       }
       function end(err) {
         if (ended) return; ended = true;
+        clearInterval(poll); clearTimeout(tail);
         subs.forEach(function (s) { try { s.remove(); } catch (e) { /* уже снят */ } });
         if (err && self.onerror) self.onerror({ error: err });
         else if (last) emit(last, true);
@@ -210,28 +212,61 @@
           end(/^-?\d+$/.test(msg) ? 'aborted' : /not available/i.test(msg) ? 'service-unavailable' : 'audio-capture');   // число — окно закрыли
         });
       }
+      // Речь кончилась, но итоговый текст служба присылает чуть позже: ждём его, а не обрываем на полуслове
+      function finishIn(ms) { clearTimeout(tail); tail = setTimeout(function () { if (!usingPopup) silent(); }, ms); }
+      // Текста нет и причину служба не сказала: без сети так и пишем, иначе «не расслышал»
+      function silent() {
+        if (last || self._stopping || !P.Network) return end(last ? '' : 'no-speech');
+        P.Network.getStatus().then(function (s) { end(!last && s && s.connected === false ? 'network' : last ? '' : 'no-speech'); }, function () { end(last ? '' : 'no-speech'); });
+      }
+      function failed(e) {
+        var msg = String(e && e.message || e);
+        if (/no match|no speech/i.test(msg)) return end('no-speech');
+        if (last) return end();
+        if (/network/i.test(msg)) return end('network');
+        // «Insufficient permissions», «Client side error», «busy», «not available» и т. п. — ошибка системного
+        // сервиса распознавания, а не разрешения приложения: пробуем через окно Android
+        usingPopup = true;
+        return popup();
+      }
+      // Второй заход без текста на лету: здесь плагин отвечает только в конце и честно называет ошибку
+      function plain() {
+        live = false; stopped = false; clearInterval(poll); clearTimeout(tail);
+        return SRp.start({ language: lang, maxResults: 1, partialResults: false, popup: false })
+          .then(function (r) { var m = r && r.matches && r.matches[0]; if (m) last = m; end(m || last ? '' : 'no-speech'); }, failed);
+      }
+      // С текстом на лету плагин отвечает СРАЗУ после запуска (пустым ответом), а об ошибках потом молчит.
+      // Поэтому тот ответ концом не считаем, а сбой замечаем сами: служба больше не слушает, хотя речь не кончалась.
+      function watch() {
+        if (ended) return;
+        live = true; t0 = Date.now();
+        poll = setInterval(function () {
+          SRp.isListening().then(function (r) {
+            if (ended || !live || stopped || self._stopping || !r || r.listening !== false) return;
+            clearInterval(poll);
+            var early = Date.now() - t0 < 2000;
+            setTimeout(function () {                       // вдруг «речь кончилась» уже в пути
+              if (ended || !live || stopped || self._stopping) return;
+              if (early && !last) plain(); else silent();
+            }, 300);
+          }, function () { /* спросим ещё раз */ });
+        }, 400);
+      }
       SRp.requestPermissions().then(function (p) {
         if (p.speechRecognition !== 'granted') { N.micErr = 'разрешение: ' + p.speechRecognition; return end('not-allowed'); }   // запрещено самому приложению
         return Promise.all([
-          SRp.addListener('partialResults', function (d) { var m = d && d.matches && d.matches[0]; if (m) { last = m; emit(m, false); } }),
-          SRp.addListener('listeningState', function (d) { if (d && d.status === 'stopped') setTimeout(function () { if (!usingPopup) end(); }, 150); })
+          SRp.addListener('partialResults', function (d) { var m = d && d.matches && d.matches[0]; if (m && !ended) { last = m; emit(m, false); if (stopped) finishIn(600); } }),
+          SRp.addListener('listeningState', function (d) { if (d && d.status === 'stopped' && live && !stopped) { stopped = true; finishIn(last ? 1200 : 2500); } })
         ]).then(function (hs) {
           subs = hs;
           return SRp.start({ language: lang, maxResults: 1, partialResults: true, popup: false });
-        }).then(function (r) { var m = r && r.matches && r.matches[0]; if (m) last = m; end(); }, function (e) {   // без текста тоже завершаем
-          var msg = String(e && e.message || e);
-          if (/no match|no speech/i.test(msg)) return end('no-speech');
-          if (last) return end();
-          // «Insufficient permissions», «Client side error», «busy», «not available» и т. п. — ошибка системного
-          // сервиса распознавания, а не разрешения приложения: пробуем через окно Android
-          usingPopup = true;
-          return popup();
-        });
+        }).then(function (r) { var m = r && r.matches && r.matches[0]; if (m) { last = m; end(); } else watch(); }, failed);
       }).catch(function (e) { N.micErr = String(e && e.message || e); end('not-allowed'); });
     };
     // «Стоп» не ждёт службу распознавания бесконечно: зависшая служба не отвечает на stop(), а кнопка должна выключиться
     Rec.prototype.stop = function () {
-      var self = this, fin = function () { if (self._end) self._end(); }, t = setTimeout(fin, 1200);
+      var self = this, fin = function () { if (self._end) self._end(); }, t = setTimeout(fin, 1800);
+      self._stopping = true;
       try { SRp.stop().catch(function () {}).then(function () { setTimeout(function () { clearTimeout(t); fin(); }, 300); }); } catch (e) { clearTimeout(t); fin(); }
     };
     Rec.prototype.abort = Rec.prototype.stop;

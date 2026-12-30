@@ -26,13 +26,25 @@
     input.dispatchEvent(new Event('input'));
     if (!text) { C.toast('Не расслышал. Нажмите на микрофон и повторите.'); return; }
     // «заметка на пятницу взять зачётку» — плашка на день без времени (daynotes.js)
-    if (window.CalNotes && window.CalNotes.isNote(text)) { window.CalNotes.addFromText(text, true); return; }
     var S = C.S, r = P.parseQuick(text, new Date(), S.cats, S.settings.defaultCat, { spoken: true });
+    var nt = text.replace(/^(?:поставь|добавь|создай|запиши|сделай)(?:те)?\s+(?:мне\s+)?(?:новую\s+)?(?=заметк|напоминалк)/i, '');
+    // «запиши стрижку на завтра в 16» и «запиши меня к врачу» — события, а не заметки
+    var asEvent = /^\s*запиши(?:те)?\s/i.test(nt) && (r.hasTime || /^\s*запиши(?:те)?\s+(?:меня|нас)\s/i.test(nt));
+    if (window.CalNotes && window.CalNotes.isNote(nt) && !asEvent) { window.CalNotes.addFromText(nt, true); return; }
     var d = C.parseYmd(r.date), when = C.DOW_SHORT[d.getDay()] + ', ' + d.getDate() + ' ' + C.MON_GEN[d.getMonth()] + (r.hasTime ? ', ' + C.hm(r.start) + '–' + C.hm(r.end) : '');
     if (!r.hasTime) {                                  // без времени не угадываем: открываем форму с тем, что поняли
       C.setAnchor(d);
-      C.openEvent(null, { title: r.title, date: r.date, start: r.start, end: r.end, cat: r.cat, place: r.place });
+      C.openEvent(null, { title: r.title, date: r.date, start: r.start, end: r.end, cat: r.cat, place: r.place, rep: r.rep, lesson: r.study === 2 ? true : undefined });
       C.toast('Услышал: «' + text + '». Времени не было, поставьте его в форме.');
+      return;
+    }
+    if (r.study && !r.due) {                           // учёба: название, день и время уже стоят, аудиторию и прочее дописывает человек
+      var pre = { title: r.title, date: r.date, start: r.start, end: r.end, cat: r.cat, place: r.place };
+      if (r.rep) pre.rep = r.rep;
+      if (r.study === 2) pre.lesson = true;
+      C.setAnchor(d);
+      C.openEvent(null, pre);
+      C.toast('Услышал: «' + text + '». Допишите, что нужно, и сохраните.');
       return;
     }
     var ev = C.mark({ id: C.uid(), title: r.title, date: r.date, start: r.start, end: r.end, cat: r.cat, notes: '', rep: r.rep, ex: [], place: r.place });

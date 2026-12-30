@@ -78,7 +78,7 @@
 
   function defaults() {
     return {
-      settings: { colors: Object.assign({}, PRESETS.night.c), design: 2, semStart: '', font: 13, density: 'normal', weekStart: 1, hourStart: 8, hourEnd: 21, defaultCat: 'study',
+      settings: { colors: Object.assign({}, PRESETS.night.c), design: 2, semStart: '', font: 13, density: 'normal', weekStart: 1, hourStart: 8, hourEnd: 21, defaultCat: 'personal',
         view: (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) ? 'day' : 'week',
         remDefault: 10, notify: false, vault: '', obsFolder: 'Календарь', gClientId: '', gAuto: true },
       cats: [
@@ -99,12 +99,19 @@
         d.settings.colors = Object.assign({}, PRESETS.light.c, (raw.settings || {}).colors || {});
         if ((raw.settings || {}).design !== 2) { d.settings.colors = Object.assign({}, PRESETS.night.c); d.settings.design = 2; }
         ['cats', 'events', 'tasks', 'habits'].forEach(function (k) { if (Array.isArray(raw[k]) && (k !== 'cats' || raw[k].length)) d[k] = raw[k]; });
+        catRule(d.settings, raw.settings || {}, d.cats);
         d.log = raw.log || {}; d.hidden = raw.hidden || {}; d.seeded = !!raw.seeded;
         d.tomb = Array.isArray(raw.tomb) ? raw.tomb : []; d.g = raw.g || {};
       }
     } catch (e) { /* пустые данные */ }
     d.events.forEach(function (e) { e.rep = normRep(e.rep); if (!e.ex) e.ex = []; });
     return d;
+  }
+  // Раньше календарём по умолчанию с завода была «Учёба», и туда попадала даже стрижка. Один раз меняем на «Личное»;
+  // кто потом сам выберет «Учёбу» в настройках, у того она и останется. saved — настройки как были сохранены (или из копии).
+  function catRule(to, saved, cats) {
+    if (!saved.catRule && to.defaultCat === 'study' && cats.some(function (c) { return c.id === 'personal'; })) to.defaultCat = 'personal';
+    to.catRule = 1;
   }
   function normRep(r) {
     if (!r) return null;
@@ -1406,6 +1413,9 @@
     if (!b) return;
     var les = b.dataset.v === '1', was = $('#evType').dataset.v === '1';
     if (les === was) return;
+    // новое занятие — в «Учёбу», обратно — в календарь по умолчанию; выбранный вручную другой календарь не трогаем
+    var cs = $('#evCat'), dc = S.settings.defaultCat;
+    if (!editing && S.cats.some(function (c) { return c.id === 'study'; }) && cs.value === (les ? dc : 'study')) { cs.value = les ? 'study' : dc; cs.dispatchEvent(new Event('change')); }
     // место переезжает между «Место» и «Аудитория», чтобы не потерялось
     if (les && !$('#evRoom').value) { $('#evRoom').value = $('#evPlace').value; $('#evPlace').value = ''; }
     if (!les && !$('#evPlace').value) { $('#evPlace').value = $('#evRoom').value; $('#evRoom').value = ''; }
@@ -1484,7 +1494,7 @@
     if (ev && ev._cont) ev = Object.assign({}, ev._m, { date: ev._from, _m: ev._m });
     editing = ev; evSaved = false; evTouched = !!(preset && preset._draft);
     var d = ev || Object.assign({ title: '', cat: S.settings.defaultCat, notes: '' }, slotFor((preset && preset.date) || ymd(anchor)), preset || {});
-    var rep = ev && ev._m.rep, ro = !!(ev && ev._m.ro);
+    var rep = ev ? ev._m.rep : preset && preset.rep, ro = !!(ev && ev._m.ro);
     $('#evHeading').textContent = ev ? (rep ? 'Редактировать повторяющееся событие' : 'Редактировать событие') : 'Новое событие';
     $('#evTitle').value = d.title; $('#evDate').value = d.date;
     $('#evAllDay').checked = !!d.allDay; syncAllDay();
@@ -2234,7 +2244,7 @@
   function srvHeaders(extra) { var hd = Object.assign({ 'Content-Type': 'text/plain' }, extra || {}), t = srvToken(); if (t) hd['X-Cal-Token'] = t; return hd; }
 
   window.Cal = {
-    srvToken: srvToken, srvHeaders: srvHeaders, ask: ask, choose: choose, obsEnabled: obsEnabled, snapshot: snapshot, hasDemo: hasDemo, clearDemo: clearDemo, offerUndo: offerUndo, startOfWeek: startOfWeek,
+    srvToken: srvToken, srvHeaders: srvHeaders, ask: ask, choose: choose, obsEnabled: obsEnabled, snapshot: snapshot, catRule: catRule, hasDemo: hasDemo, clearDemo: clearDemo, offerUndo: offerUndo, startOfWeek: startOfWeek,
     get S() { return S; }, set S(v) { S = v; },
     save: save, render: render, uid: uid, ymd: ymd, parseYmd: parseYmd, shiftDate: shiftDate, dayDiff: dayDiff, addDays: addDays,
     remNote: remNote, occursOn: occursOn, eventsOn: eventsOn, catById: catById, hm: hm, toast: toast, mark: mark, normRep: normRep, remMinutes: remMinutes,
