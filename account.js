@@ -6,19 +6,26 @@
   var C = window.Cal;
   if (!C) return;
   var h = C.h;
-  var DEF = 'https://calendar-push.efremovr449.workers.dev';
+  var DEF = 'https://d5dvn8qtdv9ur81tk9e3.pzzsjmlr.apigw.yandexcloud.net';
   var me = null, box = null;
 
   function S() { return C.S; }
   function base() { return String(S().settings.pushUrl || DEF).replace(/\/+$/, ''); }
+  var SLOW = 'Сервер долго не отвечает. Попробуйте ещё раз; если входили по коду, создайте новый: прежний мог уже сработать';
   function post(path, body, noToken) {
     var hd = noToken ? { 'Content-Type': 'text/plain' } : C.srvHeaders();
-    return fetch(base() + path, { method: 'POST', headers: hd, body: JSON.stringify(body || {}) }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) {
+    // без предела ожидания «Проверяю…» могло висеть минутами, если связь с сервером застряла
+    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 25000);
+    return fetch(base() + path, { method: 'POST', headers: hd, body: JSON.stringify(body || {}), signal: ctl.signal }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (j) {
+        clearTimeout(t);
+        if (ctl.signal.aborted) throw new Error(SLOW);
+        if (!j && r.ok) throw new Error('ответ сервера не дошёл целиком, попробуйте ещё раз');   // иначе «Вы вошли как .»
+        j = j || {};
         if (!r.ok) { var e = new Error(j.message || (r.status === 401 ? 'Код не подошёл' : r.status === 429 ? 'Слишком много попыток, подождите' : 'Сервер ответил ' + r.status)); e.status = r.status; throw e; }
         return j;
       });
-    }, function () { throw new Error('Сервер недоступен, проверьте интернет'); });
+    }, function () { clearTimeout(t); throw new Error(ctl.signal.aborted ? SLOW : 'Сервер недоступен, проверьте интернет'); });
   }
   /* Документы. Адреса полные: в Android-приложении страница открыта как https://localhost. */
   var DOCS = 'https://prosto-skazhite-kogda.ru/', PD = 'calendar.pdConsent';

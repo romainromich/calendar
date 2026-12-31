@@ -8,7 +8,7 @@
   var C = window.Cal;
   if (!C) return;
   var h = C.h;
-  var DEF_URL = 'https://calendar-push.efremovr449.workers.dev';
+  var DEF_URL = 'https://d5dvn8qtdv9ur81tk9e3.pzzsjmlr.apigw.yandexcloud.net';
   var MODELS = ['@cf/qwen/qwen3.8-27b', '@cf/meta/llama-4-scout-17b-16e-instruct'];
   var DAYS = ['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
   var WEEKS = [['all', 'каждую'], ['odd', 'числитель'], ['even', 'знаменатель'], ['c1', 'Ч-I'], ['z1', 'З-I'], ['c2', 'Ч-II'], ['z2', 'З-II']];

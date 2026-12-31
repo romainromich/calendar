@@ -8,7 +8,7 @@
   if (!C || !window.crypto || !crypto.subtle) return;
   var h = C.h;
   var LS_KEY = 'calendar.cloud', LS_BASE = 'calendar.cloud.base';
-  var DEF = 'https://calendar-push.efremovr449.workers.dev';
+  var DEF = 'https://d5dvn8qtdv9ur81tk9e3.pzzsjmlr.apigw.yandexcloud.net';
   var LISTS = ['cats', 'events', 'tasks', 'habits'];
   var cfg = read(LS_KEY) || {}, busy = false, again = false, timer = null, statusEl = null, lastErr = '';
 

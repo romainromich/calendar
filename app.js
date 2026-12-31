@@ -96,6 +96,7 @@
       var raw = JSON.parse(localStorage.getItem(KEY));
       if (raw && typeof raw === 'object') {
         d.settings = Object.assign(d.settings, raw.settings || {});
+        if (/calendar-push\.efremovr449\.workers\.dev/.test(d.settings.pushUrl || '')) delete d.settings.pushUrl;   // прежний адрес сервера: теперь прямой, в Yandex Cloud
         d.settings.colors = Object.assign({}, PRESETS.light.c, (raw.settings || {}).colors || {});
         if ((raw.settings || {}).design !== 2) { d.settings.colors = Object.assign({}, PRESETS.night.c); d.settings.design = 2; }
         ['cats', 'events', 'tasks', 'habits'].forEach(function (k) { if (Array.isArray(raw[k]) && (k !== 'cats' || raw[k].length)) d[k] = raw[k]; });
@@ -1524,9 +1525,9 @@
     if (d.rem !== undefined) filled.push('напоминание');
     if ((!les && d.place) || d.travel) filled.push(!les && d.place ? d.place : 'дорога');
     if ((d.notes || '').trim()) filled.push('заметка');
-    if ((d.obs || '').trim()) filled.push('Obsidian');
+    if (OBSIDIAN && (d.obs || '').trim()) filled.push('Obsidian');
     $('#evMore').open = filled.length > 0;
-    var obsOn = obsEnabled() || !!(d.obs || '').trim();
+    var obsOn = OBSIDIAN && (obsEnabled() || !!(d.obs || '').trim());
     $('#evObsWrap').hidden = !obsOn;
     $('#evMoreHint').textContent = filled.length ? filled.join(' · ') : 'напоминание, место, заметка' + (obsOn ? ', Obsidian' : '');
     var preset = repPreset(rep);
@@ -1552,7 +1553,10 @@
   function REMOVE_KEEP(list, needKeep) { return needKeep ? list.concat([['keep', 'Как в Google (без изменений)']]) : list; }
 
   // кнопки Obsidian — только у тех, кто им пользуется (включено в настройках, задано хранилище или уже есть ссылки)
+  // Пока выключено для всех: вернём после переездов, когда доработаем. Ссылки на заметки и настройки в данных сохраняются
+  var OBSIDIAN = false;
   function obsEnabled() {
+    if (!OBSIDIAN) return false;
     if (S.settings.obsOn !== undefined) return !!S.settings.obsOn;
     return !!(S.settings.vault || S.settings.obsWeekNote || S.events.some(function (e) { return e.obs; }));
   }
@@ -2003,7 +2007,7 @@
       h('label', { class: 'check' }, obsChk, 'Пользуюсь Obsidian: показывать его кнопки в событиях и итогах недели'),
       h('p', { class: 'mute small', style: 'margin-top:0' }, 'В карточке события кнопки «Открыть» и «Создать» вызывают Obsidian по ссылке obsidian://. Если хранилище одно, имя можно не указывать.'),
       h('div', { class: 'opts' }, h('label', null, 'Имя хранилища', vaultIn), h('label', null, 'Папка для новых заметок', folderIn)));
-    setBody.insertBefore(obs, dataSec);
+    if (OBSIDIAN) setBody.insertBefore(obs, dataSec);
     extra.forEach(function (f) { try { setBody.insertBefore(f(), dataSec); } catch (e) { /* секция модуля недоступна */ } });
     renderCatEditor(); refreshDemo();
     sectionNav();

@@ -126,7 +126,10 @@
     var cs = getComputedStyle(d), r = Math.max(0, Math.round(parseFloat(cs.borderTopLeftRadius) || 0) - 1), key = [w, h, r, cs.paddingTop, cs.paddingLeft].join();
     if (b._k === key && (!LENS || made['edge-' + w + '-' + r + '-t'])) return;
     b._k = key;
-    var pt = parseFloat(cs.paddingTop) || 0;
+    var pt = parseFloat(cs.paddingTop) || 0, bh = parseFloat(cs.height) || h;
+    // точная высота с долями пикселя: округлённая вверх давала окну лишнюю прокрутку и полосу справа
+    bh = cs.boxSizing === 'border-box' ? bh - parseFloat(cs.borderTopWidth) - parseFloat(cs.borderBottomWidth) : bh + pt + parseFloat(cs.paddingBottom);
+    if (Math.abs(bh - h) < 1) h = bh;
     b.style.cssText = 'top:' + -pt + 'px;margin:' + -pt + 'px ' + -parseFloat(cs.paddingRight) + 'px ' + (pt - 1) + 'px ' + -parseFloat(cs.paddingLeft) + 'px;--h:' + h + 'px;--r:' + r + 'px';
     b.classList.toggle('flat', !LENS || h < STRIP * 2);
     if (LENS) { b.children[0].style.backdropFilter = 'url(#' + stripFilter(w, r, 0) + ')'; b.children[1].style.backdropFilter = 'url(#' + stripFilter(w, r, 1) + ')'; }

@@ -569,7 +569,7 @@ dialog input:not([type=checkbox]):not([type=color]),dialog select,dialog textare
 dialog textarea{border-radius:20px;min-height:76px;resize:vertical}
 dialog input:focus,dialog select:focus,dialog textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
 #evTitle{font-size:18px;font-weight:700}
-dialog .check{height:44px;padding:0 16px 0 12px;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--ink) 5%,var(--panel));width:fit-content;gap:10px;font-size:14px;color:var(--ink);margin-bottom:14px}
+dialog .check{min-height:44px;box-sizing:border-box;padding:6px 16px 6px 12px;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--ink) 5%,var(--panel));width:fit-content;gap:10px;font-size:14px;color:var(--ink);margin-bottom:14px}
 dialog input[type=checkbox]{accent-color:var(--accent);width:20px;height:20px}
 .daysrow{gap:6px}
 .daytog{position:relative;display:flex;align-items:center;justify-content:center;min-width:44px;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--ink) 5%,var(--panel));font-weight:600;font-size:13px;cursor:pointer}
@@ -1409,7 +1409,7 @@ html[data-glass] input[type=color]{appearance:none;-webkit-appearance:none;width
 html[data-glass] input[type=color]::-webkit-color-swatch-wrapper{padding:3px}
 html[data-glass] input[type=color]::-webkit-color-swatch{border:0;border-radius:13px;box-shadow:inset 0 1px 2px rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.22)}
 html[data-glass] .btn.primary:hover{filter:brightness(1.07)}
-html[data-glass] .btn.danger{background:linear-gradient(color-mix(in srgb,#ff5b52 22%,transparent),color-mix(in srgb,#ff5b52 10%,transparent))}
+html[data-glass] .btn.danger:not(.solid){background:linear-gradient(color-mix(in srgb,#ff5b52 22%,transparent),color-mix(in srgb,#ff5b52 10%,transparent))}
 html[data-glass] :is(.btn,.durchip,.preset,.acc,.daytog,#evBack,.dlg-x):active{transform:scale(1.05)}
 html[data-glass] :is(.preset,.acc){border-radius:20px}
 html[data-glass] .preset{min-height:40px;padding:6px 14px}
@@ -1452,8 +1452,11 @@ html[data-glass][data-day]{--ctl:linear-gradient(rgba(255,255,255,.5),rgba(255,2
 html[data-glass] #evDialog .dlg-actions{z-index:2}
 /* край окна — линза поверх строк; сама полоса нажатия не ловит.
    У краёв окно почти непрозрачное: иначе под изогнутыми строками просвечивали бы прямые */
-html[data-glass] dialog:has(>.dlg-lens){border-color:transparent;border-image:none;background:linear-gradient(color-mix(in srgb,var(--panel) 97%,var(--bg)) 86px,color-mix(in srgb,var(--panel) var(--mid,62%),transparent) 190px,color-mix(in srgb,var(--panel) var(--mid,62%),transparent) calc(100% - 190px),color-mix(in srgb,var(--panel) 97%,var(--bg)) calc(100% - 86px))}
+html[data-glass] dialog:has(>.dlg-lens){border-color:transparent;border-image:none;background:linear-gradient(color-mix(in srgb,var(--panel) 97%,var(--bg)) min(86px,30%),color-mix(in srgb,var(--panel) var(--mid,62%),transparent) min(190px,50%),color-mix(in srgb,var(--panel) var(--mid,62%),transparent) max(calc(100% - 190px),50%),color-mix(in srgb,var(--panel) 97%,var(--bg)) max(calc(100% - 86px),70%))}
 html[data-glass][data-day] dialog{--mid:88%}
+/* короткое окно с вопросом в светлых темах — ровное: переход к прозрачной середине выглядел серым пятном */
+html[data-glass][data-day] .ask-dlg{--mid:97%}
+#evObsWrap[hidden]{display:none}
 .dlg-lens{display:none}
 html[data-glass] .dlg-lens{display:block;position:sticky;height:1px;max-width:none;z-index:1;pointer-events:none;box-sizing:border-box}
 html[data-glass] .dlg-lens i{position:absolute;left:0;width:100%;height:84px;pointer-events:none}

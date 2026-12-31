@@ -6,7 +6,7 @@
   // в Android-приложении напоминания ставит сам телефон (native.js), браузерный push там не работает и не нужен
   if (window.CalNative) return;
   var h = C.h;
-  var DEF = 'https://calendar-push.efremovr449.workers.dev';
+  var DEF = 'https://d5dvn8qtdv9ur81tk9e3.pzzsjmlr.apigw.yandexcloud.net';
   var IDK = 'calendar.pushid';
   var lastHash = '', lastErr = '', timer = null, statusEl = null;
 
@@ -25,7 +25,7 @@
   }
   function post(path, body) {
     return fetch(base() + path, { method: 'POST', headers: C.srvHeaders(), body: JSON.stringify(body) }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(r.status === 401 ? 'нет доступа к серверу: войдите по коду приглашения (Настройки → Доступ к серверу)' : r.status === 429 ? (j.message || 'слишком много запросов, попробуйте позже') : j.message || j.error || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; });
+      return r.json().catch(function () { return null; }).then(function (j) { if (!j && r.ok) throw new Error('ответ сервера не дошёл целиком'); j = j || {}; if (!r.ok) { var e = new Error(r.status === 401 ? 'нет доступа к серверу: войдите по коду приглашения (Настройки → Доступ к серверу)' : r.status === 429 ? (j.message || 'слишком много запросов, попробуйте позже') : j.message || j.error || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; });
     });
   }
   function setStatus(t) { if (statusEl) statusEl.textContent = t; }
