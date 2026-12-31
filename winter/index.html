@@ -225,5 +225,5 @@ q0('.cr').forEach(e=>{e.onerror=()=>e.remove();if(!PO)e.src=U+'crystal-'+e.datas
 $('mb').onclick=()=>{still=!still;document.documentElement.classList.toggle('still',still);$('mb').setAttribute('aria-pressed',still);if(still)lp.pause();else{requestAnimationFrame(snow);burn()}};
 /* На iPhone главное действие: открыть в Safari, установка файлом там не нужна. */
 if(OS==='ios')q0('#m0>div,.ct').forEach(d=>{const b=d.querySelector('button'),a=d.querySelector('a');b.firstChild.textContent='На\u00a0экран «Домой»';a.textContent='Открыть календарь';if(d.id!=='m0'&&!d.classList.contains('ct')){b.className='';b.style.cssText='border:0;background:none;color:#eef4ff;font:700 15px/44px Manrope,sans-serif;text-decoration:underline;text-underline-offset:4px';a.className='go';a.style.cssText='color:#06204d;text-decoration:none;line-height:1.2';d.prepend(a)}});
-let more=null,date=()=>{};Promise.race([Promise.all(base(st).map(t=>t.p)),new Promise(z=>setTimeout(z,5000))]).then(()=>{const l=document.createElement('script');l.src=U+'late.js'+W;document.body.append(l)});
+let more=null,date=()=>{};Promise.race([Promise.all(base(st).map(t=>t.p)),new Promise(z=>setTimeout(z,5000))]).then(()=>{const l=document.createElement('script');l.src=U+'late.js?v=3';document.body.append(l)});
 </script></body></html>
