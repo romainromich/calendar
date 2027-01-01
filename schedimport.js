@@ -268,14 +268,16 @@
       files[name] = { method: method, csize: csize, lho: lho };
       off += 46 + nl + xl + cl;
     }
-    return function read(name) {
+    function read(name) {
       var f = files[name];
       if (!f) return Promise.resolve(null);
       var start = f.lho + 30 + dv.getUint16(f.lho + 26, true) + dv.getUint16(f.lho + 28, true), data = u8.subarray(start, start + f.csize);
       if (f.method === 0) return Promise.resolve(new TextDecoder().decode(data));
       var ds = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
       return new Response(ds).text();
-    };
+    }
+    read.names = Object.keys(files);
+    return read;
   }
   function colIdx(ref) { var m = /^([A-Z]+)/.exec(ref), n = 0; for (var i = 0; i < m[1].length; i++) n = n * 26 + m[1].charCodeAt(i) - 64; return n - 1; }
   function parseXlsx(buf) {
@@ -342,7 +344,7 @@
 
   /* ---------- .ics ---------- */
   function parseIcs(text) {
-    var lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/), evs = [], cur = null;
+    var lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/), evs = [], cur = null, alarm = false;
     function dt(prop, val) {
       var m = /(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?/.exec(val);
       if (!m) return null;
@@ -351,6 +353,8 @@
     }
     function unesc(s) { return s.replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1'); }
     lines.forEach(function (ln) {
+      if (/^BEGIN:VALARM/.test(ln)) alarm = true; else if (/^END:VALARM/.test(ln)) { alarm = false; return; }
+      if (alarm) return;                                  // у напоминания свой DESCRIPTION, он затирал описание события
       if (ln === 'BEGIN:VEVENT') cur = {};
       else if (ln === 'END:VEVENT') { if (cur && cur.start) evs.push(cur); cur = null; }
       else if (cur) {
@@ -360,11 +364,16 @@
         else if (name === 'DESCRIPTION') cur.desc = unesc(val);
         else if (name === 'DTSTART') cur.start = dt(key, val);
         else if (name === 'DTEND') cur.end = dt(key, val);
+        else if (name === 'UID') cur.uid = val;
+        else if (name === 'RECURRENCE-ID') cur.rid = val;
+        else if (name === 'STATUS') cur.off = /CANCELLED/i.test(val);
         else if (name === 'RRULE') cur.rrule = val;
         else if (name === 'EXDATE') (cur.ex = cur.ex || []).push(val);
       }
     });
-    return evs.map(function (e) {
+    // перенесённый или отменённый день повтора приходит отдельной записью: вычитаем его из серии, чтобы не было двух
+    evs.forEach(function (e) { if (e.rid) evs.forEach(function (m) { if (m.uid === e.uid && m.rrule) (m.ex = m.ex || []).push(e.rid); }); });
+    return evs.filter(function (e) { return !e.off; }).map(function (e) {
       var s = e.start.d, en = e.end ? e.end.d : new Date(s.getTime() + 3600000), rep = null;
       if (e.rrule) {
         var p = {};
@@ -375,6 +384,7 @@
         if (p.FREQ === 'WEEKLY') rep = { type: 'weekly', interval: +p.INTERVAL || 1, days: byd && byd.length ? byd : [s.getDay()], until: until };
         else if (p.FREQ === 'DAILY') rep = { type: 'daily', interval: +p.INTERVAL || 1, until: until };
         else if (p.FREQ === 'MONTHLY') rep = { type: 'monthly', interval: +p.INTERVAL || 1, until: until };
+        else if (p.FREQ === 'YEARLY') rep = { type: 'yearly', interval: +p.INTERVAL || 1, until: until };
       }
       var ex = (e.ex || []).join(',').split(',').filter(Boolean).map(function (v) { var x = dt('', v); return x ? C.ymd(x.d) : null; }).filter(Boolean);
       var startMin = s.getHours() * 60 + s.getMinutes(), endMin = Math.round((en - s) / 60000) + startMin;
@@ -511,19 +521,24 @@
   /* ---------- окно ---------- */
   var dlg = null, state = null;
   function close() { if (dlg) { dlg.close(); dlg.remove(); dlg = null; } }
-  function open() {
+  // o.guide — открыто из первых шагов (guide.js): «Назад» и ошибки возвращают туда; o.paste — сразу поле для ответа, o.file — сразу файл
+  function open(o) {
+    o = o || {};
     close();
-    state = { rows: [], src: '', note: '' };
+    state = { rows: [], src: '', note: '', guide: !!o.guide };
     dlg = h('dialog', { class: 'wide-dlg imp-dlg', 'aria-label': 'Импорт расписания' });
-    dlg.addEventListener('cancel', function () { setTimeout(close, 0); });
+    dlg.addEventListener('cancel', function (e) { if (e.target === this) setTimeout(close, 0); });   // отмена выбора файла всплывает сюда же, окно она не закрывает
     document.body.append(dlg);
-    stepSource();
-    dlg.showModal();
+    if (o.paste) stepPaste();
+    else if (o.file) { var st = h('div', { class: 'imp-status', role: 'status' }); dlg.append(st); load(o.file, st); }
+    else stepSource();
+    if (dlg) dlg.showModal();
   }
   function head(title, sub) {
     return h('div', { class: 'imp-head' }, h('h2', null, title), sub ? h('p', { class: 'mute small' }, sub) : null);
   }
   function stepSource(err) {
+    if (state.guide && window.CalGuide) { close(); window.CalGuide.back(err); return; }
     var file = h('input', { type: 'file', accept: 'image/*,.xlsx,.csv,.ics,text/csv,text/calendar', hidden: true });
     var status = h('div', { class: 'imp-status', role: 'status' }, err ? h('span', { class: 'imp-err' }, err) : null);
     file.addEventListener('change', function () {
@@ -800,9 +815,9 @@
           var snap = C.snapshot();                   // без вопроса: удаление отменяется кнопкой в подсказке
           S().events.filter(function (e) { return e.imp; }).forEach(function (e) { C.dropMaster(e); });
           C.save(); C.render(); C.offerUndo(snap, 'Импортированные занятия удалены (' + n + ')');
-          C.openSettings();
+          C.openSettings('Расписание занятий');
         } }, 'Удалить импортированное') : null));
   });
 
-  window.CalImport = { open: open, _tpl: tplSplit, _tplCsv: tplCsv, _prompt: aiPrompt, _fullDate: fullDate, _stitch: stitch, _prepare: prepare, _merge: merge, _weeksByDates: weeksByDates, _dateOf: dateOf, _parseAnswer: parseAnswer, _clean: clean, _table: tableToLessons, _csv: parseCsv, _xlsx: parseXlsx, _ics: parseIcs, _makeEvent: makeEvent, _weekNo: weekNo };
+  window.CalImport = { open: open, _tpl: tplSplit, _tplCsv: tplCsv, _prompt: aiPrompt, _fullDate: fullDate, _stitch: stitch, _prepare: prepare, _merge: merge, _weeksByDates: weeksByDates, _dateOf: dateOf, _parseAnswer: parseAnswer, _clean: clean, _table: tableToLessons, _csv: parseCsv, _xlsx: parseXlsx, _unzip: unzip, _ics: parseIcs, _makeEvent: makeEvent, _weekNo: weekNo };
 })();

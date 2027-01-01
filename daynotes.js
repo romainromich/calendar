@@ -256,7 +256,7 @@
           var snap = C.snapshot();                   // без вопроса: удаление отменяется кнопкой в подсказке
           S().events.filter(function (e) { return e.nimp; }).forEach(function (e) { C.dropMaster(e); });
           C.save(); C.render(); C.offerUndo(snap, 'Заметки из таблиц удалены (' + n + ')');
-          C.openSettings();
+          C.openSettings('Заметки по дням');
         } }, 'Удалить загруженные') : null));
   });
 

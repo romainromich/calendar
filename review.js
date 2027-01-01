@@ -63,6 +63,7 @@
         tile(st.lessons, words(st.lessons, ['занятие проведено', 'занятия проведено', 'занятий проведено'])),
         tile(st.tasksDone.length, words(st.tasksDone.length, ['задача выполнена', 'задачи выполнено', 'задач выполнено'])),
         tile(st.preps, words(st.preps, ['блок подготовки', 'блока подготовки', 'блоков подготовки']))),
+      h('h3', null, 'Нагрузка недели'), C.weekLoad(new Date()),
       st.overdue.length ? h('p', { class: 'rv-warn' }, 'Просрочено задач: ' + st.overdue.length + '. ' + st.overdue.slice(0, 3).map(function (t) { return t.title; }).join(', ') + (st.overdue.length > 3 ? '…' : '')) : null,
       h('h3', null, 'Привычки'),
       st.habits.length ? h('div', null, st.habits.map(function (x) {

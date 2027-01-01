@@ -40,7 +40,12 @@
     var t = target(); if (!t) return;
     var b = t.getBoundingClientRect(), s = sc(), how = smooth && !reduce ? 'smooth' : 'auto';
     if (s) s.scrollTo({ top: Math.max(0, s.scrollTop + b.top + b.height / 2 - focusY()), behavior: how });
-    else window.scrollTo({ top: Math.max(0, window.scrollY + b.top + b.height / 2 - focusY()), behavior: how });
+    else {
+      // на телефоне: сдвиг меньше высоты шапки не помогает, а дату наполовину уводит под часы — тогда остаёмся наверху
+      var y = window.scrollY + b.top + b.height / 2 - focusY(), hd = document.getElementById('topbar');
+      if (hd && y < hd.offsetHeight) y = 0;
+      window.scrollTo({ top: Math.max(0, y), behavior: how });
+    }
   }
 
   new MutationObserver(function () {

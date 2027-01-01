@@ -132,6 +132,15 @@
       st
     ];
   }
+  /* после входа: что ещё подключить через сервер. Всё лежит рядом, строками ниже, — кнопка раскрывает нужную */
+  function nextSteps() {
+    var list = [['Синхронизация устройств', 'Одни записи на телефоне и компьютере', window.CalCloud && window.CalCloud._on()]];
+    if (!window.CalNative && window.CalPush) list.push(['Push-уведомления', 'Напоминания при закрытом календаре', window.CalPush.isOn()]);
+    list = list.filter(function (x) { return !x[2]; });
+    return list.length ? h('div', { class: 'srv-next' }, h('b', null, 'Осталось подключить'), list.map(function (x) {
+      return h('div', { class: 'srv-row' }, h('span', null, x[0], h('small', { class: 'mute' }, x[1])), h('button', { type: 'button', class: 'btn', onclick: function () { C.openSettings(x[0]); } }, 'Открыть'));
+    })) : h('p', { class: 'mute small' }, 'Всё, что работает через сервер, подключено.');
+  }
   function aiLine(ai) {
     if (!ai) return null;
     if (ai.off) return 'Распознавание скриншотов на этом сервере сейчас выключено.';
@@ -150,7 +159,7 @@
         h('p', { style: 'margin-top:0' }, me.owner ? 'Вы владелец сервера.' : 'Вы вошли как ', me.owner ? null : h('b', null, me.name), me.owner ? null : '.'),
         h('p', { class: 'mute small' }, aiLine(me.ai)),
         h('div', { class: 'cs-row' }, h('button', { type: 'button', class: 'btn', onclick: function () { linkOther(linkBox); } }, 'Войти на другом устройстве'), h('button', { type: 'button', class: 'btn', onclick: logout }, 'Выйти')),
-        linkBox
+        linkBox, nextSteps()
       ];
       if (me.owner) kids.push(ownerPanel());
     }
@@ -174,7 +183,7 @@
           h('button', { type: 'button', class: 'btn', onclick: function () { copy(url, 'Ссылка'); } }, 'Копировать ссылку'),
           h('button', { type: 'button', class: 'btn', onclick: function () { copy(fmtCode(j.code), 'Код'); } }, 'Копировать код'),
           navigator.share ? h('button', { type: 'button', class: 'btn', onclick: function () { navigator.share({ text: 'Вход в My Calendar: ' + url }).catch(function () { /* отменили */ }); } }, 'Отправить…') : null),
-        h('p', { class: 'mute small' }, 'Код одноразовый. Синхронизацию данных между устройствами включите отдельно: Настройки → Синхронизация устройств.')));
+        h('p', { class: 'mute small' }, 'Код одноразовый. Синхронизацию данных между устройствами включите отдельно: Настройки → Сервер → Синхронизация устройств.')));
       tick(); timer = setInterval(tick, 1000);
     }, function (e) { out.replaceChildren(h('p', { class: 'small imp-err' }, (e.status === 404 ? 'Сервер пока не умеет это делать: нужна его новая версия.' : e.message))); });
   }
@@ -288,7 +297,7 @@
           if (ok === true) { markConsent(); go(); return; }
           // код не теряется: он уже вписан в поле входа
           pendingCode = code;
-          C.toast('Код приглашения сохранён: войти можно в Настройках → Подключения → Доступ к серверу');
+          C.toast('Код приглашения сохранён: войти можно в Настройках → Сервер → Доступ к серверу');
         });
     }
     // ссылку могли прислать в чате: без вопроса не входим даже тому, кто уже давал согласие

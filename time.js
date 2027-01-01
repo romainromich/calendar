@@ -329,8 +329,8 @@
   }, true);
 
   ['evStart', 'evEnd'].forEach(function (id) { enhance(document.getElementById(id), 'wheel'); });
-  enhance(document.getElementById('habitAt'), 'list');
-  ['evKind', 'evCat', 'evRep', 'evRem', 'evTravel'].forEach(function (id) { words(document.getElementById(id)); });
+  enhance(document.getElementById('itAt'), 'list');
+  ['evKind', 'evCat', 'evRep', 'evRem', 'evTravel', 'itDur'].forEach(function (id) { words(document.getElementById(id)); });
 
   window.CalTime = { wheel: wheel, words: words, list: list, enhance: enhance, parse: parse, fmt: fmt, popover: popover, place: place, isOpen: function (a) { return !!(cur && cur.anchor === a); } };
 })();

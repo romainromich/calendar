@@ -10,14 +10,14 @@
   var LENS = /Chrom(e|ium)\//.test(navigator.userAgent) && window.CSS && CSS.supports('backdrop-filter', 'blur(1px)');
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   // что преломляет: только то, что плавает над фоном; списки и окна остаются просто матовыми
-  var SEL = '#bottomNav,.toast,.strip2,.wk-chip,.wk-arr,#menuBtn,#searchBtn,#today,#prev,#next,.quick input,#demoPill,#side,#center,#right section,.tw-band';
+  var SEL = '#bottomNav,.toast,.strip2,#menuBtn,#searchBtn,#today,#prev,#next,.quick input,#demoPill,#side,#center,#right section,.tw-band';
   // только объёмный край, без изгиба: эти лежат на другом стекле или цветные
   var RIM = SEL + ',#fab,#navDrop,#quickPop,.seg,.typeseg,dialog[open],.tw-pop,.dp-pop,.csel-pop'
     // мелкие кнопки: им хватает края и блика, изгиб на десятках кнопок сразу тормозил бы телефон
-    + ',.btn,.slideDrop,.durchip,.preset,.acc,.daytog,dialog .check,#evBack,.dlg-x,.set-nav button.on,.tl-hab,.tl-card.now,.demo-bar,dialog select,dialog .dpick,dialog .tpick,#taskDue,#taskDur,.at-wrap,.icon-btn.sm,.mini-sec';
+    + ',.btn,.slideDrop,.durchip,.preset,.acc,.daytog,dialog .check,#evBack,#itBack,.dlg-x,.set-nav button.on,.tl-hab,.tl-card.now,.demo-bar,dialog select,dialog .dpick,dialog .tpick,.icon-btn.sm,.mini-sec';
   // кнопки, которые лежат прямо на фоне: гнут его так же сильно, как нижняя панель
-  var FLOAT = '.toast,.wk-chip,.wk-arr,#menuBtn,#searchBtn,#today,#prev,#next,.quick input';
-  var QUIET = FLOAT + ',.btn,.durchip,.preset,.acc,.daytog,dialog .check,#evBack,.dlg-x,.set-nav button.on,.tl-hab,.demo-bar,dialog select,dialog .dpick,dialog .tpick,#taskDue,#taskDur,.at-wrap,.icon-btn.sm';
+  var FLOAT = '.toast,#menuBtn,#searchBtn,#today,#prev,#next,.quick input';
+  var QUIET = FLOAT + ',.btn,.durchip,.preset,.acc,.daytog,dialog .check,#evBack,#itBack,.dlg-x,.set-nav button.on,.tl-hab,.demo-bar,dialog select,dialog .dpick,dialog .tpick,.icon-btn.sm';
   var svg = null, made = {}, order = [], raf = 0;
 
   function on() { return root.hasAttribute('data-glass'); }
@@ -219,13 +219,20 @@
   function picked() { var n = -1; btns().forEach(function (b, i) { if (b.getAttribute('aria-current') === 'page') n = i; }); return n; }
   // ширины считаем сразу конечные: кнопки, подпись и капля едут к ним одной и той же анимацией CSS
   function upright() { return getComputedStyle(nav).flexDirection === 'column'; }
+  // ширина самого текста подписи. scrollWidth здесь нельзя: у раскрытой подписи он не меньше её нынешней ширины,
+  // и с каждой перерисовкой кнопка вырастала на точку, пока не прижимала остальные
+  function textWidth(e) {
+    var g = document.createRange(), k = nav.getBoundingClientRect().width / nav.offsetWidth || 1;
+    g.selectNodeContents(e);
+    return g.getBoundingClientRect().width / k;
+  }
   function layout(open) {
     if (upright()) {
       var ls = btns(), H = nav.clientHeight - 10, y = 5, bg = open < 0 ? H / ls.length : Math.min(64, H / ls.length + 10), sm = open < 0 ? bg : (H - bg) / (ls.length - 1);
       return ls.map(function (b, i) { var w = i === open ? bg : sm, o = { b: b, x: y, w: w, lw: 0 }; y += w; return o; });
     }
     var list = btns(), cs = getComputedStyle(nav), W = nav.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), x = parseFloat(cs.paddingLeft);
-    var lw = open < 0 ? 0 : Math.ceil(list[open].querySelector('span').scrollWidth) + 1;
+    var lw = open < 0 ? 0 : Math.ceil(textWidth(list[open].querySelector('span'))) + 1;
     var big = open < 0 ? W / list.length : Math.min(W - (list.length - 1) * 26, Math.max(64, 22 + 7 + lw + 30)), small = open < 0 ? big : (W - big) / (list.length - 1);
     return list.map(function (b, i) { var w = i === open ? big : small, o = { b: b, x: x, w: w, lw: i === open ? Math.min(lw, big - 22 - 7 - 14) : 0 }; x += w; return o; });
   }

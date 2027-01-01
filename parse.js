@@ -43,7 +43,7 @@
   }
 
   /* ---------- голос: из фразы остаётся только само событие ----------
-     «поставь стрижку на завтра» → «Стрижка», «у меня завтра встреча» → «Встреча», «напомни позвонить маме» → «Позвонить маме» */
+     «поставь пробежку на завтра» → «Пробежка», «у меня завтра встреча» → «Встреча», «напомни позвонить маме» → «Позвонить маме» */
   var E = '(?=[\\s,.:!—–-]|$)[\\s,.:!—–-]*';
   function sp(src) { return new RegExp('^(?:' + src + ')' + E, 'iu'); }
   var SP_FILL = sp('ну|так|вот|слушай(?:те)?|привет|окей|короче|значит|пожалуйста|давай(?:те)?|календарь|миси|а|и|ещ[её]');
@@ -86,7 +86,7 @@
       if (cut(SP_SIGNED)) cmd = acc = true;
       if (cut(SP_HAVE) || cut(SP_NEED) || cut(SP_GO)) { cmd = true; acc = false; }
     }
-    if (acc) cut(/^на\s+/iu);                                            // «запиши меня на стрижку»
+    if (acc) cut(/^на\s+/iu);                                            // «запиши меня на пробежку»
     return { title: acc ? nominative(t) : t, cmd: cmd };
   }
   /* Фраза про учёбу? 0 — нет, 1 — учёба (сдать, экзамен, домашка), 2 — занятие с аудиторией (пара, лекция, предмет) */
@@ -314,7 +314,7 @@
     return res;
   }
 
-  var api = { parseQuick: parseQuick, defaultStart: defaultStart, normalizeSpoken: normalizeSpoken, normalizeTyped: normalizeTyped, ymd: ymd, addDays: addDays, pad: pad };
+  var api = { parseQuick: parseQuick, defaultStart: defaultStart, normalizeSpoken: normalizeSpoken, normalizeTyped: normalizeTyped, studyKind: studyKind, ymd: ymd, addDays: addDays, pad: pad };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CalParse = api;
 })(typeof window !== 'undefined' ? window : this);

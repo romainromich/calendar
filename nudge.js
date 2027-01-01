@@ -508,7 +508,11 @@
   /* ---------- нажатие на сообщение ---------- */
   var RE = /(?:^|\|)n\|(habit|eve|exam|week|run|stale|miss|joke)\|([^#]*)/;               // «snz|n|…» — отложенное
   function parse(k) { var m = RE.exec(String(k || '')); return m ? { kind: m[1], p: m[2].split('|') } : null; }
-  function tab(name) { var b = document.querySelector('#bottomNav [data-tab="' + name + '"], #tabSwitch [data-tab="' + name + '"]'); if (b) b.click(); }
+  // задачи и привычки живут в одной вкладке «Дела»
+  function tab(name) {
+    var b = document.querySelector('#bottomNav [data-tab="tasks"], #tabSwitch [data-tab="tasks"]'); if (b) b.click();
+    var s = name === 'habits' && document.getElementById('secHabits'); if (s) s.scrollIntoView({ block: 'center' });
+  }
   // в списке задач срок поменять нельзя, поэтому по нажатию сразу предлагаем, что с ней сделать
   function staleAsk(id) {
     var t = S().tasks.filter(function (y) { return clip(y.id, 60) === id && !y.done; })[0];

@@ -134,10 +134,6 @@ button.more:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,tr
 button.more:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
 /* правая панель */
-.add-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.add-row input[type=text]{flex:1 1 0;min-width:0}
-.add-row .btn{order:2;width:36px;padding:0}
-.add-row input[type=date]{order:3;flex:1 1 100%}
 input,select,textarea{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 8px}
 .item{display:flex;align-items:flex-start;gap:10px;padding:6px 4px;border-radius:8px}
 .item:hover{background:var(--hover)}
@@ -146,8 +142,6 @@ input,select,textarea{border:1px solid var(--line);border-radius:8px;background:
 .chk.on{background:var(--accent);border-color:var(--accent)}
 .item .body{flex:1;min-width:0}
 .item .t.done{text-decoration:line-through;color:var(--mute)}
-.item .x{border:0;background:transparent;color:var(--mute);padding:0 4px;opacity:0}
-.item:hover .x,.item:focus-within .x{opacity:1}
 .habit{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:12px;margin-bottom:6px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .habit.on{background:var(--accentSoft)}
 .habit .t{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -270,9 +264,7 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
   #menuBtn{display:inline-flex;align-items:center;justify-content:center}
   #right{position:static;height:auto;display:flex;flex-direction:column;border:0;min-height:60vh}
   #app[data-tab=cal] #right{display:none}
-  #app[data-tab=tasks] #center,#app[data-tab=habits] #center{display:none}
-  #app[data-tab=tasks] #secHabits{display:none}
-  #app[data-tab=habits] #secTasks,#app[data-tab=habits] #secDeadlines,#app[data-tab=habits] #secLoad{display:none}
+  #app[data-tab=tasks] #center{display:none}
   #topbar{gap:8px;padding:8px 10px}
   #topbar h1{font-size:1.05em}
   #weekNo{display:none}
@@ -319,7 +311,7 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
   #menuBtn{order:0;border-radius:22px;width:44px;height:44px;background:var(--panel)}
   #topbar h1{order:1;flex:1 1 0;min-width:0;display:flex;flex-direction:column;font-size:22px;line-height:1.1;font-weight:800;letter-spacing:-.5px}
   #app[data-view=day] #topbar h1{font-size:32px;letter-spacing:-.9px}
-  #topbar h1 small{font-size:13px;font-weight:600;color:var(--mute);letter-spacing:0;text-transform:capitalize}
+  #topbar h1 small{font-size:13px;font-weight:600;color:var(--mute);letter-spacing:0}
   .nav{order:2}
   #searchBtn{order:3;border-radius:22px;width:44px;height:44px;background:var(--panel)}
   #topbar .grow{display:none}
@@ -332,9 +324,6 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
   #app[data-tab=cal] #view{padding-bottom:150px}
 
   .ag-wrap{padding:6px 14px 0}
-  .wk-chip{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--ink);font-weight:600;font-size:13px;margin:0 0 8px auto}
-  .wk-chip small{color:var(--mute);font-weight:500;font-size:13px}
-  .wk-chip b{color:var(--mute);font-size:16px}
   .strip2{position:sticky;top:8px;z-index:6;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:8px;border:1px solid var(--line);border-radius:26px;background:color-mix(in srgb,var(--panel) 80%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
   .sd{border:0;border-radius:18px;background:transparent;color:var(--ink);padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:64px}
   .sd span{font-size:12px;color:var(--mute)}
@@ -379,7 +368,7 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
   .win-task .ck{color:var(--accentInk);font-size:16px}
   .empty.big{padding:28px 8px;text-align:center;line-height:1.6}
 
-  #bottomNav{left:14px;right:92px;bottom:calc(20px + env(safe-area-inset-bottom));height:64px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:32px;background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);padding:5px;grid-template-columns:repeat(5,minmax(0,1fr));z-index:16}
+  #bottomNav{left:14px;right:92px;bottom:calc(20px + env(safe-area-inset-bottom));height:64px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:32px;background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);padding:5px;grid-template-columns:repeat(4,minmax(0,1fr));z-index:16}
   #bottomNav button{height:auto;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;letter-spacing:-.01em;color:var(--mute);padding:0;min-width:0}
   #bottomNav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #bottomNav button[aria-current=page]{background:color-mix(in srgb,var(--accent) 20%,var(--panel));color:var(--accentInk);font-weight:700}
@@ -449,7 +438,7 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
   #app[data-view=day] #topbar{position:static}
   #topbar h1{display:flex;flex-direction:column;line-height:1.1;font-size:1.25em}
   #app[data-view=day] #topbar h1{font-size:30px;font-weight:800;letter-spacing:-.8px}
-  #topbar h1 small{font-size:13px;font-weight:600;color:var(--mute);letter-spacing:0;text-transform:capitalize}
+  #topbar h1 small{font-size:13px;font-weight:600;color:var(--mute);letter-spacing:0}
   .btn,.icon-btn{border-radius:18px;height:36px;background:color-mix(in srgb,var(--panel) 70%,transparent)}
   .icon-btn{width:36px}
   .btn.primary{background:var(--accent)}
@@ -476,7 +465,6 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
   .mo-cell.today .n{border-radius:50%}
   .mo-ev{border-radius:8px}
   .ag-wrap{max-width:760px;margin:0 auto;padding:18px 24px 48px}
-  .wk-chip{margin-top:0}
   .tl .tl-card:not(.now):hover .tl-title{color:var(--accentInk)}
   .tl-past:hover,.win-task:hover{color:var(--ink)}
   #topbar .nav .btn{padding:0 16px}
@@ -484,9 +472,6 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
   .quick kbd{display:none}
   .quick input{padding-right:14px}
   .ag-wrap{padding:6px 14px 0}
-  .wk-chip{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--ink);font-weight:600;font-size:13px;margin:0 0 8px auto}
-  .wk-chip small{color:var(--mute);font-weight:500;font-size:13px}
-  .wk-chip b{color:var(--mute);font-size:16px}
   .strip2{position:sticky;top:12px;z-index:6;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:8px;border:1px solid var(--line);border-radius:26px;background:color-mix(in srgb,var(--panel) 80%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
   .sd{border:0;border-radius:18px;background:transparent;color:var(--ink);padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:64px}
   .sd span{font-size:12px;color:var(--mute)}
@@ -542,11 +527,9 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
   .wk-in{min-width:0}
   /* Задачи и Привычки не прячутся под календарём: переключатель в боковой панели, как нижнее меню на телефоне */
   #side>#tabSwitch{display:grid}
-  #app[data-tab=tasks] #center,#app[data-tab=habits] #center{display:none}
-  #app[data-tab=tasks] #right,#app[data-tab=habits] #right{grid-column:2;grid-row:1;flex-direction:column;flex-wrap:nowrap}
-  #app[data-tab=tasks] #right>section,#app[data-tab=habits] #right>section{flex:none;width:100%}
-  #app[data-tab=tasks] #secHabits{display:none}
-  #app[data-tab=habits] #secTasks,#app[data-tab=habits] #secDeadlines,#app[data-tab=habits] #secLoad{display:none}
+  #app[data-tab=tasks] #center{display:none}
+  #app[data-tab=tasks] #right{grid-column:2;grid-row:1;flex-direction:column;flex-wrap:nowrap}
+  #app[data-tab=tasks] #right>section{flex:none;width:100%}
 }
 #tabSwitch{display:none;grid-template-columns:1fr;gap:2px;padding:3px;border:1px solid var(--line);border-radius:19px;background:color-mix(in srgb,var(--panel) 70%,transparent)}
 #tabSwitch button{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border:0;border-radius:16px;background:transparent;color:var(--mute);font-size:13px;font-weight:600;min-width:0;text-align:left}
@@ -593,9 +576,9 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 @media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   dialog[open],dialog.wide-dlg[open]{margin:auto;width:calc(100vw - 24px);max-width:none;max-height:calc(100vh - 48px);border-radius:32px;padding:20px 16px 16px;box-sizing:border-box}
   dialog .row2{grid-template-columns:1fr 1fr}
-  #evDialog .dlg-actions{position:sticky;bottom:-16px;background:linear-gradient(to bottom,transparent,var(--panel) 36%);padding:18px 0 4px;margin-bottom:-4px}
+  :is(#evDialog,#itemDialog) .dlg-actions{position:sticky;bottom:-16px;background:linear-gradient(to bottom,transparent,var(--panel) 36%);padding:18px 0 4px;margin-bottom:-4px}
 }
-#evHeading:focus,#evHeading:focus-visible{outline:0}
+#evHeading:focus,#evHeading:focus-visible,#itHeading:focus,#itHeading:focus-visible{outline:0}
 
 /* подготовка к событиям */
 .plancard{border:1px solid var(--line)}
@@ -608,31 +591,27 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
   dialog *{min-width:0}
   .cat-edit{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
   .cat-edit select{grid-column:1/-1;order:5;width:100%}
-  #evDialog .dlg-actions,#prepDialog .dlg-actions{flex-wrap:wrap}
-  #evDialog .dlg-actions .grow{flex:0 0 0;display:block}
-  #evDialog .dlg-actions .btn{flex:1 1 auto;justify-content:center}
+  :is(#evDialog,#itemDialog) .dlg-actions,#prepDialog .dlg-actions{flex-wrap:wrap}
+  :is(#evDialog,#itemDialog) .dlg-actions .grow{flex:0 0 0;display:block}
+  :is(#evDialog,#itemDialog) .dlg-actions .btn{flex:1 1 auto;justify-content:center}
 }
 
 /* стрелка выхода в окне события (телефон) */
-#evBack{display:none}
+#evBack,#itBack{display:none}
 @media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
-  #evDialog .dlg-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-  #evDialog .dlg-head h2{margin:0;flex:1}
-  #evBack{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,transparent);color:var(--ink);padding:0;margin-right:-2px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-  #evBack:active{background:var(--hover)}
+  :is(#evDialog,#itemDialog) .dlg-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  :is(#evDialog,#itemDialog) .dlg-head h2{margin:0;flex:1}
+  #evBack,#itBack{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,transparent);color:var(--ink);padding:0;margin-right:-2px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  :is(#evBack,#itBack):active{background:var(--hover)}
 }
 
 /* длительность задач */
-.add-row input[type=date]{flex:1 1 52%}
-.add-row #taskDur{order:3;flex:1 1 38%;min-width:0}
 .tmeta{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
 .durchip{appearance:none;-webkit-appearance:none;height:22px;padding:0 10px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--mute);font:inherit;font-size:12px;cursor:pointer}
 .durchip:hover,.durchip:focus-visible{color:var(--ink);border-color:var(--accent)}
 @media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){ .durchip{height:26px;border-radius:13px;font-size:12.5px} }
-.add-row input[type=text]{flex:1 1 60%}
-#right .add-row input[type=text]{flex:1 1 60%;min-width:0}
-#right .add-row input[type=date],.add-row input[type=date]{order:3;flex:1 1 44%;min-width:0}
-#right .add-row #taskDur,.add-row #taskDur{order:3;flex:1 1 40%;min-width:0}
+/* date.js делает поле срока текстовым, и оно вставало рядом с «+» на отдельной строке: срок и длительность — вместе */
+#evKeyWrap[hidden]{display:none}
 
 /* голосовой ввод */
 .quick.hasmic input{padding-right:46px}
@@ -653,7 +632,6 @@ dialog[open]{animation:sheetUp .55s cubic-bezier(.22,.8,.24,1)}
 .tl-hab.late .ck{border-color:var(--accent)}
 .tl-row.hab .dot{width:10px;height:10px;opacity:.6}
 
-#habitForm .at-wrap{flex:0 0 110px;min-width:0}
 
 /* итоги недели */
 #reviewDialog .dlg-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
@@ -876,11 +854,6 @@ html[data-glass][data-day] .btn.danger:not(.solid){color:#A81E1E}
 .hweek .hd.on i::after{content:"";position:absolute;left:4.5px;top:2px;width:4px;height:7px;border:solid var(--onaccent,#0b0d10);border-width:0 2px 2px 0;transform:rotate(45deg)}   /* галочка: отмечено не только цветом */
 .hweek .hd.td i{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
 .hweek .hd span{font-size:11px;line-height:1}
-.hab-at-wrap{position:relative;flex:none}
-.hab-at-in{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
-.hab-at.set{color:var(--ink)}
-.habit .hb-x{border:0;background:transparent;color:var(--mute);padding:0 2px;opacity:.6}
-.habit .hb-x:hover{opacity:1;color:var(--ink)}
 /* быстрый ввод: подсказка поверх полосы дней, на ПК поле раскрывается при вводе */
 #topbar{z-index:8}
 #quickPop{z-index:40}
@@ -928,15 +901,35 @@ dialog#setDialog{width:min(920px,95vw);padding-top:0}
 .set-nav button{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;color:var(--mute);cursor:pointer;font:inherit}
 .set-nav button:hover{color:var(--ink);background:var(--hover)}
 .set-nav button.on{color:var(--ink);background:color-mix(in srgb,var(--accent) 14%,transparent);font-weight:600}
-.set-main .set-sec{scroll-margin-top:70px}
-.set-main .set-sec:first-child{border-top:0}
-@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
-  .set-layout{grid-template-columns:1fr;gap:4px}
-  .set-nav{flex-direction:row;overflow-x:auto;top:58px;z-index:2;background:var(--panel);padding:4px 0 8px;scrollbar-width:none;margin:0 -4px}
-  .set-nav::-webkit-scrollbar{display:none}
-  .set-nav button{flex:none;white-space:nowrap;border:1px solid var(--line);border-radius:16px;padding:6px 12px}
-  .set-main .set-sec{scroll-margin-top:110px}
+.set-main .set-sec{padding:0;scroll-margin-top:72px}
+.set-ic{display:inline-grid;place-items:center;flex:none}
+.set-home,.set-back,.set-sub{display:none}
+/* строка настройки: название, что выбрано сейчас, стрелка; содержимое раскрывается под ней */
+.set-sec>h3:has(>.set-row){margin:0;font-size:inherit}
+.set-row{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 2px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer}
+.set-name{flex:none;max-width:70%}
+.set-val{flex:1;min-width:0;text-align:right;color:var(--mute);font-size:14.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-row>.set-ic{color:var(--mute);transition:transform .2s}
+.set-sec.open .set-row>.set-ic{transform:rotate(180deg)}
+@media(hover:hover){.set-row:hover .set-name{color:var(--accentInk)}}
+.set-in{padding:2px 2px 20px}
+.set-in>.bg-sec:first-child{margin-top:0;padding-top:0;border-top:0}
+/* телефон: сначала список разделов, раздел — отдельной страницей со стрелкой «назад» */
+@media(max-width:760px){
+  .set-layout{grid-template-columns:1fr;gap:0}
+  .set-nav,.set-gtitle{display:none!important}
+  .set-home{display:grid;gap:8px;padding-bottom:6px}
+  /* высота окна одна и та же в списке и в разделе: шапка и стрелка «назад» не прыгают */
+  dialog#setDialog[open]{height:min(660px,calc(100dvh - 48px))}
+  .set-home .gd-card{min-height:68px;padding:9px 14px}
+  @media(max-height:760px){.set-home .gd-card{min-height:58px;padding:5px 12px}.set-home .gd-card>.set-ic:first-child{width:38px;height:38px}.set-home{gap:7px}}
+  #setBody:not(.in) .set-layout,#setBody.in :is(.set-home,.set-help,.set-all){display:none}
+  #setBody.in .set-sub{display:inline}
+  #setBody.in .set-back{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0 6px 0 -8px;padding:0;border:0;border-radius:22px;background:transparent;color:var(--ink);cursor:pointer}
+  #setBody.in .set-layout{animation:setIn .18s ease-out}
 }
+@keyframes setIn{from{opacity:0;transform:translateX(14px)}}
+@media(prefers-reduced-motion:reduce){#setBody.in .set-layout{animation:none}.set-row>.set-ic{transition:none}}
 .theme-pick{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:12px}
 .acc-row{display:flex;flex-wrap:wrap;gap:8px}
 .acc{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border:1px solid var(--line);border-radius:20px;background:transparent;cursor:pointer;font:inherit;color:inherit}
@@ -990,8 +983,8 @@ dialog#setDialog{width:min(920px,95vw);padding-top:0}
 @container (min-width:300px){.quick kbd{display:block}.quick input#quick{padding-right:104px}}
 /* сенсорный экран: мелкие кнопки остаются такими же на вид, но зона нажатия — около 44 px */
 @media(pointer:coarse){
-  .chk,.item .x,.hb-x,.hweek .hd,.dh .num,.durchip{position:relative}
-  .chk::after,.item .x::after,.hb-x::after,.dh .num::after{content:"";position:absolute;inset:-11px}
+  .chk,.hweek .hd,.dh .num,.durchip{position:relative}
+  .chk::after,.dh .num::after{content:"";position:absolute;inset:-11px}
   .hweek .hd::after{content:"";position:absolute;inset:-9px -2px}
   .durchip::after{content:"";position:absolute;inset:-9px -3px}
   .quick .mic::after{content:"";position:absolute;inset:-4px}
@@ -1001,7 +994,6 @@ dialog#setDialog{width:min(920px,95vw);padding-top:0}
 /* неделя на телефоне: короткие названия («Матем.», «Физика») должны влезать в колонку ~44 px */
 @media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){.wk .ev b{letter-spacing:-.03em}}
 /* без наведения крестик удаления задачи не может прятаться до hover */
-@media(hover:none){.item .x{opacity:.75}}
 /* события вне часов сетки: метка у верхнего или нижнего края колонки */
 .ev-out{position:absolute;left:2px;right:2px;z-index:4;min-height:22px;border:1px dashed color-mix(in srgb,var(--c) 60%,transparent);border-radius:6px;padding:2px 6px;
   font:inherit;font-size:.8em;font-weight:600;line-height:1.3;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;
@@ -1159,7 +1151,6 @@ label.field:has(select[data-wheel]){cursor:pointer}
 .tw-head .btn.tw-ok{height:34px;min-height:34px;padding:0 16px;font-size:14px}
 .tw-words .tw-item{font-size:17px;padding:0 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tw-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px;vertical-align:1px}
-#habitForm input.tpick{flex:0 0 96px;min-width:0}
 /* своя полоса прокрутки: тонкая, в цвет темы, без стрелок (Chrome, Edge, Яндекс, Safari) */
 ::-webkit-scrollbar{width:12px;height:12px;background:transparent}
 ::-webkit-scrollbar-track{background:transparent}
@@ -1242,12 +1233,12 @@ html[data-glass][data-day]{
   --glass:color-mix(in srgb,#fff 26%,transparent);--glass-strong:color-mix(in srgb,#fff 34%,transparent);--glass-edge:color-mix(in srgb,#fff 70%,transparent);
   --rim:0 0 0 .5px rgba(60,84,120,.22);
   --lift:0 8px 26px rgba(40,70,110,.16)}
-html[data-glass] #bottomNav,html[data-glass] .strip2,html[data-glass] .wk-chip,html[data-glass] .wk-arr,html[data-glass] #topbar .icon-btn,html[data-glass] #today,
+html[data-glass] #bottomNav,html[data-glass] .strip2,html[data-glass] #topbar .icon-btn,html[data-glass] #today,
 html[data-glass] .quick input,html[data-glass] #demoPill{
   background:var(--glass) !important;border:1px solid var(--glass-edge) !important;border-image:var(--rimg,none) !important;box-shadow:var(--rim),var(--lift);
   -webkit-backdrop-filter:var(--glass-fx) !important;backdrop-filter:var(--glass-fx) var(--lens,) !important}
-html[data-glass] #topbar .icon-btn,html[data-glass] #today,html[data-glass] .wk-arr,html[data-glass] #fab,html[data-glass] .wk-chip{transition:transform .28s cubic-bezier(.3,1.6,.5,1),background-color .2s}
-html[data-glass] #topbar .icon-btn:active,html[data-glass] #today:active,html[data-glass] .wk-arr:active,html[data-glass] .wk-chip:active{transform:scale(1.08);background:var(--glass-strong) !important}
+html[data-glass] #topbar .icon-btn,html[data-glass] #today,html[data-glass] #fab{transition:transform .28s cubic-bezier(.3,1.6,.5,1),background-color .2s}
+html[data-glass] #topbar .icon-btn:active,html[data-glass] #today:active{transform:scale(1.08);background:var(--glass-strong) !important}
 /* цветное стекло у главной кнопки и выбранного дня */
 html[data-glass] #fab,html[data-glass] .btn.primary,html[data-glass] .sd.sel{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 86%,#fff),var(--accent) 60%)}
 html[data-glass] #fab{border:1px solid transparent;border-image:var(--rimg,none);box-shadow:var(--rim),0 8px 26px color-mix(in srgb,var(--accent) 34%,transparent)}
@@ -1262,7 +1253,7 @@ html[data-glass] #bottomNav.ready #navDrop{transition:transform .46s cubic-bezie
 html[data-glass] #navDrop[hidden]{display:none}
 html[data-glass] #bottomNav{touch-action:none}
 /* стекло прозрачное: тень держит текст читаемым над светлыми местами картинки */
-html[data-glass]:not([data-day]) :is(#bottomNav,.strip2,.wk-chip,#demoPill,#side,#center,#right section){text-shadow:0 0 3px rgba(0,0,0,.55),0 1px 8px rgba(0,0,0,.5)}
+html[data-glass]:not([data-day]) :is(#bottomNav,.strip2,#demoPill,#side,#center,#right section){text-shadow:0 0 3px rgba(0,0,0,.55),0 1px 8px rgba(0,0,0,.5)}
 html[data-glass] :is(.btn.primary,.sd.sel,.seg button[aria-pressed=true],.seg .on,.ev,.logo,.brand *:not(b)){text-shadow:none}
 html[data-glass]:not([data-day]) #bottomNav button{color:color-mix(in srgb,var(--ink) 88%,transparent)}
 html[data-glass]:not([data-day]) #bottomNav svg{filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
@@ -1288,7 +1279,7 @@ html[data-glass] .tl-row:not(.past):not(.now):not(.win) .dot{background:color-mi
     -webkit-backdrop-filter:blur(3px) saturate(140%) !important;backdrop-filter:blur(3px) saturate(140%) var(--lens,) !important}
   html[data-glass] #right{background:transparent !important;border:0 !important;box-shadow:none !important}
   /* внутри панели второе стекло не видно: там только блик и лёгкая заливка */
-  html[data-glass] #topbar .icon-btn,html[data-glass] #today,html[data-glass] .quick input,html[data-glass] .seg,html[data-glass] .wk-chip,html[data-glass] .wk-arr,html[data-glass] .btn:not(.primary):not(.danger){
+  html[data-glass] #topbar .icon-btn,html[data-glass] #today,html[data-glass] .quick input,html[data-glass] .seg,html[data-glass] .btn:not(.primary):not(.danger){
     background:color-mix(in srgb,var(--ink) 7%,transparent) !important;border-color:var(--glass-edge) !important;
     box-shadow:none;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
   html[data-glass] #topbar .icon-btn:hover,html[data-glass] #today:hover,html[data-glass] .btn:not(.primary):not(.danger):hover{background:color-mix(in srgb,var(--ink) 13%,transparent) !important}
@@ -1328,11 +1319,7 @@ html[data-glass] .tl-row:not(.past):not(.now):not(.win) .dot{background:color-mi
 html[data-scene] #bgLayer{background-position:50% 100%;background-size:cover;bottom:auto;height:100vh;height:100lvh}
 /* «Снежная ночь»: редкие неподвижные снежинки */
 /* --- углы: внутри стекла ничего квадратного и ничего поверх его края --- */
-html[data-glass] :is(#right,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea,.at-wrap){border-radius:18px}
-html[data-glass] #right :is(.at-wrap,.at-wrap input){background-color:color-mix(in srgb,var(--bg) 42%,transparent);border-color:var(--glass-edge)}
-html[data-glass] #right .at-wrap input{background-color:transparent}
-html[data-glass] #right .at-wrap::after{background:color-mix(in srgb,var(--panel) 80%,var(--bg)) !important;border-radius:17px}
-html[data-glass] #right .at-wrap input{height:100%}
+html[data-glass] :is(#right,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){border-radius:18px}
 html[data-glass] #right .habit{border-radius:20px}
 html[data-glass] #right :is(.btn,.icon-btn){border-radius:20px}
 html[data-glass] #right .dl-row{border-radius:14px}
@@ -1370,23 +1357,21 @@ html[data-glass] .set-head{top:5px;margin-top:12px;padding:7px 7px 7px 18px;bord
 html[data-glass] .set-nav{top:82px;background:none}
 html[data-glass] .set-nav button{border-radius:18px;border:1px solid transparent}
 html[data-glass] .set-nav button.on{background:color-mix(in srgb,var(--accent) 24%,color-mix(in srgb,var(--panel) 66%,transparent));border-color:var(--glass-edge)}
-html[data-glass] #evDialog .dlg-actions{background:none}
+html[data-glass] :is(#evDialog,#itemDialog) .dlg-actions{background:none}
 /* под кнопками формы поля тают: размытие и цвет окна, сверху плавно на нет */
-html[data-glass] #evDialog .dlg-actions::before{content:"";position:absolute;inset:-14px -13px 1px;border-radius:0 0 29px 29px;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--panel) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(transparent,#000 34px);mask-image:linear-gradient(transparent,#000 34px)}
-@media(min-width:761px) and (min-height:500.02px),(min-width:761px) and (pointer:fine),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px){html[data-glass] #evDialog .dlg-actions::before{inset:-10px 3px 3px}}
-html[data-glass] #evDialog .dlg-actions .btn:not(.primary):not(.danger){background:color-mix(in srgb,var(--panel) 72%,transparent) !important;-webkit-backdrop-filter:blur(14px) !important;backdrop-filter:blur(14px) !important}
+html[data-glass] :is(#evDialog,#itemDialog) .dlg-actions::before{content:"";position:absolute;inset:-14px -13px -3px;border-radius:0 0 29px 29px;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--panel) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(transparent,#000 34px);mask-image:linear-gradient(transparent,#000 34px)}
+@media(min-width:761px) and (min-height:500.02px),(min-width:761px) and (pointer:fine),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px){html[data-glass] :is(#evDialog,#itemDialog) .dlg-actions::before{inset:-10px 3px 3px}}
+html[data-glass] :is(#evDialog,#itemDialog) .dlg-actions .btn:not(.primary):not(.danger){background:color-mix(in srgb,var(--panel) 72%,transparent) !important;-webkit-backdrop-filter:blur(14px) !important;backdrop-filter:blur(14px) !important}
 @media(min-width:761px) and (min-height:500.02px),(min-width:761px) and (pointer:fine),(min-width:761px) and (min-device-height:500.02px) and (min-device-width:500.02px){
   html[data-glass] #view{margin:0 14px 14px;border-radius:22px}
   html[data-glass] #topbar{border-bottom-color:transparent}
-  html[data-glass] :is(.set-main .set-sec,.set-group){scroll-margin-top:86px}
+  html[data-glass] .set-main .set-sec{scroll-margin-top:86px}
   html[data-glass] .demo-bar{border-radius:22px}
   html[data-glass] .wk-head:not(.wk-allday){border-radius:22px 22px 0 0}
 }
 @media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
   html[data-glass] .mo-day{margin-left:12px;margin-right:12px}
-  html[data-glass] .set-nav{top:80px;margin:8px 0;padding:4px;border:1px solid var(--glass-edge);border-radius:24px;background:color-mix(in srgb,var(--panel) 84%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-  html[data-glass] .set-nav button:not(.on){background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  html[data-glass] :is(.set-main .set-sec,.set-group){scroll-margin-top:142px}
+  html[data-glass] .set-main .set-sec{scroll-margin-top:80px}
   html[data-glass] #bottomNav{right:84px}
   /* шапка недели без полосы: фон плавно тает книзу */
   html[data-glass] .wk-head:not(.wk-allday){background:linear-gradient(color-mix(in srgb,var(--bg) 70%,transparent) 55%,transparent) !important;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
@@ -1396,25 +1381,22 @@ html[data-glass] #evDialog .dlg-actions .btn:not(.primary):not(.danger){backgrou
 html[data-glass]{--ctl:linear-gradient(rgba(255,255,255,.13),rgba(255,255,255,.05));--ctl-h:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.1));
   --gem:linear-gradient(160deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent) 62%);--dent:inset 0 1px 4px rgba(0,0,0,.34),inset 0 -1px 0 rgba(255,255,255,.1)}
 html[data-glass][data-day]{--ctl:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.38));--ctl-h:linear-gradient(#fff,rgba(255,255,255,.66));--dent:inset 0 1px 3px rgba(60,84,120,.2),inset 0 -1px 0 rgba(255,255,255,.8)}
-html[data-glass] :is(.btn,.durchip,.preset,.acc,.daytog,dialog .check,#evBack,.dlg-x){border:1px solid var(--glass-edge);border-image:var(--rimg,none);transition:transform .28s cubic-bezier(.3,1.6,.5,1),filter .2s}
-html[data-glass] .btn:not(.primary):not(.danger),html[data-glass] :is(.durchip,.preset,.acc,.daytog:not(:has(input:checked)),dialog .check,#evBack,.dlg-x){background:var(--ctl) !important}
-html[data-glass] .btn:not(.primary):not(.danger):hover,html[data-glass] :is(.durchip,.preset,.acc,.daytog:not(:has(input:checked)),dialog .check,#evBack,.dlg-x):hover{background:var(--ctl-h) !important}
-html[data-glass] #evDialog .dlg-actions .btn:not(.primary):not(.danger){background:var(--ctl),color-mix(in srgb,var(--panel) 72%,transparent) !important}
+html[data-glass] :is(.btn,.durchip,.preset,.acc,.daytog,dialog .check,#evBack,#itBack,.dlg-x){border:1px solid var(--glass-edge);border-image:var(--rimg,none);transition:transform .28s cubic-bezier(.3,1.6,.5,1),filter .2s}
+html[data-glass] .btn:not(.primary):not(.danger),html[data-glass] :is(.durchip,.preset,.acc,.daytog:not(:has(input:checked)),dialog .check,#evBack,#itBack,.dlg-x){background:var(--ctl) !important}
+html[data-glass] .btn:not(.primary):not(.danger):hover,html[data-glass] :is(.durchip,.preset,.acc,.daytog:not(:has(input:checked)),dialog .check,#evBack,#itBack,.dlg-x):hover{background:var(--ctl-h) !important}
+html[data-glass] :is(#evDialog,#itemDialog) .dlg-actions .btn:not(.primary):not(.danger){background:var(--ctl),color-mix(in srgb,var(--panel) 72%,transparent) !important}
 html[data-glass] .btn.primary{background:var(--gem);border-color:transparent;box-shadow:0 5px 18px color-mix(in srgb,var(--accent) 28%,transparent)}
 html[data-glass]:not([data-day]) .btn.danger:not(.solid){color:#FF9C94}
 html[data-glass] .icon-btn.sm{border:1px solid var(--glass-edge);border-image:var(--rimg,none);border-radius:50%;background:var(--ctl) !important}
-html[data-glass] #right .at-wrap{border:1px solid var(--glass-edge);border-image:var(--rimg,none)}
-html[data-glass] #right .at-wrap input{border:0;box-shadow:none}
 html[data-glass] input[type=color]{appearance:none;-webkit-appearance:none;width:44px;height:32px;padding:0;border:1px solid var(--glass-edge);border-radius:16px;overflow:hidden;box-shadow:inset 1px 1px 1px rgba(255,255,255,.5)}
 html[data-glass] input[type=color]::-webkit-color-swatch-wrapper{padding:3px}
 html[data-glass] input[type=color]::-webkit-color-swatch{border:0;border-radius:13px;box-shadow:inset 0 1px 2px rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.22)}
 html[data-glass] .btn.primary:hover{filter:brightness(1.07)}
 html[data-glass] .btn.danger:not(.solid){background:linear-gradient(color-mix(in srgb,#ff5b52 22%,transparent),color-mix(in srgb,#ff5b52 10%,transparent))}
-html[data-glass] :is(.btn,.durchip,.preset,.acc,.daytog,#evBack,.dlg-x):active{transform:scale(1.05)}
+html[data-glass] :is(.btn,.durchip,.preset,.acc,.daytog,#evBack,#itBack,.dlg-x):active{transform:scale(1.05)}
 html[data-glass] :is(.preset,.acc){border-radius:20px}
 html[data-glass] .preset{min-height:40px;padding:6px 14px}
 html[data-glass] .daytog:has(input:checked){background:var(--gem);color:var(--onaccent)}
-html[data-glass] :is(#taskForm,#habitForm)>.btn{min-width:40px}
 /* капля выбора: прозрачная в переключателях, цветная в полосе дней */
 html[data-glass] :is(.seg,.typeseg){position:relative}
 html[data-glass] .slideDrop{display:block;position:absolute;left:0;top:0;box-sizing:border-box;pointer-events:none;border:1px solid rgba(255,255,255,.16);border-image:var(--rimg,none);border-radius:18px;
@@ -1428,8 +1410,8 @@ html[data-glass] .strip2:has(.slideDrop) .sd.sel{background:none;box-shadow:none
 html[data-glass] :is(.seg,.typeseg){background:color-mix(in srgb,var(--bg) 26%,transparent);border:1px solid var(--glass-edge);border-image:var(--rimg,none)}
 /* поля ввода: стекло вдавлено; поля, которые открывают выбор, выпуклые, как кнопки */
 html[data-glass] :is(#right,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea):not(.dpick):not(.tpick):not(.hab-at-in){box-shadow:var(--dent)}
-html[data-glass] dialog :is(select,.dpick,.tpick),html[data-glass] :is(#taskDue,#taskDur){border:1px solid var(--glass-edge);border-image:var(--rimg,none);background-color:color-mix(in srgb,var(--ink) 9%,transparent) !important}
-html[data-glass][data-day] dialog :is(select,.dpick,.tpick),html[data-glass][data-day] :is(#taskDue,#taskDur){background-color:rgba(255,255,255,.6) !important}
+html[data-glass] dialog :is(select,.dpick,.tpick){border:1px solid var(--glass-edge);border-image:var(--rimg,none);background-color:color-mix(in srgb,var(--ink) 9%,transparent) !important}
+html[data-glass][data-day] dialog :is(select,.dpick,.tpick){background-color:rgba(255,255,255,.6) !important}
 html[data-glass] .ev-more{border-radius:24px;padding:0 14px;border-color:var(--glass-edge)}
 /* галочки: в плашках — переключатель со стеклянной каплей, остальные — стеклянные */
 html[data-glass] :is(dialog,#right,#side) input[type=checkbox]:not(.daytog input){appearance:none;-webkit-appearance:none;flex:none;box-sizing:border-box;width:22px;height:22px;margin:0;border:1px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:8px;background:color-mix(in srgb,var(--bg) 34%,transparent);box-shadow:var(--dent);display:inline-grid;place-items:center;cursor:pointer;transition:background-color .2s}
@@ -1442,14 +1424,14 @@ html[data-glass] .chk:not(.round){border-radius:32%}
 html[data-glass] .chk:not(.on){background:color-mix(in srgb,var(--bg) 30%,transparent);box-shadow:var(--dent)}
 html[data-glass] :is(.chk.on,.hweek .hd.on i){background:var(--gem);border-color:transparent;box-shadow:inset 1px 1px 1px -.3px rgba(255,255,255,.8),0 2px 8px color-mix(in srgb,var(--accent) 30%,transparent)}
 html[data-glass] .tl-card.now,html[data-glass] .tl-hab,html[data-glass] .demo-bar,html[data-glass] .set-nav button.on{border:1px solid var(--glass-edge);border-image:var(--rimg,none) !important}
-@media(prefers-reduced-motion:reduce){html[data-glass] :is(.btn,.durchip,.preset,.acc,.daytog,#evBack,.dlg-x),html[data-glass] :is(dialog,#right) .check input::before{transition:none !important}}
+@media(prefers-reduced-motion:reduce){html[data-glass] :is(.btn,.durchip,.preset,.acc,.daytog,#evBack,#itBack,.dlg-x),html[data-glass] :is(dialog,#right) .check input::before{transition:none !important}}
 
 /* --- тише и прозрачнее: кнопки как нижняя панель --- */
 .gl{display:block;flex:none;margin:auto}
 .icon-btn:has(>.gl),.dp-x:has(>.gl){padding:0}
 html[data-glass]{--ctl:linear-gradient(rgba(255,255,255,.055),rgba(255,255,255,.02));--ctl-h:linear-gradient(rgba(255,255,255,.13),rgba(255,255,255,.07))}
 html[data-glass][data-day]{--ctl:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.26));--ctl-h:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.55))}
-html[data-glass] #evDialog .dlg-actions{z-index:2}
+html[data-glass] :is(#evDialog,#itemDialog) .dlg-actions{z-index:2}
 /* край окна — линза поверх строк; сама полоса нажатия не ловит.
    У краёв окно почти непрозрачное: иначе под изогнутыми строками просвечивали бы прямые */
 html[data-glass] dialog:has(>.dlg-lens){border-color:transparent;border-image:none;background:linear-gradient(color-mix(in srgb,var(--panel) 97%,var(--bg)) min(86px,30%),color-mix(in srgb,var(--panel) var(--mid,62%),transparent) min(190px,50%),color-mix(in srgb,var(--panel) var(--mid,62%),transparent) max(calc(100% - 190px),50%),color-mix(in srgb,var(--panel) 97%,var(--bg)) max(calc(100% - 86px),70%))}
@@ -1465,8 +1447,8 @@ html[data-glass] .dlg-lens i:nth-child(2){top:calc(var(--h) - 84px);border-radiu
 html[data-glass] .dlg-lens i:nth-child(3){top:0;height:var(--h);box-sizing:border-box;border:1px solid transparent;border-image:var(--rimg,none)}
 html[data-glass] .dlg-lens.flat i:not(:nth-child(3)),html[data-glass] .dlg-lens.at-top i:nth-child(1),html[data-glass] .dlg-lens.at-end i:nth-child(2){display:none}
 @media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
-  html[data-glass] :is(.wk-chip,.wk-arr,#topbar .icon-btn,#today,.quick input){--glass:color-mix(in srgb,var(--panel) 13%,transparent);--glass-strong:color-mix(in srgb,var(--panel) 24%,transparent);--glass-fx:blur(1px) saturate(135%) brightness(1.06);--lift:0 4px 14px rgba(0,0,0,.14)}
-  html[data-glass][data-day] :is(.wk-chip,.wk-arr,#topbar .icon-btn,#today,.quick input){--glass:color-mix(in srgb,#fff 18%,transparent)}
+  html[data-glass] :is(#topbar .icon-btn,#today,.quick input){--glass:color-mix(in srgb,var(--panel) 13%,transparent);--glass-strong:color-mix(in srgb,var(--panel) 24%,transparent);--glass-fx:blur(1px) saturate(135%) brightness(1.06);--lift:0 4px 14px rgba(0,0,0,.14)}
+  html[data-glass][data-day] :is(#topbar .icon-btn,#today,.quick input){--glass:color-mix(in srgb,#fff 18%,transparent)}
   html[data-glass] #side{background:color-mix(in srgb,var(--panel) 46%,transparent) !important;-webkit-backdrop-filter:blur(9px) saturate(150%);backdrop-filter:blur(9px) saturate(150%)}
   html[data-glass] #mini button{width:38px;height:38px;font-size:15px}
   html[data-glass] .mini-title{font-size:17px}
@@ -1535,7 +1517,7 @@ html[data-glass] .dp-d.on,html[data-glass] .dp-m.on{background:linear-gradient(1
   /* боковая панель на невысоком экране прокручивается, а не сплющивает кнопки */
   #side>*{flex-shrink:0}
   /* кнопки формы события всегда видны, даже когда «Ещё» раскрыто */
-  #evDialog .dlg-actions{position:sticky;bottom:-22px;z-index:2;margin:0 -22px -22px;padding:16px 22px 22px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--panel) 96%,transparent) 30%)}
+  :is(#evDialog,#itemDialog) .dlg-actions{position:sticky;bottom:-22px;z-index:2;margin:0 -22px -22px;padding:16px 22px 22px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--panel) 96%,transparent) 30%)}
 }
 @media(min-width:1181px){
   /* переключатель «День · Неделя · Месяц» не ездит между видами: поле ввода не забирает свободное место */
@@ -1546,30 +1528,14 @@ html[data-glass] .dp-d.on,html[data-glass] .dp-m.on{background:linear-gradient(1
   #app[data-view=day] #topbar h1{font-size:clamp(24px,7.6vw,32px)}
   #topbar h1 span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
 }
-.wk-chip svg{color:var(--mute);flex:none}
 .sr-task{width:14px;flex:none;text-align:center;color:var(--accentInk);font-weight:700}
 /* поле времени привычки: подпись поверх пустого «--:--» */
-.at-wrap{position:relative;display:inline-flex}
-.at-wrap>input{width:100%}
-.at-wrap.empty:not(:focus-within)>input{color:transparent}
-.at-wrap.empty:not(:focus-within)::after{content:attr(data-ph);position:absolute;left:1px;right:1px;top:1px;bottom:1px;display:flex;align-items:center;padding-left:11px;border-radius:7px;background:var(--bg);color:var(--mute);pointer-events:none;font-size:.95em;white-space:nowrap}
 .qp-act{display:flex;align-items:center;gap:10px;margin-top:8px}
 .qp-act .btn{min-height:40px;padding:0 18px;flex:none}
 /* группы настроек */
-.set-group{scroll-margin-top:64px}
-.set-group+.set-group{margin-top:22px}
-.set-gtitle{font-size:19px;font-weight:800;letter-spacing:-.3px;color:var(--ink);padding:16px 0 4px;border-bottom:1px solid var(--line)}
-.set-group .set-sec:first-of-type{border-top:0}
-.set-group .set-sec h3{font-size:15px}
-@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){.set-group{scroll-margin-top:110px}}
-/* строка над полосой дней: значок недели, на телефоне — со стрелками */
-.wk-row{display:flex;align-items:center;justify-content:flex-end;gap:6px}
-.wk-row .wk-chip{margin-left:0}
-.wk-arr{display:none}
+.set-gtitle{font-size:19px;font-weight:800;letter-spacing:-.3px;color:var(--ink);padding:16px 0 6px;border-bottom:1px solid var(--line)}
+.set-gtitle+.set-sec{border-top:0}
 @media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
-  .wk-row{justify-content:space-between;margin-bottom:8px}
-  .wk-row .wk-chip{margin:0}
-  .wk-arr{display:flex;align-items:center;justify-content:center;width:44px;height:34px;border-radius:17px;background:var(--panel);font-size:20px}
 }
 /* вкладка «Задачи» (телефон, планшет): задачи со сроком уже есть в списке — в дедлайнах их не повторяем */
 @media(max-width:1180px){
@@ -1583,11 +1549,6 @@ html[data-glass] .dp-d.on,html[data-glass] .dp-m.on{background:linear-gradient(1
 }
 
 /* форма привычки — одна строка: название, «во сколько?», «+» */
-#right #habitForm,#habitForm{flex-wrap:nowrap}
-#habitForm input[type=text]{flex:1 1 0;min-width:0}
-#habitForm .btn{order:3;flex:none}
-#habitForm .at-wrap{flex:0 0 112px}
-.at-wrap.empty:not(:focus-within)>input::-webkit-datetime-edit,.at-wrap.empty:not(:focus-within)>input::-webkit-datetime-edit-fields-wrapper{opacity:0}
 /* галочка согласия при входе по коду и ссылки на документы в настройках */
 .pd-check{align-items:flex-start;font-weight:400;font-size:13px;line-height:1.45;color:var(--mute)}
 dialog .pd-check{height:auto;min-height:44px;width:auto;padding:10px 14px 10px 12px;border-radius:14px}
@@ -1666,7 +1627,6 @@ html[data-glass][data-day] #mini button.out{opacity:.72}
 /* светлое стекло над картинкой: красные пометки темнее, соседний месяц не пропадает */
 html[data-glass][data-day] :is(.late:not(.tl-hab),.dl-when.late,.dl-when.soon){color:#A81E1E}
 html[data-glass][data-day] .mo-cell.out{opacity:.72}
-html[data-glass][data-day] .hb-x{opacity:1;color:var(--mute)}
 
 /* настройки → «Сообщения от календаря» (nudge.js) */
 .ndg-row{padding:10px 0;border-top:1px solid var(--line)}
@@ -1703,7 +1663,7 @@ html[data-tilt] #bgLayer{inset:-14px;bottom:auto;height:calc(100vh + 28px);heigh
 
   /* экран: календарь слева, колонка справа */
   :root[lang]:root #center{position:fixed;left:var(--L);right:var(--sr);top:var(--st);bottom:var(--sb);min-height:0;height:auto;display:grid;grid-template-columns:minmax(0,1fr) var(--P);grid-template-rows:auto minmax(0,1fr);column-gap:12px;row-gap:var(--gap);overflow:visible}
-  :root[lang]:root #app[data-tab=tasks] #center,:root[lang]:root #app[data-tab=habits] #center{display:none}
+  :root[lang]:root #app[data-tab=tasks] #center{display:none}
   :root[lang]:root #app[data-tab] #view{display:contents;padding:0}
   :root[lang]:root #app[data-view] #topbar{grid-area:1/2;position:static;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;padding:0;z-index:16}
   :root[lang]:root #app[data-view] #topbar h1{grid-area:1/1;padding:0 0 0 4px;font-size:clamp(14.5px,2.15vw,20px);line-height:1.15;letter-spacing:-.4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
@@ -1758,16 +1718,12 @@ html[data-tilt] #bgLayer{inset:-14px;bottom:auto;height:calc(100vh + 28px);heigh
   :root[lang]:root .sd span{font-size:11px}
   :root[lang]:root .sd b{font-size:16px;line-height:1.15}
   :root[lang]:root .sd em{width:18px;height:3px}
-  :root[lang]:root .wk-row{margin:0;flex:none;gap:4px}
-  :root[lang]:root .wk-row .wk-arr{width:34px;min-width:34px;height:34px;min-height:34px}
-  :root[lang]:root .wk-row .wk-chip{flex:1;justify-content:center;min-width:0;padding:0 8px;gap:4px;white-space:nowrap;font-size:12px}
-  :root[lang]:root .wk-chip span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-  :root[lang]:root .wk-chip small{font-size:12px}
-  :root[lang]:root .wk-chip svg{display:none}
 
   /* неделя: семь дней во всю ширину, шапка одной строкой */
   :root[lang]:root #app[data-view=week] #topbar{grid-area:1/1/2/3;grid-template-columns:auto auto minmax(80px,1fr) auto auto}
-  :root[lang]:root #app[data-view=week] #topbar .nav{grid-area:1/1;grid-template-columns:38px auto 38px}
+  :root[lang]:root #app[data-view=week] #topbar .nav{grid-area:1/1;grid-template-columns:38px 38px auto}
+  :root[lang]:root #app:not([data-view=week]) #today{order:0;display:block}
+  :root[lang]:root #app:not([data-view=week],.gt-today) #today[hidden]{visibility:hidden}
   :root[lang]:root #app[data-view=week] #topbar .nav .btn{padding:0 13px}
   :root[lang]:root #app[data-view=week] #topbar h1{grid-area:1/2;font-size:17px;padding:0 6px}
   :root[lang]:root #app[data-view=week] .quick{grid-area:1/3}
@@ -1790,16 +1746,12 @@ html[data-tilt] #bgLayer{inset:-14px;bottom:auto;height:calc(100vh + 28px);heigh
   :root[lang]:root .ad-cell{min-height:22px;padding:2px}
 
   /* задачи и привычки: две колонки */
-  :root[lang]:root #app[data-tab=tasks] #right,:root[lang]:root #app[data-tab=habits] #right{position:fixed;left:var(--L);right:var(--sr);top:0;bottom:0;width:auto;height:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:12px;padding:var(--st) 0 var(--sb);overflow:auto;scrollbar-width:none}
+  :root[lang]:root #app[data-tab=tasks] #right{position:fixed;left:var(--L);right:var(--sr);top:0;bottom:0;width:auto;height:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:12px;padding:var(--st) 0 var(--sb);overflow:auto;scrollbar-width:none}
   :root[lang]:root #app #right section{padding:12px 14px;margin:0;flex:none}
   :root[lang]:root #secTasks{grid-area:1/1/4/2}
   :root[lang]:root #secDeadlines{grid-column:2}
-  :root[lang]:root #secLoad{grid-column:2}
-  :root[lang]:root #secHabits{grid-column:1/-1}
+  :root[lang]:root #secHabits{grid-column:2}
 
-  :root[lang]:root #app #right #taskForm input[type=text]{flex:1 1 100%}
-  :root[lang]:root #app #right #taskForm :is(input[type=date],.dpick,#taskDur,.csel){order:3;flex:1 1 110px;min-width:0}
-  :root[lang]:root #app #right #taskForm .btn{order:4;flex:none}
   :root[lang]:root body:has(#demoPill:not([hidden])) #right{padding-bottom:58px !important}
 
   /* шторка «Ещё»: маленький календарь слева, плитки справа */
@@ -1819,12 +1771,16 @@ html[data-tilt] #bgLayer{inset:-14px;bottom:auto;height:calc(100vh + 28px);heigh
 
   /* окна: шире, строки собраны плотнее */
   :root[lang]:root dialog[open]{max-height:calc(100dvh - 12px);border-radius:26px;padding:12px 18px}
-  :root[lang]:root dialog[open]:is(#evDialog,#setDialog,#searchDialog,#reviewDialog){width:min(760px,calc(100vw - var(--sl) - var(--sr)))}
+  :root[lang]:root dialog[open]:is(#evDialog,#itemDialog,#setDialog,#searchDialog,#reviewDialog){width:min(760px,calc(100vw - var(--sl) - var(--sr)))}
   :root[lang]:root dialog h2{font-size:18px;margin-bottom:8px}
   :root[lang]:root dialog .field{margin-bottom:0;gap:3px}
   :root[lang]:root #evForm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
   :root[lang]:root #evForm>*{margin:0;flex:1 1 100%}
-  :root[lang]:root #evForm>[hidden]{display:none}
+  :root[lang]:root #evForm [hidden]{display:none !important}
+  :root[lang]:root .ev-more-body{display:grid;gap:8px}
+  :root[lang]:root .ev-more-body>*{margin:0}
+  :root[lang]:root #itForm{display:grid;gap:8px}
+  :root[lang]:root #itForm>*{margin:0}
   :root[lang]:root #evForm>.field:has(#evTitle){order:-2;flex:1 1 calc(100% - 56px);min-width:0}
   :root[lang]:root #evDialog .dlg-head{order:-1;flex:none;margin:0;align-self:flex-end;padding-bottom:2px}
   :root[lang]:root #evDialog .dlg-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -1834,13 +1790,18 @@ html[data-tilt] #bgLayer{inset:-14px;bottom:auto;height:calc(100vh + 28px);heigh
   :root[lang]:root #evForm .row3{grid-template-columns:repeat(3,minmax(0,1fr))}
   :root[lang]:root #evForm .row3 .field:first-child{grid-column:auto}
   :root[lang]:root dialog input:not([type=checkbox]):not([type=color]),:root[lang]:root dialog select{min-height:40px;padding-block:7px}
-  :root[lang]:root #evDialog .dlg-actions{bottom:-12px;padding:8px 0 4px;margin:0}
-  :root[lang]:root #evDialog .dlg-actions .btn{height:40px;min-height:40px}
+  :root[lang]:root :is(#evDialog,#itemDialog) .dlg-actions{bottom:-12px;padding:8px 0 4px;margin:0}
+  :root[lang]:root :is(#evDialog,#itemDialog) .dlg-actions .btn{height:40px;min-height:40px}
   :root[lang]:root #setDialog .set-head{padding:5px 6px 5px 14px;margin-top:0;min-height:0}
   :root[lang]:root #setDialog .set-layout{grid-template-columns:128px minmax(0,1fr);gap:16px}
-  :root[lang]:root #setDialog .set-nav{flex-direction:column;overflow:visible;top:62px;margin:0;border-radius:20px;padding:4px}
+  :root[lang]:root #setDialog .set-nav{display:flex!important;top:62px;margin:0;border-radius:20px;padding:4px}
+  :root[lang]:root #setDialog :is(.set-home,.set-back,.set-sub){display:none}
+  :root[lang]:root #setDialog .set-layout{display:grid;animation:none}
+  :root[lang]:root #setDialog .set-help{display:grid}
+  :root[lang]:root #setDialog .set-all{display:inline}
+  :root[lang]:root #setDialog .set-row{min-height:46px}
   :root[lang]:root #setDialog .set-nav button{text-align:left;width:100%}
-  :root[lang]:root #setDialog :is(.set-group,.set-sec){scroll-margin-top:70px}
+  :root[lang]:root #setDialog .set-sec{scroll-margin-top:66px}
 
   /* уведомления и плашки — над правой колонкой, сетку не закрывают */
   :root[lang]:root #toasts,:root[lang]:root[data-glass] #toasts{left:auto;right:var(--sr);top:auto;bottom:var(--sb);width:min(330px,46vw)}
@@ -1884,4 +1845,187 @@ html[lang] #evTitle[aria-invalid]{border-color:#E5534B !important}
   .toast:has(>.toast-act)>.toast-act{grid-area:2/1/3/3;justify-self:start}
   .toast:has(>.toast-act)>.x{grid-area:1/2}
   .tl-card.now .tl-title{font-size:17px;overflow-wrap:break-word}
+}
+
+/* первые шаги (guide.js) */
+dialog.guide{width:min(480px,94vw);max-height:min(720px,94vh);padding:16px 22px 22px;box-sizing:border-box;overflow:auto;flex-direction:column}
+dialog.guide[open]{display:flex}
+.gd-top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0 -8px}
+.gd-skip,.gd-link{border:0;background:transparent;color:var(--mute);font:inherit;font-size:14.5px;font-weight:600;min-height:44px;padding:0 10px;cursor:pointer}
+.gd-link{color:var(--accentInk);align-self:center}
+.gd-body{flex:1 0 auto;padding:10px 0 22px}
+.guide h2{font-size:29px;line-height:1.12;letter-spacing:-.8px;margin:0 0 10px;outline:0;text-wrap:balance}
+.gd-sub{margin:0 0 6px;color:var(--mute);font-size:16px;line-height:1.45}
+.gd-err{margin:10px 0 0;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#E03131 12%,var(--panel));font-size:15px;line-height:1.4}
+.gd-main{display:grid;gap:10px;margin-top:20px}
+.gd-card{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 16px;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--ink) 4%,var(--panel));color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .15s,border-color .15s}
+.gd-card:active{transform:scale(.98)}
+.gd-card:hover{border-color:var(--accent)}
+.gd-card>:is(.gd-ic,.set-ic):first-child{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:22px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accentInk)}
+.gd-card>:is(.gd-ic,.set-ic):last-child{flex:none;color:var(--mute)}
+.gd-ct{flex:1;min-width:0;display:grid;gap:2px}
+.gd-ct b{font-size:17px;font-weight:700}
+.gd-ct .mute{font-size:14px;line-height:1.35}
+.gd-ic{display:inline-grid;place-items:center}
+.gd-steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:18px}
+.gd-steps li{counter-increment:s;display:flex;gap:14px;font-size:17px;line-height:1.4}
+.gd-steps li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:16px;display:grid;place-items:center;font-size:15px;font-weight:800;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accentInk)}
+.gd-steps li>div{flex:1;min-width:0;padding-top:4px}
+.gd-steps .btn{display:block;width:100%;margin-top:10px}
+.gd-foot{display:grid;gap:8px;margin-top:auto}
+.guide .btn{min-height:50px;height:auto;border-radius:25px;font-size:16px}
+.guide input[type=text]{width:100%;min-height:54px;font-size:17px}
+.gd-chips{display:flex;flex-wrap:wrap;gap:8px}
+.gd-chips .btn{min-height:40px;border-radius:20px;font-size:14px;padding:0 14px}
+.gd-out{display:grid;gap:3px;min-height:48px;padding:14px 16px;border-radius:20px;background:color-mix(in srgb,var(--accent) 9%,transparent);font-size:15px}
+.gd-out b{font-size:17px}
+.gd-list{list-style:none;margin:0;padding:0;display:grid}
+.gd-list li{display:grid;gap:2px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.gd-list li b{font-size:16.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gd-old{font-size:15px;min-height:44px}
+.gd-ok{justify-self:center;margin:26px 0;width:104px;height:104px;border-radius:52px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accentInk)}
+@media(max-width:760px){
+  dialog.guide{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;
+    padding:calc(10px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom))}
+}
+dialog.gtour{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;-webkit-backdrop-filter:none;backdrop-filter:none}
+dialog.gtour::backdrop{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* стеклянные темы красят и размывают каждое окно — это должно оставаться прозрачным */
+html dialog.gtour,html dialog.gtour::backdrop{background:none !important;border:0 !important;border-image:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;box-shadow:none !important;animation:none !important}
+html dialog.gtour::before,html dialog.gtour::after,.gtour>.dlg-lens,.guide>.dlg-lens{display:none !important}
+.gt-hole{position:absolute;box-shadow:0 0 0 200vmax rgba(4,8,16,.66),0 0 0 2.5px var(--accent);transition:left .36s,top .36s,width .36s,height .36s,border-radius .36s;transition-timing-function:cubic-bezier(.4,0,.2,1);pointer-events:none}
+.gt-hole.none{box-shadow:0 0 0 200vmax rgba(4,8,16,.66),0 0 0 0 var(--accent)}
+/* во время подсказок затемняет только сама подсказка: окна и меню проявляются под ней на месте, свой тёмный слой не добавляют */
+:root:has(dialog.gtour[open]) dialog[open]:not(.gtour){animation:gtIn .24s ease-out !important}
+:root:has(dialog.gtour[open]) dialog[open].gt-still:not(.gtour){animation:none !important}
+/* окна на время показа не модальные: те же место и размер, что браузер даёт модальным */
+:where(:root:has(dialog.gtour[open]) dialog[open]:not(.gtour)){position:fixed;inset-block:0;z-index:900;overflow:auto;height:fit-content;max-height:calc(100% - 6px - 2em)}
+:root:has(dialog.gtour[open]) #setBody.in .set-layout{animation:none}
+:root:has(dialog.gtour[open]) #app.menu #scrim{background:none}
+:root:has(dialog.gtour[open]) #side{transition:none}
+:root:has(dialog.gtour[open]) #app.menu #side{animation:gtIn .24s ease-out}
+@keyframes gtIn{from{opacity:0}}
+/* карточка подсказки — та же, что у уведомлений о событиях */
+.gt-box{position:absolute;box-sizing:border-box;padding:16px;border-radius:28px;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);background:color-mix(in srgb,var(--panel) 94%,transparent);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:top .36s cubic-bezier(.4,0,.2,1),left .36s cubic-bezier(.4,0,.2,1)}
+.gt-row{display:flex;gap:14px;align-items:flex-start}
+.gt-gem{flex:none;width:54px;height:62px;border-radius:18px;display:grid;place-items:center;background:var(--gem,var(--accent));color:var(--onaccent)}
+.gt-txt{flex:1;min-width:0}
+.gt-txt em{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:var(--accentInk);margin-bottom:2px}
+.gt-txt b{display:block;font-size:18px;line-height:1.22;font-weight:800;letter-spacing:-.3px;text-wrap:balance}
+.gt-txt p{margin:5px 0 0;font-size:15px;line-height:1.42}
+.gt-x{flex:none;width:40px;height:40px;margin:-8px -10px 0 -10px;border:0;border-radius:20px;background:transparent;color:var(--mute);font-size:15px;cursor:pointer}
+.gt-act{display:flex;gap:8px;margin-top:14px}
+.gt-act .btn{flex:1;height:46px;border-radius:23px;font-size:15px;font-weight:700;padding:0 10px;white-space:nowrap}
+.gt-extra{color:var(--accentInk)}
+.guide.hub .gd-main{gap:8px}
+.guide.hub .gd-card{min-height:66px;padding:9px 14px}
+@media(max-height:760px){.guide.hub .gd-card{min-height:52px;padding:5px 12px}.guide.hub .gd-card>.gd-ic:first-child{width:36px;height:36px}.guide.hub .gd-ct .mute{display:none}.guide.hub .gd-main{margin-top:12px}.guide.hub .gd-body{padding:4px 0 12px}}
+.gd-card.done>.gd-ic:first-child{background:var(--accent);color:var(--onaccent)}
+.gd-card.done .gd-ct b{color:var(--mute)}
+@media(max-height:500px){.gt-gem{display:none}.gt-box{padding:12px 14px}.gt-act{margin-top:8px}.gt-act .btn{height:40px}}
+.set-help{display:grid;grid-template-columns:auto 1fr;gap:8px;margin:8px 0 14px}
+@media(min-width:761px){.set-help{grid-template-columns:auto auto;justify-content:start}.set-help .btn{padding:0 18px!important}dialog#setDialog[open]{min-height:min(600px,calc(100dvh - 24px))}}
+:root:has(dialog.gtour[open]) #toasts{visibility:hidden}
+.set-help .btn{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;height:auto;padding:0 10px;color:inherit;text-decoration:none;box-sizing:border-box}
+@media(prefers-reduced-motion:reduce){.gt-hole,.gt-box,.gd-card{transition:none}:root:has(dialog.gtour[open]) :is(dialog[open],#app.menu #side){animation:none !important}}
+/* «Сегодня» видна, только когда открыто не сегодня; стоит с того края, где не сдвигает стрелки */
+#today{order:1}
+#today[hidden]{display:none}
+#app.gt-today #today{display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:760px){.nav #today{order:-1}}
+/* строка задачи и привычки: нажатие открывает окно, как у события */
+.it-open{flex:1;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.item .it-open{display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.item .tmeta{display:flex;flex-wrap:wrap;gap:2px 10px}
+.item .planned{color:var(--accentInk);font-weight:600}
+.it-open:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.sec-title .it-add{align-self:center;height:30px;margin-left:12px}
+#secTasks .sec-title{justify-content:flex-start}
+#taskCount{margin-left:auto}
+/* окно задачи и привычки */
+#itPlan{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 10px}
+#itPlan[hidden],#itTaskRow[hidden],#itHabitRow[hidden]{display:none}
+/* «Ещё» в окне события: тип и «Весь день» одной строкой */
+.ev-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px}
+.ev-top .typeseg,.ev-top .checks{margin:0}
+/* пустой календарь: с чего начать */
+.empty.big.first{font-size:15px;line-height:1.45;text-wrap:balance}
+.empty.big.first b{display:block;font-size:22px;line-height:1.25;color:var(--ink);margin-bottom:8px}
+.empty.big.first .btn{display:flex;align-items:center;justify-content:center;width:max-content;max-width:100%;height:52px;margin:20px auto 0;padding:0 26px;border-radius:26px;font-size:16px;font-weight:700}
+.first-how{display:block;min-height:44px;margin:10px auto 0;padding:0 12px;border:0;background:none;color:var(--accentInk);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@media(max-height:500px){.empty.big.first{padding-block:12px}.empty.big.first .btn{height:44px;margin-top:12px}.first-how{margin-top:4px}}
+.sec-title:has(.it-add){align-items:center}
+.tl.bare::before{display:none}
+
+@media(max-width:760px){#evMore .row2 select{padding-left:12px;padding-right:22px;font-size:14px}}
+/* на телефоне добавляет круглый «+», второй кнопки не нужно; тип и «Весь день» влезают в одну строку */
+@media(max-width:760px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-height:500px),(min-width:761px) and (max-height:500px) and (pointer:coarse) and (max-device-width:500px){
+  .sec-title .it-add{display:none}
+  .ev-top{gap:8px}
+  .ev-top>*{flex:none}
+  .ev-top .typeseg button{padding:0 11px}
+  .ev-top .check{margin:0;padding-inline:10px;gap:7px;white-space:nowrap}
+}
+/* календарь события: кнопки на первом экране вместо списка под «Ещё» */
+#evForm .field[hidden]{display:none}
+#evMore .row2:has(#evRep){grid-template-columns:minmax(0,1fr)}
+.cat-pick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.cat-pick button{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--ink) 4%,var(--panel));color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;position:relative;max-width:100%}
+.cat-pick button::after{content:"";position:absolute;inset:-4px -3px}
+.cat-pick i{flex:none;width:10px;height:10px;border-radius:5px;background:var(--c)}
+.cat-pick button[aria-checked=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,var(--panel));box-shadow:inset 0 0 0 1px var(--c)}
+.cat-pick button:disabled{opacity:.6;cursor:default}
+.cat-pick button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#evKeyWrap{margin:0 0 14px}
+#itType[hidden]{display:none}
+/* «Дела»: задачи и привычки вместе, карточка ровно по содержимому */
+.hb-ideas{display:flex;flex-wrap:wrap;gap:8px;padding:6px 4px 4px}
+#secHabits .sec-title{justify-content:flex-start}
+#habitCount{margin-left:auto}
+/* неделя семестра */
+.ttl{display:contents}
+#semNo{height:30px;padding:0 10px;border:0;border-radius:15px;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+#semNo[hidden]{display:none}
+#semNo:hover{color:var(--ink)}
+@media(min-width:761px){#semNo.ask{display:none}}
+/* сервер: что подключить дальше */
+.srv-next{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:18px;display:grid;gap:10px}
+.srv-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.srv-row small{display:block;font-size:12.5px}
+.srv-row .btn{flex:none}
+@media(max-width:760px){
+  #right>section{flex:none}
+  /* неделя и месяц: стрелки по бокам от дат, под датами неделя семестра */
+  #app:not([data-view=day]) #topbar .nav{display:contents}
+  #app:not([data-view=day]) #today{order:2;margin-left:auto}
+  #app:not([data-view=day]) #searchBtn{order:3}
+  #app:not([data-view=day]) #topbar:has(#today[hidden]) #searchBtn{margin-left:auto}
+  #app:not([data-view=day]) #topbar .grow{display:block;order:4;flex:0 0 100%;height:0;margin-bottom:-8px}
+  #app:not([data-view=day]) #prev{order:5}
+  #app:not([data-view=day]) .ttl{order:6;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:center}
+  #app:not([data-view=day]) #next{order:7}
+  #app:not([data-view=day]) #topbar h1{flex:none;order:0;padding:0;text-align:center;max-width:100%}
+  #semNo{height:26px;margin-bottom:-4px;position:relative}
+  #semNo::after{content:"";position:absolute;inset:-4px -20px -8px}
+}
+#topbar h1 small{text-transform:none}
+#topbar h1 small::first-letter{text-transform:uppercase}
+#evKeyWrap .check{margin:0}
+@media(max-width:760px){.cat-pick{gap:6px 4px}.cat-pick button{padding:0 7px;gap:5px;font-size:13px;letter-spacing:-.01em}.cat-pick i{width:8px;height:8px}}
+#topbar h1 small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* пока видна неделя семестра, номер недели года рядом не нужен */
+.ttl:has(#semNo:not([hidden],.ask))+#weekNo{display:none}
+@media (min-width:560px) and (max-height:500px) and (orientation:landscape) and (pointer:coarse){
+  :root[lang]:root #right>#secTasks{align-self:start}
+  :root[lang]:root #app[data-view=week] .ttl:has(#semNo:not([hidden],.ask)){display:flex;flex-direction:column;justify-content:center;grid-area:1/2;min-width:0}
+  :root[lang]:root #app[data-view=week] .ttl:has(#semNo:not([hidden],.ask)) h1{font-size:15px;line-height:1.15}
+  :root[lang]:root #semNo{height:16px;padding:0 6px;font-size:11.5px;text-align:left}
+}
+/* на телефоне буквы шире: «Удалить · Отмена · Сохранить» и идеи привычек остаются в одной строке */
+@media(max-width:760px){
+  :is(#evDialog,#itemDialog) .dlg-actions{gap:8px}
+  :is(#evDialog,#itemDialog) .dlg-actions .btn{padding-inline:12px}
+  :is(#evDialog,#itemDialog) .dlg-actions .grow{display:none}
+  .hb-ideas{gap:6px;padding-inline:0}
+  .hb-ideas .btn{padding:0 10px;font-size:13.5px;letter-spacing:-.01em}
 }

@@ -1,8 +1,8 @@
-const V = '153';
+const V = '154';
 const CACHE = 'calendar-v' + V;
 // страница календаря — в app/, а в корне теперь презентация
 const FILES = ['./app/', './app/index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './badge-96.png']
-  .concat(['style.css', 'parse.js', 'app.js', 'notify.js', 'sync.js', 'push.js', 'backup.js', 'prep.js', 'voice.js', 'review.js', 'offline.js', 'focus.js', 'cloudsync.js', 'boot.js', 'ny.js', 'tilt.js', 'native.js', 'splash.js', 'schedimport.js', 'daynotes.js', 'move.js', 'account.js', 'select.js', 'time.js', 'date.js', 'bg.js', 'glass.js', 'nudge.js', 'wp-thumbs.webp'].map((f) => './' + f + '?v=' + V));
+  .concat(['style.css', 'parse.js', 'app.js', 'notify.js', 'sync.js', 'push.js', 'backup.js', 'prep.js', 'voice.js', 'review.js', 'offline.js', 'focus.js', 'cloudsync.js', 'boot.js', 'ny.js', 'tilt.js', 'native.js', 'splash.js', 'schedimport.js', 'daynotes.js', 'move.js', 'account.js', 'select.js', 'time.js', 'date.js', 'bg.js', 'glass.js', 'nudge.js', 'guide.js', 'wp-thumbs.webp'].map((f) => './' + f + '?v=' + V));
 // по одному файлу: если какого-то нет (ещё не загружен на GitHub), остальное всё равно сохранится и сайт откроется без сети
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(FILES.map((f) => c.add(new Request(f, { cache: 'reload' })).catch(() => {})))));

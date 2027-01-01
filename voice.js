@@ -28,7 +28,7 @@
     // «заметка на пятницу взять зачётку» — плашка на день без времени (daynotes.js)
     var S = C.S, r = P.parseQuick(text, new Date(), S.cats, S.settings.defaultCat, { spoken: true });
     var nt = text.replace(/^(?:поставь|добавь|создай|запиши|сделай)(?:те)?\s+(?:мне\s+)?(?:новую\s+)?(?=заметк|напоминалк)/i, '');
-    // «запиши стрижку на завтра в 16» и «запиши меня к врачу» — события, а не заметки
+    // «запиши пробежку на завтра в 10» и «запиши меня к врачу» — события, а не заметки
     var asEvent = /^\s*запиши(?:те)?\s/i.test(nt) && (r.hasTime || /^\s*запиши(?:те)?\s+(?:меня|нас)\s/i.test(nt));
     if (window.CalNotes && window.CalNotes.isNote(nt) && !asEvent) { window.CalNotes.addFromText(nt, true); return; }
     var d = C.parseYmd(r.date), when = C.DOW_SHORT[d.getDay()] + ', ' + d.getDate() + ' ' + C.MON_GEN[d.getMonth()] + (r.hasTime ? ', ' + C.hm(r.start) + '–' + C.hm(r.end) : '');

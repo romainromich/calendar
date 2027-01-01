@@ -154,7 +154,7 @@
       post('/test', { id: myId() }).then(function (r) { setStatus(r.ok ? 'Отправлено, уведомление должно прийти через несколько секунд.' : 'Проверка не прошла (ошибка ' + r.status + '). Выключите и снова включите push.'); })
         .catch(function (e) { setStatus('Не удалось: ' + e.message); });
     };
-    return h('div', { class: 'set-sec' }, h('h3', null, 'Push-уведомления (при закрытом приложении)'),
+    return h('div', { class: 'set-sec' }, h('h3', null, 'Push-уведомления'),
       h('p', { class: 'mute small', style: 'margin-top:0' }, 'Напоминания придут на это устройство, даже когда календарь закрыт. Включайте отдельно на телефоне и на компьютере.'),
       h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, onoff, test),
       statusEl);

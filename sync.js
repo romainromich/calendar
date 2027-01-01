@@ -12,7 +12,7 @@
   // Общий ключ входа (OAuth Client ID, «Веб-приложение») из Google Cloud владельца сайта.
   // Пока он пустой, каждому нужен свой Client ID; когда заполнен, достаточно нажать «Войти через Google».
   var APP_CID = '';
-  // Пока Google не настроен для всех, раздел показывает «Скоро»: вход, карточка и автосинхронизация выключены.
+  // Пока Google не настроен для всех, раздела в настройках нет: вход, карточка и автосинхронизация выключены.
   // Чтобы вернуть — SOON = false (и заполнить APP_CID).
   var SOON = true;
   function cidOf() { return (S().settings.gClientId || APP_CID).trim(); }
@@ -38,7 +38,7 @@
   function connect() {
     if (SOON) return;
     var cid = cidOf();
-    if (!cid) { C.openSettings(); return; }
+    if (!cid) { C.openSettings('Google Calendar'); return; }
     if (window.CalNative) {                      // в приложении: нативное окно Google (в WebView вход запрещён)
       window.CalNative.googleToken(cid, SCOPE).then(function (t) {
         tok = t;
@@ -345,7 +345,7 @@
   function updateCard() {
     var el = document.getElementById('gcard'), s = S().settings;
     var line = statusLine(), label, fn;
-    if (!cidOf()) { label = 'Настроить'; fn = function () { C.openSettings(); }; }
+    if (!cidOf()) { label = 'Настроить'; fn = function () { C.openSettings('Google Calendar'); }; }
     else if (!tokenOk()) { label = 'Войти через Google'; fn = connect; }
     else { label = 'Синхронизировать'; fn = function () { sync(); }; }
     // карточка в боковой панели — только у тех, кто подключал Google; остальным она ни к чему (настройка — в «Подключениях»)
@@ -354,10 +354,7 @@
     if (st) st.textContent = line;
   }
 
-  C.extra.push(function () {
-    if (SOON) return h('div', { class: 'set-sec' }, h('h3', null, 'Google Calendar'),
-      h('p', { class: 'mute small', style: 'margin-top:0' }, h('span', { class: 'chip', style: 'margin-right:8px' }, 'Скоро'),
-        'Двусторонняя синхронизация с вашим Google Calendar появится в одном из следующих обновлений.'));
+  if (!SOON) C.extra.push(function () {
     var s = S().settings;
     var cid = h('input', { type: 'text', value: s.gClientId || '', placeholder: '1234567890-abc….apps.googleusercontent.com', oninput: function () { s.gClientId = cid.value.trim(); C.save(); updateCard(); } });
     var auto = h('input', { type: 'checkbox', checked: s.gAuto !== false, onchange: function () { s.gAuto = auto.checked; C.save(); } });

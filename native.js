@@ -69,6 +69,7 @@
   var OFF_KEY = 'calendar.remindOff';
   function enabled() { try { return !ls.getItem(OFF_KEY); } catch (e) { return true; } }
   N.isOn = enabled;
+  N.granted = false;   // разрешены ли уведомления: guide.js не предлагает «Разрешить» второй раз
   var planT = null;
   function planReminders() { clearTimeout(planT); planT = setTimeout(reschedule, 1500); }
 
@@ -111,13 +112,20 @@
   function accent() { var c = C(); return (c && c.S && c.S.settings.colors && c.S.settings.colors.accent) || '#5EEAD4'; }
   function reschedule() {
     if (!LN || !C() || !C().S) return;
+    LN.checkPermissions().then(function (p) { N.granted = p.display === 'granted'; }).catch(function () {});
     LN.getPending().then(function (r) {
       var old = (r.notifications || []).filter(function (n) { return n.extra && n.extra.cal && !n.extra.snz; });
       var cancel = old.length ? LN.cancel({ notifications: old.map(function (n) { return { id: n.id }; }) }) : Promise.resolve();
       return cancel.then(function () {
         if (!enabled()) return null;
         var items = collect();
-        return items.length ? LN.schedule({ notifications: items.map(function (it) { return toNotif(it); }) }) : null;
+        if (!items.length) return null;
+        // Разрешение спрашиваем, только когда есть о чём напомнить: своё дело или привычка. Одни сообщения календаря — не повод,
+        // иначе Android задаёт вопрос прямо на заставке самого первого запуска.
+        return LN.checkPermissions().then(function (p) {
+          if (p.display !== 'granted' && !items.some(function (it) { return !it.kind || it.kind === 'habit'; })) return null;
+          return LN.schedule({ notifications: items.map(function (it) { return toNotif(it); }) });
+        });
       });
     }).catch(function () { /* нет разрешения — поставим, когда дадут */ });
   }
@@ -159,7 +167,7 @@
           .filter(function (x) { return !isNaN(x.t); }).sort(function (a, b) { return a.t - b.t; });
         if (!list.length) return 'Разрешение выдано, но на ближайшую неделю напоминать не о чем.';
         var c = C(), d = new Date(list[0].t);
-        return 'В телефоне ' + list.length + ' напоминаний на неделю. Ближайшее: ' + c.DOW_SHORT[d.getDay()] + ', ' + d.getDate() + ' ' + c.MON_GEN[d.getMonth()] + ' в ' + c.hm(d.getHours() * 60 + d.getMinutes()) + ' — «' + list[0].title + '».';
+        return 'В телефоне ' + list.length + ' ' + c.plural(list.length, 'напоминание', 'напоминания', 'напоминаний') + ' на неделю. Ближайшее: ' + c.DOW_SHORT[d.getDay()] + ', ' + d.getDate() + ' ' + c.MON_GEN[d.getMonth()] + ' в ' + c.hm(d.getHours() * 60 + d.getMinutes()) + ' — «' + list[0].title + '».';
       });
     });
   };
@@ -304,7 +312,7 @@
   var App = P.App;
   if (App) {
     App.addListener('backButton', function () {
-      var d = document.querySelector('dialog[open]');
+      var d = document.querySelector('dialog.gtour[open]') || document.querySelector('dialog[open]');   // подсказка лежит выше окон
       if (d) { if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); return; }
       var app = document.getElementById('app');
       if (app && app.classList.contains('menu')) { app.classList.remove('menu'); return; }
@@ -322,6 +330,20 @@
   }
   // внешние ссылки открываются в браузере телефона: Capacitor сам отдаёт чужой адрес системе
   function openOut(url) { location.href = url; }
+  // Ссылка на бота: https://t.me Android отдаёт браузеру, даже когда Telegram установлен. Сначала зовём сам Telegram,
+  // а если за полторы секунды приложение не ушло на задний план (Telegram нет) — открываем обычную страницу.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="https://t.me/"]'), m = a && /^https:\/\/t\.me\/(\w+)$/.exec(a.href);
+    if (!m) return;
+    e.preventDefault();
+    var left = false, was = function () { if (document.hidden) left = true; }, gone = function () { left = true; };
+    document.addEventListener('visibilitychange', was); window.addEventListener('blur', gone);
+    openOut('tg://resolve?domain=' + m[1]);
+    setTimeout(function () {
+      document.removeEventListener('visibilitychange', was); window.removeEventListener('blur', gone);
+      if (!left) openOut(a.href);
+    }, 1500);
+  });
 
   /* ---------- 7. переезд из Chrome или старой версии приложения ---------- */
   var SITE = 'https://prosto-skazhite-kogda.ru/app/', INTRO = 'calendar.appIntro';
@@ -330,6 +352,7 @@
     return !real(c.S.events) && !real(c.S.tasks) && !real(c.S.habits);
   }
   function moveHint() {
+    if (window.CalGuide) return;                  // об этом спрашивает первый экран инструкции (guide.js)
     var c = C();
     if (!c || !c.S || ls.getItem(INTRO) || document.querySelector('dialog[open]')) return;
     ls.setItem(INTRO, '1');
@@ -346,7 +369,7 @@
       h('p', { class: 'mute small', style: 'margin:0 0 16px' }, 'Если включали синхронизацию между устройствами, просто войдите тем же кодом в настройках — данные подтянутся.'),
       h('div', { class: 'demo-sheet-act' },
         h('button', { type: 'button', class: 'btn primary', onclick: function () { close(); openOut(SITE); } }, 'Открыть сайт в Chrome'),
-        h('button', { type: 'button', class: 'btn', onclick: function () { close(); c.openSettings(); } }, 'Открыть настройки'),
+        h('button', { type: 'button', class: 'btn', onclick: function () { close(); c.openSettings('Резервная копия'); } }, 'Открыть настройки'),
         h('button', { type: 'button', class: 'btn', onclick: close }, 'Я здесь впервые')));
     document.body.append(dlg);
     dlg.showModal();
